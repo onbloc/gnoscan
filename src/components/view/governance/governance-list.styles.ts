@@ -229,8 +229,13 @@ export const Toolbar = styled.div`
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 24px;
-  padding: 24px 24px 0;
+  gap: 16px 24px;
+  padding: 24px 16px 0;
+
+  ${media.DESKTOP} {
+    padding: 24px 24px 0;
+    row-gap: 24px;
+  }
 `;
 
 export const Tabs = styled.div`
@@ -251,33 +256,31 @@ export const Tab = styled.button<{ $active: boolean }>`
 `;
 
 export const Search = styled.div`
-  display: flex;
-  align-items: center;
-  width: 240px;
-  max-width: 100%;
-  height: 36px;
-  margin-left: auto;
+  /* Own row under the tabs, like the NFT inventory search. */
+  flex: 1 0 100%;
 
   > label {
-    width: 100%;
-    height: 36px;
+    border: 0;
     background-color: ${({ theme }) => theme.colors.surface};
-  }
 
-  ${media.NOT_MOBILE} {
-    /* Keep one-row search controls from stretching the shared heading height. */
-    height: 0;
+    ${media.NOT_MOBILE} {
+      max-width: 398px;
+    }
   }
 `;
 
 export const Scroll = styled.div`
   width: 100%;
   overflow-x: auto;
-  padding: 16px 24px 20px;
+  padding: 16px 16px 20px;
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
     display: none;
+  }
+
+  ${media.DESKTOP} {
+    padding: 16px 24px 20px;
   }
 `;
 
