@@ -4,9 +4,9 @@ import { createRoot, Root } from "react-dom/client";
 import { act } from "react-dom/test-utils";
 import { ThemeProvider } from "styled-components";
 
-import type { GovernanceProposal } from "@/models/api/governance";
+import type { GovernanceMember, GovernanceProposal } from "@/models/api/governance";
 import theme from "@/styles/theme";
-import { GovernanceProposalTable, GovernanceSummaryCards } from "./governance-list";
+import { GovernanceMemberTable, GovernanceProposalTable, GovernanceSummaryCards } from "./governance-list";
 
 jest.mock("@/common/hooks/use-network", () => ({
   useNetwork: () => ({ getUrlWithNetwork: (path: string) => `${path}?chainId=mainnet` }),
@@ -22,7 +22,9 @@ jest.mock("@/assets/svgs/icon-sort-down.svg", () => () => null);
 jest.mock("@/assets/svgs/icon-sort-up.svg", () => () => null);
 jest.mock("@/assets/svgs/icon-tooltip.svg", () => () => null);
 jest.mock("@/assets/svgs/icon-table-loading.svg", () => () => null);
-jest.mock("@/components/view/datatable/item/address-copy", () => ({ AddressCopy: () => null }));
+jest.mock("@/components/view/datatable/item/address-copy", () => ({
+  AddressCopy: ({ address }: { address: string }) => <i data-address={address} />,
+}));
 jest.mock(
   "@/components/view/common/table-skeleton/TableSkeleton",
   () =>
@@ -371,4 +373,26 @@ it("retains an unsupported latest proposal status instead of omitting its label"
   render({ live: [], latest: [{ ...proposals[0], status: "PAUSED" as GovernanceProposal["status"] }] });
   expect(container.textContent).toContain("PAUSED");
   expect(container.querySelector("a")?.textContent).toBe("Latest #31 Proposal 31 & members");
+});
+
+const member: GovernanceMember = {
+  tier: "T1",
+  address: "g1member",
+  nameTag: null,
+  power: 3,
+  votes: { yes: 1, no: 0, abstain: 0, total: 1 },
+  proposalsAuthored: 0,
+};
+
+it("shows the member name as an account link when it is registered", () => {
+  renderContent(<GovernanceMemberTable members={[{ ...member, nameTag: "moul" }]} onSort={jest.fn()} />);
+  const link = container.querySelector<HTMLAnchorElement>("tbody a")!;
+  expect(link.textContent).toBe("moul");
+  expect(link.getAttribute("href")).toBe("/account/g1member?chainId=mainnet");
+  expect(container.querySelector("[data-address]")).toBeNull();
+});
+
+it("falls back to the address when the member has no name", () => {
+  renderContent(<GovernanceMemberTable members={[member]} onSort={jest.fn()} />);
+  expect(container.querySelector("[data-address]")?.getAttribute("data-address")).toBe("g1member");
 });
