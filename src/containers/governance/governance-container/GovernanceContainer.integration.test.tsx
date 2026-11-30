@@ -62,6 +62,7 @@ const validatorProposal: GovernanceProposal = { ...proposal, id: 18, title: "Val
 const member: GovernanceMember = {
   tier: "T2",
   address: "g1member",
+  nameTag: null,
   power: 1.67,
   votes: { yes: 4, no: 1, abstain: 2, total: 7 },
   proposalsAuthored: 3,

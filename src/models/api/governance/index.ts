@@ -65,6 +65,7 @@ export interface GovernanceVote {
 export interface GovernanceMember {
   tier: string;
   address: string;
+  nameTag: string | null;
   power: number;
   votes: { yes: number; no: number; abstain: number; total: number };
   proposalsAuthored: number;
