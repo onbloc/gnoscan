@@ -233,8 +233,8 @@ export const Toolbar = styled.div`
   padding: 24px 16px 0;
 
   ${media.DESKTOP} {
+    gap: 12px 24px;
     padding: 24px 24px 0;
-    row-gap: 24px;
   }
 `;
 
@@ -256,15 +256,38 @@ export const Tab = styled.button<{ $active: boolean }>`
 `;
 
 export const Search = styled.div`
-  /* Own row under the tabs, like the NFT inventory search. */
+  /* Below desktop, own row under the tabs like the NFT inventory search. */
   flex: 1 0 100%;
 
   > label {
-    border: 0;
     background-color: ${({ theme }) => theme.colors.surface};
+  }
 
-    ${media.NOT_MOBILE} {
+  ${media.NOT_DESKTOP} {
+    > label {
+      border: 0;
+    }
+  }
+
+  ${media.TABLET} {
+    > label {
       max-width: 398px;
+    }
+  }
+
+  ${media.DESKTOP} {
+    display: flex;
+    align-items: center;
+    flex: none;
+    width: 240px;
+    max-width: 100%;
+    margin-left: auto;
+    /* Keep one-row search controls from stretching the shared heading height. */
+    height: 0;
+
+    > label {
+      width: 100%;
+      height: 36px;
     }
   }
 `;
