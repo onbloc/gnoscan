@@ -30,10 +30,6 @@ const TYPE_LABELS: Record<GovernanceProposalDetail["type"], string> = {
 const ProposalDetail = ({ proposal }: { proposal: GovernanceProposalDetail }) => {
   const { getUrlWithNetwork, gnoWebUrl } = useNetwork();
   const { createdTx, turnout } = proposal;
-  const memberPercent =
-    turnout.eligibleMembers != null && turnout.eligibleMembers > 0
-      ? (turnout.castMembers / turnout.eligibleMembers) * 100
-      : null;
 
   return (
     <Rows>
@@ -102,7 +98,6 @@ const ProposalDetail = ({ proposal }: { proposal: GovernanceProposalDetail }) =>
             {turnout.eligibleMembers == null
               ? " members (eligible members unknown)"
               : ` / ${formatGovernanceNumber(turnout.eligibleMembers)} members`}
-            {memberPercent != null && <Muted> ({formatGovernanceNumber(memberPercent)}%)</Muted>}
             {turnout.castPowerPercent != null &&
               ` · ${formatGovernanceNumber(turnout.castPowerPercent)}% of voting power`}
           </span>
@@ -156,8 +151,4 @@ const VoteValue = styled.div`
   padding: 10px 16px;
   border-radius: 4px;
   background-color: ${({ theme }) => theme.colors.surface};
-`;
-
-const Muted = styled.span`
-  color: ${({ theme }) => theme.colors.tertiary};
 `;

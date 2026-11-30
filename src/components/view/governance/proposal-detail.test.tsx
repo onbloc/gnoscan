@@ -73,3 +73,25 @@ it.each([
   )!;
   expect(field.querySelector("dd")?.textContent).toBe(label);
 });
+
+it.each([
+  [{ castMembers: 5, eligibleMembers: 6, castPowerPercent: 83.333333 }, "5 / 6 members · 83.33% of voting power"],
+  [{ castMembers: 1, eligibleMembers: 6, castPowerPercent: 37.5 }, "1 / 6 members · 37.5% of voting power"],
+  [
+    { castMembers: 3, eligibleMembers: null, castPowerPercent: 50 },
+    "3 members (eligible members unknown) · 50% of voting power",
+  ],
+  [{ castMembers: 2, eligibleMembers: 6, castPowerPercent: null }, "2 / 6 members"],
+])("renders turnout %j with a single percentage", (turnout, text) => {
+  act(() =>
+    root.render(
+      <ThemeProvider theme={{ colors: theme.lightTheme, fonts: theme.fonts, device: theme.device }}>
+        <ProposalDetail proposal={{ ...proposal, turnout }} />
+      </ThemeProvider>,
+    ),
+  );
+  const field = Array.from(container.querySelectorAll("dl")).find(
+    element => element.querySelector("dt")?.textContent === "Turnout",
+  )!;
+  expect(field.querySelector("dd")?.textContent).toBe(text);
+});
