@@ -37,6 +37,7 @@ const proposal: GovernanceProposalDetail = {
   newMember: null,
   createdTx: null,
   turnout: { castMembers: 0, eligibleMembers: null, castPowerPercent: null },
+  haltSchedule: null,
   prevId: null,
   nextId: null,
 };
@@ -94,4 +95,56 @@ it.each([
     element => element.querySelector("dt")?.textContent === "Turnout",
   )!;
   expect(field.querySelector("dd")?.textContent).toBe(text);
+});
+
+describe("Halt field", () => {
+  const stats = { height: 1_000_000, avgBlockTime: "3.50", observedAt: Date.UTC(2026, 11, 1) };
+  const renderHalt = (haltSchedule: GovernanceProposalDetail["haltSchedule"], blockStats?: typeof stats) => {
+    act(() =>
+      root.render(
+        <ThemeProvider theme={{ colors: theme.lightTheme, fonts: theme.fonts, device: theme.device }}>
+          <ProposalDetail proposal={{ ...proposal, haltSchedule }} blockStats={blockStats} />
+        </ThemeProvider>,
+      ),
+    );
+    return Array.from(container.querySelectorAll("dl")).find(
+      element => element.querySelector("dt")?.textContent === "Halt",
+    );
+  };
+
+  it("is omitted without a halt schedule", () => {
+    expect(renderHalt(null, stats)).toBeUndefined();
+  });
+
+  it("shows the pending block with an estimated time and the time left", () => {
+    const text = renderHalt({ haltHeight: 1_001_500, superseded: false }, stats)!.querySelector("dd")!.textContent!;
+    expect(text).toMatch(/^Block 1,001,500 · ≈ \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} \(UTC.*\)in 1 hour$/);
+  });
+
+  it.each([undefined, { ...stats, avgBlockTime: "0.00" }])(
+    "shows only the block while the estimate is unavailable (%j)",
+    blockStats => {
+      expect(
+        renderHalt({ haltHeight: 1_001_500, superseded: false }, blockStats)!.querySelector("dd")!.textContent,
+      ).toBe("Block 1,001,500 · -");
+    },
+  );
+
+  it.each([1_000_000, 999_000])("links the block once the chain reached it (halt %i, height 1,000,000)", haltHeight => {
+    const dd = renderHalt({ haltHeight, superseded: false }, stats)!.querySelector("dd")!;
+    expect(dd.textContent).toBe(`Halted at block ${haltHeight.toLocaleString("en-US")}`);
+    expect(dd.querySelector("a")?.getAttribute("href")).toBe(`/block/${haltHeight}`);
+  });
+
+  it("reports a cancelled halt without an estimate", () => {
+    expect(renderHalt({ haltHeight: 0, superseded: false }, stats)!.querySelector("dd")!.textContent).toBe(
+      "Halt cancelled",
+    );
+  });
+
+  it("does not present a superseded halt as pending", () => {
+    expect(renderHalt({ haltHeight: 1_001_500, superseded: true }, stats)!.querySelector("dd")!.textContent).toBe(
+      "Superseded by a later halt",
+    );
+  });
 });

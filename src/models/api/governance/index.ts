@@ -36,6 +36,11 @@ export interface GovernanceSummary {
   };
 }
 
+export interface GovernanceHaltSchedule {
+  haltHeight: number;
+  superseded: boolean;
+}
+
 export interface GovernanceProposalDetail extends GovernanceProposal {
   description: string;
   eligibleTiers: string[];
@@ -43,6 +48,7 @@ export interface GovernanceProposalDetail extends GovernanceProposal {
   newMember: { address: string; tier: string } | null;
   createdTx: { hash: string; height: number | null; time: string | null } | null;
   turnout: { castMembers: number; eligibleMembers: number | null; castPowerPercent: number | null };
+  haltSchedule: GovernanceHaltSchedule | null;
   prevId: number | null;
   nextId: number | null;
 }

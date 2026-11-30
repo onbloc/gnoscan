@@ -4,8 +4,13 @@ import styled from "styled-components";
 
 import { useNetwork } from "@/common/hooks/use-network";
 import { getDateDiff, getLocalDateString } from "@/common/utils/date-util";
-import { decodeGovernanceTitle, formatGovernanceNumber } from "@/common/utils/governance-util";
-import { GovernanceProposalDetail } from "@/models/api/governance";
+import {
+  decodeGovernanceTitle,
+  estimateBlockTime,
+  formatGovernanceNumber,
+  formatTimeUntil,
+} from "@/common/utils/governance-util";
+import { GovernanceHaltSchedule, GovernanceProposalDetail } from "@/models/api/governance";
 import Badge from "@/components/ui/badge";
 import { Field } from "@/components/ui/detail-field";
 import { DateDiffText, DetailsContainer } from "@/components/ui/detail-page-common-styles";
@@ -27,9 +32,59 @@ const TYPE_LABELS: Record<GovernanceProposalDetail["type"], string> = {
   OTHER: "Other",
 };
 
-const ProposalDetail = ({ proposal }: { proposal: GovernanceProposalDetail }) => {
+export interface HaltBlockStats {
+  height: number;
+  avgBlockTime: string;
+  /** When the height was read (ms epoch); the estimate counts from here. */
+  observedAt: number;
+}
+
+const HaltValue = ({ schedule, blockStats }: { schedule: GovernanceHaltSchedule; blockStats?: HaltBlockStats }) => {
+  const { getUrlWithNetwork } = useNetwork();
+  const { haltHeight } = schedule;
+  if (haltHeight === 0) return <>Halt cancelled</>;
+  if (schedule.superseded) return <>Superseded by a later halt</>;
+
+  const block = formatGovernanceNumber(haltHeight);
+  if (blockStats && haltHeight <= blockStats.height) {
+    return (
+      <>
+        Halted at block <Link href={getUrlWithNetwork(`/block/${haltHeight}`)}>{block}</Link>
+      </>
+    );
+  }
+  const estimate = blockStats
+    ? estimateBlockTime({
+        targetHeight: haltHeight,
+        currentHeight: blockStats.height,
+        avgBlockTime: blockStats.avgBlockTime,
+        observedAt: blockStats.observedAt,
+      })
+    : null;
+  return (
+    <>
+      Block {block} ·{" "}
+      {estimate ? (
+        <>
+          ≈ {getLocalDateString(estimate.date.toISOString())}
+          <DateDiffText>{formatTimeUntil(estimate.remainingMs)}</DateDiffText>
+        </>
+      ) : (
+        "-"
+      )}
+    </>
+  );
+};
+
+interface ProposalDetailProps {
+  proposal: GovernanceProposalDetail;
+  /** Latest block stats used to estimate the halt time; omitted while unavailable. */
+  blockStats?: HaltBlockStats;
+}
+
+const ProposalDetail = ({ proposal, blockStats }: ProposalDetailProps) => {
   const { getUrlWithNetwork, gnoWebUrl } = useNetwork();
-  const { createdTx, turnout } = proposal;
+  const { createdTx, turnout, haltSchedule } = proposal;
 
   return (
     <Rows>
@@ -86,6 +141,13 @@ const ProposalDetail = ({ proposal }: { proposal: GovernanceProposalDetail }) =>
           )}
         </Badge>
       </Field>
+      {haltSchedule && (
+        <Field label="Halt">
+          <Badge>
+            <HaltValue schedule={haltSchedule} blockStats={blockStats} />
+          </Badge>
+        </Field>
+      )}
       <Field label="Votes">
         <VoteValue>
           <VoteBreakdown votes={proposal.votes} status={proposal.status} />
