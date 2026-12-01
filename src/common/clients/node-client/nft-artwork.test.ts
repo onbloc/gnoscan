@@ -448,3 +448,13 @@ it("checks the legacy bytes when JSON contains a replacement character", async (
   expect(await requestNftTokenUri(client, PACKAGE, TOKEN)).toEqual(invalidInline);
   expect(client.abciQuery).toHaveBeenCalledTimes(1);
 });
+
+it("falls back to qeval when the decoder does not support the TokenURI type", async () => {
+  const client = clientFor('("ipfs://token" realm.URI)');
+  const value = { T: { "@type": "/gno.DeclaredType", PkgPath: PACKAGE, Name: "URI" }, V: { value: "ipfs://token" } };
+  client.abciQueryVMQueryEvaluationJSON = jest
+    .fn()
+    .mockResolvedValue(stringToBase64(JSON.stringify({ results: [value] })));
+  await requestNftTokenUri(client, PACKAGE, TOKEN);
+  expect(client.abciQuery).toHaveBeenCalledTimes(1);
+});

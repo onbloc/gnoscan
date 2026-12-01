@@ -44,3 +44,30 @@ it("reads a storage price with a path denom", async () => {
   jest.spyOn(client, "abciQueryVMStoragePrice").mockResolvedValue(response('"100ibc/asset:one"'));
   expect(await new ChainRepository(client).getStoragePrice()).toEqual({ value: "100", denom: "ibc/asset:one" });
 });
+
+it("reads a small integer token amount", async () => {
+  const client = new NodeRPCClient("http://localhost");
+  const result = {
+    T: { "@type": "/gno.PrimitiveType", value: "32768" },
+    N: Buffer.from([7, 0, 0, 0, 0, 0, 0, 0]).toString("base64"),
+  };
+  jest.spyOn(client, "abciQuery").mockResolvedValue(response(JSON.stringify({ results: [result] })));
+  expect(await client.queryTokenAmount("realm", "TotalSupply", [])).toBe("7");
+});
+
+it("falls back to qeval when the decoder does not support the result type", async () => {
+  const client = new NodeRPCClient("http://localhost");
+  const result = { T: { "@type": "/gno.DeclaredType", PkgPath: "realm", Name: "Amount" }, N: "AQAAAAAAAAA=" };
+  const query = jest
+    .spyOn(client, "abciQuery")
+    .mockResolvedValueOnce(response(JSON.stringify({ results: [result] })))
+    .mockResolvedValueOnce(response("(1 realm.Amount)"));
+  expect(await client.queryTokenAmount("realm", "TotalSupply", [])).toBe("1");
+  expect(query).toHaveBeenLastCalledWith("vm/qeval", stringToBase64("realm.TotalSupply()"));
+});
+
+it("reads a zero storage price", async () => {
+  const client = new NodeRPCClient("http://localhost");
+  jest.spyOn(client, "abciQueryVMStoragePrice").mockResolvedValue(response('"0ugnot"'));
+  expect(await new ChainRepository(client).getStoragePrice()).toEqual({ value: "0", denom: "ugnot" });
+});

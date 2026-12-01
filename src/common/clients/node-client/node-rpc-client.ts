@@ -218,10 +218,14 @@ export class NodeRPCClient implements NodeClient {
   async queryTokenAmount(packagePath: string, funcName: string, args: string[]): Promise<string | null> {
     const data = await this.abciQueryVMQueryEvaluationJSON(packagePath, funcName, args);
     if (data !== null) {
-      const result: EvalJSONResult = JSON.parse(extractStringFromResponse(data));
-      if (result["@error"] || result.results.length !== 1) return null;
-      const amount = decodeTypedValue(result.results[0]);
-      return typeof amount === "bigint" ? amount.toString() : null;
+      try {
+        const result: EvalJSONResult = JSON.parse(extractStringFromResponse(data));
+        if (result["@error"] || result.results.length !== 1) return null;
+        const amount = decodeTypedValue(result.results[0]);
+        if (typeof amount === "bigint" || typeof amount === "number") return amount.toString();
+      } catch {
+        // Types the decoder does not support go through the legacy path
+      }
     }
 
     const response = await this.abciQueryVMQueryEvaluation(packagePath, funcName, args);
