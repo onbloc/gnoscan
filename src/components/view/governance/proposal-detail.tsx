@@ -212,6 +212,7 @@ const Rows = styled(DetailsContainer)`
   }
   .path-copy-tooltip .svg-icon {
     stroke: ${({ theme }) => theme.colors.primary};
+    margin-left: 5px;
   }
   .badge {
     height: auto;

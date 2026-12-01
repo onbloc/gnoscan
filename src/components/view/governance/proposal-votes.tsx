@@ -117,6 +117,7 @@ const VotesSection = styled(DetailsContainer)`
   }
   .path-copy-tooltip .svg-icon {
     stroke: ${({ theme }) => theme.colors.primary};
+    margin-left: 5px;
   }
   .votes-panel {
     width: 100%;
