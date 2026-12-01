@@ -23,7 +23,9 @@ jest.mock("@/assets/svgs/icon-sort-up.svg", () => () => null);
 jest.mock("@/assets/svgs/icon-tooltip.svg", () => () => null);
 jest.mock("@/assets/svgs/icon-table-loading.svg", () => () => null);
 jest.mock("@/components/view/datatable/item/address-copy", () => ({
-  AddressCopy: ({ address }: { address: string }) => <i data-address={address} />,
+  AddressCopy: ({ address, hideCopy }: { address: string; hideCopy?: boolean }) => (
+    <i data-address={address} data-hide-copy={String(!!hideCopy)} />
+  ),
 }));
 jest.mock(
   "@/components/view/common/table-skeleton/TableSkeleton",
@@ -394,5 +396,7 @@ it("shows the member name as an account link when it is registered", () => {
 
 it("falls back to the address when the member has no name", () => {
   renderContent(<GovernanceMemberTable members={[member]} onSort={jest.fn()} />);
-  expect(container.querySelector("[data-address]")?.getAttribute("data-address")).toBe("g1member");
+  const address = container.querySelector("[data-address]")!;
+  expect(address.getAttribute("data-address")).toBe("g1member");
+  expect(address.getAttribute("data-hide-copy")).toBe("true");
 });

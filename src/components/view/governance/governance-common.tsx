@@ -61,15 +61,17 @@ export const TxHashCell = styled.span`
 export const GovernanceAccountView = ({
   account,
   addressOnly = false,
+  hideCopy = false,
   showNameTagPrefix = true,
 }: {
   account: GovernanceAccount;
   addressOnly?: boolean;
+  hideCopy?: boolean;
   showNameTagPrefix?: boolean;
 }) => {
   const { getUrlWithNetwork } = useNetwork();
   if (account.address && (addressOnly || !account.nameTag)) {
-    return <AddressCopy address={account.address} />;
+    return <AddressCopy address={account.address} hideCopy={hideCopy} />;
   }
   const nameTag = account.nameTag ? `${showNameTagPrefix ? "@" : ""}${account.nameTag.replace(/^@/, "")}` : "-";
   if (!account.address) return <span>{nameTag}</span>;
