@@ -14,6 +14,9 @@ jest.mock("@/common/hooks/use-network", () => ({
 jest.mock("@/components/view/datatable/item/address-copy", () => ({
   AddressCopy: ({ address }: { address: string }) => <i data-address={address} />,
 }));
+jest.mock("@/components/ui/tooltip/copy-tooltip", () => ({
+  CopyTooltip: ({ copyText }: { copyText: string }) => <i data-copy={copyText} />,
+}));
 jest.mock("@/components/view/datatable/item/tx-hash-copy", () => ({
   TxHashCopy: ({ txHash }: { txHash: string }) => <a href={`/transactions/details?txhash=${txHash}`}>{txHash}</a>,
 }));
@@ -90,6 +93,7 @@ it("shows a named voter as a name linked to the account", () => {
   expect(cell.textContent).toBe("alice");
   expect(cell.querySelector("a")?.getAttribute("href")).toBe("/account/g1alice");
   expect(cell.querySelector("[data-address]")).toBeNull();
+  expect(cell.querySelector("[data-copy]")?.getAttribute("data-copy")).toBe("g1alice");
 });
 
 it("falls back to the address for a voter without a name", () => {
