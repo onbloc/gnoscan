@@ -161,13 +161,8 @@ const VotesTable = styled.table`
     color: ${({ theme }) => theme.colors.tertiary};
     font-weight: 400;
   }
-  th:first-child,
-  td:first-child {
-    padding-left: 0;
-  }
   th:last-child,
   td:last-child {
-    padding-right: 0;
     white-space: nowrap;
   }
 `;
