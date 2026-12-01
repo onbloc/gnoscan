@@ -20,6 +20,9 @@ import { GovernanceProposal, GovernanceSummary } from "@/models/api/governance";
 import theme from "@/styles/theme";
 import NetworkProvider, { NetworkContextProps } from "./network-provider";
 
+// jsdom lacks TextEncoder, which the client needs at import time
+jest.mock("@gnolang/gno-js-client", () => ({}));
+
 jest.mock("@/common/hooks/provider/use-service-provider", () => {
   const { useMemo } = jest.requireActual("react");
   const { useNetworkProvider } = jest.requireActual("@/common/hooks/provider/use-network-provider");

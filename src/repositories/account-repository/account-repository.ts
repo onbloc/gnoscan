@@ -2,7 +2,6 @@
 import { parseABCI } from "@gnolang/tm2-js-client";
 import { NodeRPCClient } from "@/common/clients/node-client";
 import { IndexerClient } from "@/common/clients/indexer-client/indexer-client";
-import { parseABCIQueryNumberResponse } from "@/common/clients/node-client/utility";
 import { Transaction } from "@/types/data-type";
 
 import {
@@ -42,14 +41,9 @@ export class AccountRepository implements IAccountRepository {
     }
 
     const fetchers = tokenPaths.map(path =>
-      nodeRPCClient.abciQueryVMQueryEvaluation(path, "BalanceOf", [address]).then(response =>
-        response?.response?.ResponseBase?.Data
-          ? {
-              denom: path,
-              value: parseABCIQueryNumberResponse(response.response.ResponseBase.Data),
-            }
-          : null,
-      ),
+      nodeRPCClient
+        .queryTokenAmount(path, "BalanceOf", [address])
+        .then(value => (value === null ? null : { denom: path, value })),
     );
     return Promise.all(fetchers).then(results => results.filter(result => !!result));
   }

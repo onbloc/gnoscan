@@ -18,7 +18,7 @@ import { isAddPackageMessageValue } from "./mapper";
 import { GRC20_FUNCTIONS, parseBankerGRC20InfoByFile, parseGRC20InfoByFile } from "@/common/utils/realm.utility";
 import { GNOTToken } from "@/common/hooks/common/use-token-meta";
 import { TransactionWithEvent } from "../response/transaction.types";
-import { extractStringFromResponse, parseABCIQueryNumberResponse } from "@/common/clients/node-client/utility";
+import { extractStringFromResponse } from "@/common/clients/node-client/utility";
 import { PageInfo, PageQueryResponse } from "@/common/clients/indexer-client/types";
 import {
   makeRealmTransactionInfoQuery,
@@ -169,11 +169,7 @@ export class OnblocRealmRepository implements IRealmRepository {
       return null;
     }
 
-    return this.nodeClient
-      .abciQueryVMQueryEvaluation(realmPath, "TotalSupply", [])
-      .then(response => response?.response?.ResponseBase?.Data || null)
-      .then(parseABCIQueryNumberResponse)
-      .catch(() => null);
+    return this.nodeClient.queryTokenAmount(realmPath, "TotalSupply", []).catch(() => null);
   }
 
   async getRealmTransactionInfos(fromHeight?: number): Promise<{ [key in string]: RealmTransactionInfo } | null> {

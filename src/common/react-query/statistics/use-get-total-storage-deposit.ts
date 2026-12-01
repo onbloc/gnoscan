@@ -4,10 +4,10 @@ import { QUERY_KEY } from "@/common/react-query/query-keys";
 import { useServiceProvider } from "@/common/hooks/provider/use-service-provider";
 import { useApiRepositoryQuery } from "@/common/react-query/hoc/api";
 import { RPC_REPOSITORY_KEY } from "@/common/values/query.constant";
-import { StorageDeposit } from "@/models/storage-deposit-model";
+import type { RealmStorage } from "@gnolang/gno-js-client";
 
 export const useGetTotalStorageDeposit = (
-  options?: UseQueryOptions<StorageDeposit | null, Error, StorageDeposit | null>,
+  options?: UseQueryOptions<RealmStorage | null, Error, RealmStorage | null>,
 ) => {
   const { chainRepository } = useServiceProvider();
 

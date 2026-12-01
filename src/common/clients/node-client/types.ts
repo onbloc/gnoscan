@@ -27,7 +27,19 @@ export interface NodeClient {
 
   abciQueryVMQueryRender(packagePath: string, data: string[]): Promise<NodeResponseABCIQuery>;
 
-  abciQueryVMQueryEvaluation(packagePath: string, funcName: string, args: string[]): Promise<NodeResponseABCIQuery>;
+  abciQueryVMQueryEvaluation(
+    packagePath: string,
+    funcName: string,
+    args: (string | number)[],
+  ): Promise<NodeResponseABCIQuery>;
+
+  abciQueryVMQueryEvaluationJSON(
+    packagePath: string,
+    funcName: string,
+    args: (string | number)[],
+  ): Promise<string | null>;
+
+  queryTokenAmount(packagePath: string, funcName: string, args: string[]): Promise<string | null>;
 }
 
 export interface NodeResponseStatus {

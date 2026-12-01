@@ -1,10 +1,11 @@
-import { decodeTransaction, makeTransactionMessageInfo } from "./transaction.utility";
+import { getTransactionErrorMessage, decodeTransaction, makeTransactionMessageInfo } from "./transaction.utility";
 
 // Runs the real @gnolang protobuf decoders against a fixed wire payload, so a change in their
 // decoding breaks this test. The package entry points pull in ESM only dependencies (uuid,
 // @noble/hashes) that jest can't parse, so the modules holding Tx and decodeTxMessages are loaded
 // directly from dist. If a client upgrade moves them, update these paths.
 jest.mock("@gnolang/tm2-js-client", () => ({
+  stdErrors: jest.requireActual("../../../node_modules/@gnolang/tm2-js-client/dist/provider/errors/std.cjs").stdErrors,
   Tx: jest.requireActual("../../../node_modules/@gnolang/tm2-js-client/dist/proto/tm2/tx.cjs").Tx,
   base64ToUint8Array: (b64: string) => Uint8Array.from(Buffer.from(b64, "base64")),
   uint8ArrayToBase64: (bytes: Uint8Array) => Buffer.from(bytes).toString("base64"),
@@ -64,4 +65,10 @@ describe("decodeTransaction with a real protobuf fixture", () => {
       from: "g1sender",
     });
   });
+});
+
+it("shows standard error messages and preserves unknown types", () => {
+  expect(getTransactionErrorMessage("/std.OutOfGasError")).toBe("out of gas error");
+  expect(getTransactionErrorMessage("/std.FutureError")).toBe("/std.FutureError");
+  expect(getTransactionErrorMessage("/vm.CustomError")).toBe("/vm.CustomError");
 });

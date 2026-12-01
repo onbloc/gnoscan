@@ -1,5 +1,5 @@
 import { Amount } from "@/types";
-import { StorageDeposit } from "@/models/storage-deposit-model";
+import type { RealmStorage } from "@gnolang/gno-js-client";
 
 export interface IChainRepository {
   getTokenSupply(): Promise<TokenSupplyInfo>;
@@ -10,7 +10,7 @@ export interface IChainRepository {
 
   getStoragePrice(): Promise<Amount | null>;
 
-  getTotalStorageDeposit(): Promise<StorageDeposit | null>;
+  getTotalStorageDeposit(): Promise<RealmStorage | null>;
 }
 
 export interface TokenSupplyInfo {

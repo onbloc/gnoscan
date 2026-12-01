@@ -17,13 +17,13 @@ import {
   GetRealmInternalTransactionsResponse,
   GetRealmHoldersResponse,
 } from "./response";
-import { StorageDeposit } from "@/models/storage-deposit-model";
+import type { RealmStorage } from "@gnolang/gno-js-client";
 export interface ApiRealmRepository {
   getRealms(params: GetRealmsRequestParameters): Promise<GetRealmsResponse>;
 
   getRealm(path: string): Promise<GetRealmResponse>;
 
-  getRealmStorageDeposit(path: string): Promise<StorageDeposit | null>;
+  getRealmStorageDeposit(path: string): Promise<RealmStorage | null>;
 
   getRealmEvents(params: GetRealmEventsRequest): Promise<GetRealmEventsResponse>;
 
