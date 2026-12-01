@@ -26,7 +26,8 @@ export const getDateDiff = (d: dayjs.ConfigType) => {
   const diff = now.diff(target, "seconds");
   const diffM = now.diff(target, "minute");
   const diffH = now.diff(target, "hours");
-  const diffD = now.diff(target, "day");
+  // From elapsed hours, not calendar days, so the hour and day ranges stay contiguous across a DST change.
+  const diffD = Math.floor(diffH / 24);
 
   if (diff < 60) return "≤ 1min";
   if (diffM < 2) return "1 min ago";

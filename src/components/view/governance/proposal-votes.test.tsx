@@ -87,6 +87,14 @@ it("keeps an unresolved voter unlinked and suppresses both transaction and time 
   expect(cells[5].textContent).toBe("-");
 });
 
+it("makes the horizontally scrolling table keyboard-focusable with an accessible name", () => {
+  render([vote]);
+  const region = container.querySelector('[role="region"]')!;
+  expect(region.getAttribute("aria-label")).toBe("Votes table");
+  expect(region.getAttribute("tabindex")).toBe("0");
+  expect(region.querySelector("table")).not.toBeNull();
+});
+
 it("shows a named voter as a name linked to the account", () => {
   render([{ ...vote, voter: { address: "g1alice", nameTag: "alice" } }]);
   const cell = container.querySelector("tbody td")!;

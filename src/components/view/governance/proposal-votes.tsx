@@ -62,7 +62,7 @@ const ProposalVotes = ({ votes, totalCount, isLoading, isError, onRetry, paginat
       ) : votes.length === 0 ? (
         <Message>No votes yet</Message>
       ) : (
-        <TableViewport>
+        <TableViewport tabIndex={0} role="region" aria-label="Votes table">
           <VotesTable aria-label="Proposal votes">
             <colgroup>
               <col style={{ width: "20%" }} />
