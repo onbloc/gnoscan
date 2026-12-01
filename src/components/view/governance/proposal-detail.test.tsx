@@ -106,7 +106,10 @@ describe("Halt field", () => {
   const blockTime = Date.UTC(2026, 11, 1);
   const stats = { height: 1_000_000, avgBlockTime: "3.50", blockTime };
   beforeEach(() => jest.spyOn(Date, "now").mockReturnValue(blockTime));
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
   const renderHalt = (
     haltSchedule: GovernanceProposalDetail["haltSchedule"],
     blockStats?: Omit<typeof stats, "blockTime"> & { blockTime?: number },
@@ -144,6 +147,28 @@ describe("Halt field", () => {
     expect(renderHalt({ haltHeight: 1_001_500, superseded: false }, stats)!.querySelector("dd")!.textContent).toBe(
       "Block 1,001,500-",
     );
+  });
+
+  it("counts down and expires on its own without a re-render", () => {
+    jest.restoreAllMocks();
+    jest.useFakeTimers({ now: blockTime + 1_500 * 3.5 * 1000 - 35_000 });
+    const dd = renderHalt({ haltHeight: 1_001_500, superseded: false }, stats)!.querySelector("dd")!;
+    expect(dd.textContent).toContain("in less than a minute");
+    act(() => {
+      jest.advanceTimersByTime(5 * 60_000);
+    });
+    expect(dd.textContent).toBe("Block 1,001,500-");
+  });
+
+  it("ticks the countdown at minute boundaries without a re-render", () => {
+    jest.restoreAllMocks();
+    jest.useFakeTimers({ now: blockTime });
+    const dd = renderHalt({ haltHeight: 1_001_500, superseded: false }, stats)!.querySelector("dd")!;
+    expect(dd.textContent).toContain("in 1 hour");
+    act(() => {
+      jest.advanceTimersByTime(28 * 60_000);
+    });
+    expect(dd.textContent).toContain("in 59 mins");
   });
 
   it.each([undefined, { ...stats, avgBlockTime: "0.00" }, { ...stats, blockTime: undefined }])(

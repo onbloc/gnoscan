@@ -100,15 +100,10 @@ interface HaltValueProps {
 
 const HaltValue = ({ schedule, blockStats, haltBlockTime }: HaltValueProps) => {
   const { haltHeight } = schedule;
-  if (haltHeight === 0) return <>Halt cancelled</>;
-  if (schedule.superseded) return <>Superseded by a later halt</>;
-
-  const block = formatGovernanceNumber(haltHeight);
-  if (blockStats && haltHeight <= blockStats.height) {
-    return <TxBlockTime tx={{ height: haltHeight, time: haltBlockTime ?? null }} />;
-  }
+  const reached = !!blockStats && haltHeight <= blockStats.height;
+  const [, setTick] = React.useState(0);
   const estimate =
-    blockStats?.blockTime === undefined
+    haltHeight === 0 || schedule.superseded || reached || blockStats?.blockTime === undefined
       ? null
       : estimateBlockTime({
           targetHeight: haltHeight,
@@ -117,6 +112,19 @@ const HaltValue = ({ schedule, blockStats, haltBlockTime }: HaltValueProps) => {
           blockTime: blockStats.blockTime,
           now: Date.now(),
         });
+  const remainingMs = estimate?.remainingMs;
+  // Re-render at each countdown minute boundary and at expiry, since the stats may not change meanwhile.
+  React.useEffect(() => {
+    if (remainingMs === undefined) return;
+    const timer = setTimeout(() => setTick(tick => tick + 1), (remainingMs % 60_000) + 1);
+    return () => clearTimeout(timer);
+  }, [remainingMs]);
+
+  if (haltHeight === 0) return <>Halt cancelled</>;
+  if (schedule.superseded) return <>Superseded by a later halt</>;
+  if (reached) return <TxBlockTime tx={{ height: haltHeight, time: haltBlockTime ?? null }} />;
+
+  const block = formatGovernanceNumber(haltHeight);
   return (
     <BlockTimeRow>
       <span className="block">Block {block}</span>
