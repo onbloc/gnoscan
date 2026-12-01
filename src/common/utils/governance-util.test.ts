@@ -19,33 +19,43 @@ it("replaces invalid numeric character references without throwing or overflowin
 });
 
 describe("estimateBlockTime", () => {
-  const observedAt = Date.UTC(2026, 11, 1);
+  const blockTime = Date.UTC(2026, 11, 1);
+  const now = blockTime + 60_000;
+  const base = { targetHeight: 1_501_500, currentHeight: 1_500_000, avgBlockTime: "3.50", blockTime, now };
 
-  it("adds the remaining blocks times the average block time to the observation time", () => {
-    const estimate = estimateBlockTime({
-      targetHeight: 1_501_500,
-      currentHeight: 1_500_000,
-      avgBlockTime: "3.50",
-      observedAt,
-    });
-    expect(estimate?.remainingMs).toBe(1_500 * 3.5 * 1000);
-    expect(estimate?.date.getTime()).toBe(observedAt + 1_500 * 3.5 * 1000);
+  it("adds the remaining blocks times the average block time to the block timestamp", () => {
+    const estimate = estimateBlockTime(base);
+    expect(estimate?.date.getTime()).toBe(blockTime + 1_500 * 3.5 * 1000);
+    expect(estimate?.remainingMs).toBe(1_500 * 3.5 * 1000 - 60_000);
+  });
+
+  it("keeps the estimate fixed while the reported block does not advance", () => {
+    const first = estimateBlockTime(base);
+    const later = estimateBlockTime({ ...base, now: now + 5 * 60_000 });
+    expect(later?.date.getTime()).toBe(first?.date.getTime());
+    expect(later?.remainingMs).toBe(first!.remainingMs - 5 * 60_000);
+  });
+
+  it.each([0, 1])("returns null once the estimate is not after now (now = estimate + %i ms)", offset => {
+    const estimatedAt = blockTime + 1_500 * 3.5 * 1000;
+    expect(estimateBlockTime({ ...base, now: estimatedAt + offset })).toBeNull();
   });
 
   it.each(["0.00", "0", "-1", "", "abc", "Infinity", "NaN"])("returns null for average block time %j", avgBlockTime => {
-    expect(estimateBlockTime({ targetHeight: 200, currentHeight: 100, avgBlockTime, observedAt })).toBeNull();
+    expect(estimateBlockTime({ ...base, avgBlockTime })).toBeNull();
   });
 
   it.each([Number.MAX_SAFE_INTEGER + 1, 1.5, Number.NaN])("returns null for a non-safe-integer height %p", height => {
-    const base = { avgBlockTime: "3.5", observedAt };
-    expect(estimateBlockTime({ ...base, targetHeight: height, currentHeight: 100 })).toBeNull();
-    expect(estimateBlockTime({ ...base, targetHeight: 100, currentHeight: height })).toBeNull();
+    expect(estimateBlockTime({ ...base, targetHeight: height })).toBeNull();
+    expect(estimateBlockTime({ ...base, currentHeight: height })).toBeNull();
+  });
+
+  it("returns null for an invalid block timestamp", () => {
+    expect(estimateBlockTime({ ...base, blockTime: Number.NaN })).toBeNull();
   });
 
   it("returns null when the estimate is outside the Date range", () => {
-    expect(
-      estimateBlockTime({ targetHeight: Number.MAX_SAFE_INTEGER, currentHeight: 0, avgBlockTime: "3.5", observedAt }),
-    ).toBeNull();
+    expect(estimateBlockTime({ ...base, targetHeight: Number.MAX_SAFE_INTEGER, currentHeight: 0 })).toBeNull();
   });
 });
 

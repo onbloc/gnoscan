@@ -56,5 +56,18 @@ describe("getDateDiff", () => {
         expect(getDateDiff(iso)).toBe("1 hour ago");
       },
     );
+
+    it.each([
+      [23, "23 hours ago"],
+      [24, "1 day ago"],
+      [24.5, "1 day ago"],
+      [25, "1 day ago"],
+      [47, "1 day ago"],
+      [48, "2 days ago"],
+    ])("keeps the hour and day ranges contiguous at %s elapsed hours after the fall change", (hours, text) => {
+      const target = new Date("2026-10-31T12:00:00Z");
+      jest.useFakeTimers().setSystemTime(new Date(target.getTime() + hours * 60 * 60 * 1000));
+      expect(getDateDiff("2026-10-31T12:00:00")).toBe(text);
+    });
   });
 });

@@ -51,6 +51,40 @@ describe("makeTransactionRawContent", () => {
     });
   });
 
+  it.each(["1ugnot", ""])("renders a MsgRun with max_send %j together with a signed public key", maxSend => {
+    // Wire bytes built by hand so the test does not depend on the schema under test.
+    const field = (num: number, value: Uint8Array | string) => {
+      const bytes = Buffer.from(value);
+      return Buffer.concat([Buffer.from([(num << 3) | 2, bytes.length]), bytes]);
+    };
+    const caller = "g18dd5mstjqlcg9ngqpg26azeya6wqg7upd9t8xa";
+    const pkg = Buffer.concat([field(1, "main"), field(2, "gno.land/e/run")]);
+    const msgRun = Buffer.concat([
+      field(1, caller),
+      field(3, "10ugnot"),
+      field(4, pkg),
+      ...(maxSend ? [field(5, maxSend)] : []),
+    ]);
+    const signed = ProtoTx.decode(Buffer.from(GNOLAND1_TX, "base64"));
+    const bytes = ProtoTx.encode({
+      messages: [{ type_url: "/vm.m_run", value: msgRun }],
+      fee: signed.fee,
+      signatures: signed.signatures,
+      memo: "",
+    }).finish();
+
+    const parsed = JSON.parse(makeTransactionRawContent(fromBytes(bytes)));
+
+    expect(parsed.msg[0]).toMatchObject({
+      "@type": "/vm.m_run",
+      caller,
+      max_deposit: "10ugnot",
+      max_send: maxSend,
+      package: { name: "main", path: "gno.land/e/run" },
+    });
+    expect(parsed.signatures[0].pub_key).toEqual(GNOLAND1_TX_PUB_KEY);
+  });
+
   it("falls back to the decoded fields with base64 bytes when Amino cannot decode a public key", () => {
     const bytes = ProtoTx.encode({
       messages: [],

@@ -62,7 +62,7 @@ const ProposalVotes = ({ votes, totalCount, isLoading, isError, onRetry, paginat
       ) : votes.length === 0 ? (
         <Message>No votes yet</Message>
       ) : (
-        <TableViewport>
+        <TableViewport tabIndex={0} role="region" aria-label="Votes table">
           <VotesTable aria-label="Proposal votes">
             <colgroup>
               <col style={{ width: "20%" }} />
@@ -86,7 +86,7 @@ const ProposalVotes = ({ votes, totalCount, isLoading, isError, onRetry, paginat
               {votes.map((vote, index) => (
                 <tr key={`${vote.voter.address ?? vote.voter.nameTag ?? "unknown"}:${index}`}>
                   <td>
-                    <GovernanceAccountView account={vote.voter} showNameTagPrefix={false} />
+                    <GovernanceAccountView account={vote.voter} copyAddress showNameTagPrefix={false} />
                   </td>
                   <td>
                     <TierBadge tier={vote.tier} />
@@ -161,13 +161,8 @@ const VotesTable = styled.table`
     color: ${({ theme }) => theme.colors.tertiary};
     font-weight: 400;
   }
-  th:first-child,
-  td:first-child {
-    padding-left: 0;
-  }
   th:last-child,
   td:last-child {
-    padding-right: 0;
     white-space: nowrap;
   }
 `;

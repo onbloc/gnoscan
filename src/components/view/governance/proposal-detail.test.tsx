@@ -23,6 +23,7 @@ jest.mock("@/components/ui/detail-field", () => ({
 jest.mock("@/components/view/datatable/item/address-copy", () => ({
   AddressCopy: ({ address }: { address: string }) => <i data-address={address} />,
 }));
+jest.mock("@/assets/svgs/icon-copy.svg", () => () => null);
 jest.mock("@/components/view/datatable/item/tx-hash-copy", () => ({ TxHashCopy: () => null }));
 jest.mock("./proposal-markdown", () => ({ __esModule: true, default: () => null }));
 
@@ -102,10 +103,16 @@ it.each([
 });
 
 describe("Halt field", () => {
-  const stats = { height: 1_000_000, avgBlockTime: "3.50", observedAt: Date.UTC(2026, 11, 1) };
+  const blockTime = Date.UTC(2026, 11, 1);
+  const stats = { height: 1_000_000, avgBlockTime: "3.50", blockTime };
+  beforeEach(() => jest.spyOn(Date, "now").mockReturnValue(blockTime));
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
   const renderHalt = (
     haltSchedule: GovernanceProposalDetail["haltSchedule"],
-    blockStats?: typeof stats,
+    blockStats?: Omit<typeof stats, "blockTime"> & { blockTime?: number },
     haltBlockTime?: string | null,
   ) => {
     act(() =>
@@ -133,7 +140,38 @@ describe("Halt field", () => {
     expect(text).toMatch(/^Block 1,001,500≈ \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} \(UTC.*\)in 1 hour$/);
   });
 
-  it.each([undefined, { ...stats, avgBlockTime: "0.00" }])(
+  it("shows only the block once the estimate has passed without the chain reaching it", () => {
+    const text = renderHalt({ haltHeight: 1_001_500, superseded: false }, stats)!.querySelector("dd")!.textContent;
+    expect(text).toContain("in 1 hour");
+    jest.spyOn(Date, "now").mockReturnValue(blockTime + 1_500 * 3.5 * 1000);
+    expect(renderHalt({ haltHeight: 1_001_500, superseded: false }, stats)!.querySelector("dd")!.textContent).toBe(
+      "Block 1,001,500-",
+    );
+  });
+
+  it("counts down and expires on its own without a re-render", () => {
+    jest.restoreAllMocks();
+    jest.useFakeTimers({ now: blockTime + 1_500 * 3.5 * 1000 - 35_000 });
+    const dd = renderHalt({ haltHeight: 1_001_500, superseded: false }, stats)!.querySelector("dd")!;
+    expect(dd.textContent).toContain("in less than a minute");
+    act(() => {
+      jest.advanceTimersByTime(5 * 60_000);
+    });
+    expect(dd.textContent).toBe("Block 1,001,500-");
+  });
+
+  it("ticks the countdown at minute boundaries without a re-render", () => {
+    jest.restoreAllMocks();
+    jest.useFakeTimers({ now: blockTime });
+    const dd = renderHalt({ haltHeight: 1_001_500, superseded: false }, stats)!.querySelector("dd")!;
+    expect(dd.textContent).toContain("in 1 hour");
+    act(() => {
+      jest.advanceTimersByTime(28 * 60_000);
+    });
+    expect(dd.textContent).toContain("in 59 mins");
+  });
+
+  it.each([undefined, { ...stats, avgBlockTime: "0.00" }, { ...stats, blockTime: undefined }])(
     "shows only the block while the estimate is unavailable (%j)",
     blockStats => {
       expect(
