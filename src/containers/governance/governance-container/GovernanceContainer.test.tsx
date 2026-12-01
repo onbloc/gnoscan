@@ -49,7 +49,6 @@ jest.mock("@/components/view/common/list-pagination/ListPagination", () => ({
     </div>
   ),
 }));
-jest.mock("@/assets/svgs/icon-copy.svg", () => () => null);
 jest.mock("@/assets/svgs/icon-sort-down.svg", () => () => null);
 jest.mock("@/assets/svgs/icon-arrow.svg", () => () => null);
 jest.mock("@/assets/svgs/icon-sort-up.svg", () => () => null);

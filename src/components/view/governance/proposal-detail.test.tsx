@@ -23,7 +23,6 @@ jest.mock("@/components/ui/detail-field", () => ({
 jest.mock("@/components/view/datatable/item/address-copy", () => ({
   AddressCopy: ({ address }: { address: string }) => <i data-address={address} />,
 }));
-jest.mock("@/assets/svgs/icon-copy.svg", () => () => null);
 jest.mock("@/components/view/datatable/item/tx-hash-copy", () => ({ TxHashCopy: () => null }));
 jest.mock("./proposal-markdown", () => ({ __esModule: true, default: () => null }));
 

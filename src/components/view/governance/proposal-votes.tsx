@@ -86,7 +86,7 @@ const ProposalVotes = ({ votes, totalCount, isLoading, isError, onRetry, paginat
               {votes.map((vote, index) => (
                 <tr key={`${vote.voter.address ?? vote.voter.nameTag ?? "unknown"}:${index}`}>
                   <td>
-                    <GovernanceAccountView account={vote.voter} copyAddress showNameTagPrefix={false} />
+                    <GovernanceAccountView account={vote.voter} showNameTagPrefix={false} />
                   </td>
                   <td>
                     <TierBadge tier={vote.tier} />

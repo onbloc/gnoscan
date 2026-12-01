@@ -6,7 +6,6 @@ import { useNetwork } from "@/common/hooks/use-network";
 import { formatGovernanceNumber } from "@/common/utils/governance-util";
 import { media } from "@/common/values/ui.constant";
 import Badge from "@/components/ui/badge";
-import { CopyTooltip } from "@/components/ui/tooltip/copy-tooltip";
 import { AddressCopy } from "@/components/view/datatable/item/address-copy";
 import type { GovernanceAccount, GovernanceStatus, GovernanceVote, GovernanceVotes } from "@/models/api/governance";
 import type { PaletteKeyType } from "@/styles";
@@ -62,13 +61,10 @@ export const TxHashCell = styled.span`
 export const GovernanceAccountView = ({
   account,
   addressOnly = false,
-  copyAddress = false,
   showNameTagPrefix = true,
 }: {
   account: GovernanceAccount;
   addressOnly?: boolean;
-  /** Adds a copy button for the address next to a linked name tag. */
-  copyAddress?: boolean;
   showNameTagPrefix?: boolean;
 }) => {
   const { getUrlWithNetwork } = useNetwork();
@@ -77,14 +73,7 @@ export const GovernanceAccountView = ({
   }
   const nameTag = account.nameTag ? `${showNameTagPrefix ? "@" : ""}${account.nameTag.replace(/^@/, "")}` : "-";
   if (!account.address) return <span>{nameTag}</span>;
-  const link = <AccountLink href={getUrlWithNetwork(`/account/${account.address}`)}>{nameTag}</AccountLink>;
-  if (!copyAddress) return link;
-  return (
-    <NamedAccount>
-      {link}
-      <CopyTooltip variant="path" copyText={account.address} />
-    </NamedAccount>
-  );
+  return <AccountLink href={getUrlWithNetwork(`/account/${account.address}`)}>{nameTag}</AccountLink>;
 };
 
 export const ProposalStatusBadge = ({ status }: { status: GovernanceStatus }) => {
@@ -164,16 +153,6 @@ export const VoteBreakdown = ({ votes, status }: { votes: GovernanceVotes; statu
 
 const AccountLink = styled(Link)`
   color: ${({ theme }) => theme.colors.blue};
-`;
-const NamedAccount = styled.span`
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-width: 0;
-
-  .svg-icon {
-    stroke: ${({ theme }) => theme.colors.primary};
-  }
 `;
 const TierChip = styled.span<{ $background: string; $text: string }>`
   display: inline-flex;

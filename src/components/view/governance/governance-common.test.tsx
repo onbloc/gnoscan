@@ -12,9 +12,6 @@ jest.mock("@/common/hooks/use-network", () => ({
   useNetwork: () => ({ getUrlWithNetwork: (path: string) => `${path}?network=testnet` }),
 }));
 jest.mock("@/components/view/datatable/item/address-copy", () => ({ AddressCopy: () => null }));
-jest.mock("@/components/ui/tooltip/copy-tooltip", () => ({
-  CopyTooltip: ({ copyText }: { copyText: string }) => <i data-copy={copyText} />,
-}));
 
 let container: HTMLDivElement;
 let root: Root;
@@ -85,20 +82,6 @@ it("links a resolved proposer on the selected network", () => {
   render(<GovernanceAccountView account={{ address: "g1member", nameTag: "moul" }} />);
   expect(container.querySelector("a")?.getAttribute("href")).toBe("/account/g1member?network=testnet");
   expect(container.querySelector("a")?.textContent).toBe("@moul");
-});
-
-it("copies the address from a linked name tag only when asked", () => {
-  const account = { address: "g1member", nameTag: "moul" };
-  render(<GovernanceAccountView account={account} />);
-  expect(container.querySelector("[data-copy]")).toBeNull();
-  render(<GovernanceAccountView account={account} copyAddress />);
-  expect(container.querySelector("a")?.textContent).toBe("@moul");
-  expect(container.querySelector("[data-copy]")?.getAttribute("data-copy")).toBe("g1member");
-});
-
-it("offers no copy button for a name tag without a resolved address", () => {
-  render(<GovernanceAccountView account={{ address: null, nameTag: "moul" }} copyAddress />);
-  expect(container.querySelector("[data-copy]")).toBeNull();
 });
 
 it.each([null, "g1member"])("omits the proposer prefix without changing link availability for %s", address => {

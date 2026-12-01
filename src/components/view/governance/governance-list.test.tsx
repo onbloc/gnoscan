@@ -17,9 +17,6 @@ jest.mock("next/link", () => ({
   __esModule: true,
   default: ({ children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => <a {...props}>{children}</a>,
 }));
-jest.mock("@/components/ui/tooltip/copy-tooltip", () => ({
-  CopyTooltip: ({ copyText }: { copyText: string }) => <i data-copy={copyText} />,
-}));
 jest.mock("@/assets/svgs/icon-arrow.svg", () => () => null);
 jest.mock("@/assets/svgs/icon-sort-down.svg", () => () => null);
 jest.mock("@/assets/svgs/icon-sort-up.svg", () => () => null);
@@ -393,7 +390,6 @@ it("shows the member name as an account link when it is registered", () => {
   expect(link.textContent).toBe("moul");
   expect(link.getAttribute("href")).toBe("/account/g1member?chainId=mainnet");
   expect(container.querySelector("[data-address]")).toBeNull();
-  expect(container.querySelector("tbody [data-copy]")?.getAttribute("data-copy")).toBe("g1member");
 });
 
 it("falls back to the address when the member has no name", () => {
