@@ -17,13 +17,7 @@ import { Field } from "@/components/ui/detail-field";
 import { DateDiffText, DetailsContainer } from "@/components/ui/detail-page-common-styles";
 import Text from "@/components/ui/text";
 import { TxHashCopy } from "@/components/view/datatable/item/tx-hash-copy";
-import {
-  getGovernanceLabel,
-  GovernanceAccountView,
-  ProposalStatusBadge,
-  TierBadge,
-  VoteBreakdown,
-} from "./governance-common";
+import { getGovernanceLabel, GovernanceAccountView, ProposalStatusBadge, VoteBreakdown } from "./governance-common";
 import ProposalMarkdown from "./proposal-markdown";
 
 const TYPE_LABELS: Record<GovernanceProposalDetail["type"], string> = {
@@ -167,10 +161,7 @@ const ProposalDetail = ({ proposal, blockStats, haltBlockTime }: ProposalDetailP
       {proposal.newMember != null && (
         <Field label="New Member">
           <Badge>
-            <MemberValue>
-              <GovernanceAccountView account={{ address: proposal.newMember.address, nameTag: null }} addressOnly />
-              <TierBadge tier={proposal.newMember.tier} />
-            </MemberValue>
+            <GovernanceAccountView account={{ address: proposal.newMember.address, nameTag: null }} addressOnly />
           </Badge>
         </Field>
       )}
@@ -260,13 +251,6 @@ const Rows = styled(DetailsContainer)`
     width: 100%;
     justify-content: flex-start;
   }
-`;
-
-const MemberValue = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
 `;
 
 const VoteValue = styled.div`

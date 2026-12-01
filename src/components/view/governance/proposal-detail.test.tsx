@@ -19,7 +19,9 @@ jest.mock("@/components/ui/detail-field", () => ({
     </dl>
   ),
 }));
-jest.mock("@/components/view/datatable/item/address-copy", () => ({ AddressCopy: () => null }));
+jest.mock("@/components/view/datatable/item/address-copy", () => ({
+  AddressCopy: ({ address }: { address: string }) => <i data-address={address} />,
+}));
 jest.mock("@/components/view/datatable/item/tx-hash-copy", () => ({ TxHashCopy: () => null }));
 jest.mock("./proposal-markdown", () => ({ __esModule: true, default: () => null }));
 
@@ -223,4 +225,19 @@ describe("transaction fields", () => {
     renderTx({ createdTx: { ...tx, time: null } });
     expect(field("Created at").textContent).toBe("Block 1,182,292");
   });
+});
+
+it("shows the new member as an address without a tier badge", () => {
+  act(() =>
+    root.render(
+      <ThemeProvider theme={{ colors: theme.lightTheme, fonts: theme.fonts, device: theme.device }}>
+        <ProposalDetail proposal={{ ...proposal, newMember: { address: "g1newmember", tier: "T1" } }} />
+      </ThemeProvider>,
+    ),
+  );
+  const dd = Array.from(container.querySelectorAll("dl"))
+    .find(element => element.querySelector("dt")?.textContent === "New Member")!
+    .querySelector("dd")!;
+  expect(dd.querySelector("[data-address]")?.getAttribute("data-address")).toBe("g1newmember");
+  expect(dd.textContent).toBe("");
 });
