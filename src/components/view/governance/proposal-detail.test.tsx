@@ -3,6 +3,7 @@ import React from "react";
 import { act } from "react-dom/test-utils";
 import { createRoot, Root } from "react-dom/client";
 import { ThemeProvider } from "styled-components";
+import dayjs from "dayjs";
 
 import type { GovernanceProposalDetail } from "@/models/api/governance";
 import theme from "@/styles/theme";
@@ -142,9 +143,11 @@ describe("Halt field", () => {
   );
 
   it.each([1_000_000, 999_000])("links the block with its own time once the chain reached it (halt %i)", haltHeight => {
-    const dd = renderHalt({ haltHeight, superseded: false }, stats, "2026-10-30T09:04:35Z")!.querySelector("dd")!;
+    const haltBlockTime = "2026-10-30T23:30:00Z";
+    const dd = renderHalt({ haltHeight, superseded: false }, stats, haltBlockTime)!.querySelector("dd")!;
+    const day = dayjs(haltBlockTime).format("YYYY-MM-DD");
     expect(dd.textContent).toMatch(
-      new RegExp(`^Block ${haltHeight.toLocaleString("en-US")}2026-10-30 \\d{2}:\\d{2}:\\d{2} \\(UTC.*\\)`),
+      new RegExp(`^Block ${haltHeight.toLocaleString("en-US")}${day} \\d{2}:\\d{2}:\\d{2} \\(UTC.*\\)`),
     );
     expect(dd.querySelector("a")?.getAttribute("href")).toBe(`/block/${haltHeight}`);
     expect(dd.textContent).not.toContain("≈");

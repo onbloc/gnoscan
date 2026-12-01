@@ -1,3 +1,5 @@
+import dayjs from "dayjs";
+
 import { getDateDiff, getLocalDateString } from "./date-util";
 
 describe("getLocalDateString", () => {
@@ -5,6 +7,28 @@ describe("getLocalDateString", () => {
     expect(getLocalDateString("")).toBe("-");
     expect(getLocalDateString(null)).toBe("-");
     expect(getLocalDateString(undefined)).toBe("-");
+  });
+
+  describe("with a clock in another season", () => {
+    afterEach(() => jest.useRealTimers());
+
+    it.each(["2026-01-15T12:00:00Z", "2026-07-15T12:00:00Z"])(
+      "labels %s with the offset in effect at that instant, not at the current time",
+      iso => {
+        // Move "now" to the opposite season so a DST zone has a different current offset.
+        const now = iso.includes("-01-") ? "2026-07-15T12:00:00Z" : "2026-01-15T12:00:00Z";
+        jest.useFakeTimers().setSystemTime(new Date(now));
+        const hours = -new Date(iso).getTimezoneOffset() / 60;
+        const label = hours === 0 ? "UTC" : `UTC${hours > 0 ? "+" : "-"}${Math.abs(hours)}`;
+        expect(getLocalDateString(iso)).toBe(`${dayjs(iso).format("YYYY-MM-DD HH:mm:ss")} (${label})`);
+      },
+    );
+
+    it("treats a zone-less timestamp as UTC using the offset at that instant", () => {
+      jest.useFakeTimers().setSystemTime(new Date("2026-01-15T12:00:00Z"));
+      const local = dayjs(new Date("2026-07-15T12:00:00Z")).format("YYYY-MM-DD HH:mm:ss");
+      expect(getLocalDateString("2026-07-15T12:00:00")).toMatch(new RegExp(`^${local} `));
+    });
   });
 });
 

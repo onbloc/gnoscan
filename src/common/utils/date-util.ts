@@ -6,15 +6,25 @@ export interface TimeStamp {
 }
 
 const getDateUtcToLocal = (d: dayjs.ConfigType) => {
-  const hasTimezone = `${d}`.includes("Z");
-  const timezoneOffset = new Date().getTimezoneOffset();
-  let currentDate = dayjs(d);
-  if (!hasTimezone) {
-    currentDate = currentDate.subtract(timezoneOffset, "minutes");
-  }
+  const parsed = dayjs(d);
+  // Zone-less strings are UTC: reread their wall clock as UTC to get the instant.
+  const instant = `${d}`.includes("Z")
+    ? parsed
+    : dayjs(
+        Date.UTC(
+          parsed.year(),
+          parsed.month(),
+          parsed.date(),
+          parsed.hour(),
+          parsed.minute(),
+          parsed.second(),
+          parsed.millisecond(),
+        ),
+      );
+  // Offset of the instant itself, not of now, so it stays right across DST changes.
   return {
-    value: currentDate.format("YYYY-MM-DD HH:mm:ss"),
-    offsetHours: -timezoneOffset / 60,
+    value: instant.format("YYYY-MM-DD HH:mm:ss"),
+    offsetHours: instant.utcOffset() / 60,
   };
 };
 
