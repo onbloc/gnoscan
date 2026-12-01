@@ -36,6 +36,7 @@ const proposal: GovernanceProposalDetail = {
   executorPackagePath: null,
   newMember: null,
   createdTx: null,
+  executedTx: null,
   turnout: { castMembers: 0, eligibleMembers: null, castPowerPercent: null },
   haltSchedule: null,
   prevId: null,
@@ -108,7 +109,7 @@ describe("Halt field", () => {
       ),
     );
     return Array.from(container.querySelectorAll("dl")).find(
-      element => element.querySelector("dt")?.textContent === "Halt",
+      element => element.querySelector("dt")?.textContent === "Halt at",
     );
   };
 
@@ -132,7 +133,7 @@ describe("Halt field", () => {
 
   it.each([1_000_000, 999_000])("links the block once the chain reached it (halt %i, height 1,000,000)", haltHeight => {
     const dd = renderHalt({ haltHeight, superseded: false }, stats)!.querySelector("dd")!;
-    expect(dd.textContent).toBe(`Halted at block ${haltHeight.toLocaleString("en-US")}`);
+    expect(dd.textContent).toBe(`Block ${haltHeight.toLocaleString("en-US")}`);
     expect(dd.querySelector("a")?.getAttribute("href")).toBe(`/block/${haltHeight}`);
   });
 
@@ -146,5 +147,63 @@ describe("Halt field", () => {
     expect(renderHalt({ haltHeight: 1_001_500, superseded: true }, stats)!.querySelector("dd")!.textContent).toBe(
       "Superseded by a later halt",
     );
+  });
+});
+
+describe("transaction fields", () => {
+  const tx = { hash: "HASH", height: 1_182_292, time: "2026-10-30T08:22:57Z" };
+  const labels = () => Array.from(container.querySelectorAll("dl")).map(dl => dl.querySelector("dt")!.textContent);
+  const field = (label: string) =>
+    Array.from(container.querySelectorAll("dl"))
+      .find(dl => dl.querySelector("dt")?.textContent === label)!
+      .querySelector("dd")!;
+  const renderTx = (overrides: Partial<GovernanceProposalDetail>) =>
+    act(() =>
+      root.render(
+        <ThemeProvider theme={{ colors: theme.lightTheme, fonts: theme.fonts, device: theme.device }}>
+          <ProposalDetail proposal={{ ...proposal, ...overrides }} />
+        </ThemeProvider>,
+      ),
+    );
+
+  it("orders created, hash, executed, executed hash and halt without a separate timestamp", () => {
+    renderTx({ createdTx: tx, executedTx: tx, haltSchedule: { haltHeight: 0, superseded: false } });
+    const all = labels();
+    const order = ["Created at", "Tx Hash", "Executed at", "Executed Tx Hash", "Halt at"];
+    expect(order.map(label => all.indexOf(label))).toEqual(
+      [...order.map(label => all.indexOf(label))].sort((a, b) => a - b),
+    );
+    expect(order.every(label => all.includes(label))).toBe(true);
+    expect(all).not.toContain("Timestamp");
+    expect(all).not.toContain("Block");
+    expect(all).not.toContain("Created Tx");
+  });
+
+  it("shows the block link with its time for created and executed", () => {
+    renderTx({ createdTx: tx, executedTx: { ...tx, height: 1_182_720 } });
+    expect(field("Created at").textContent).toMatch(/^Block 1,182,292 · 2026-10-30 \d{2}:\d{2}:\d{2} \(UTC.*\)/);
+    expect(field("Created at").querySelector("a")?.getAttribute("href")).toBe("/block/1182292");
+    expect(field("Executed at").querySelector("a")?.getAttribute("href")).toBe("/block/1182720");
+  });
+
+  it("labels the closing tx of a rejected proposal as closed, not executed", () => {
+    renderTx({ status: "REJECTED", executedTx: tx });
+    const all = labels();
+    expect(all).toContain("Closed at");
+    expect(all).toContain("Closed Tx Hash");
+    expect(all).not.toContain("Executed at");
+    expect(all).not.toContain("Executed Tx Hash");
+    expect(field("Closed at").querySelector("a")?.getAttribute("href")).toBe("/block/1182292");
+  });
+
+  it("shows a dash for an executed tx that is not known yet", () => {
+    renderTx({ createdTx: tx, executedTx: null });
+    expect(field("Executed at").textContent).toBe("-");
+    expect(field("Executed Tx Hash").textContent).toBe("-");
+  });
+
+  it("keeps the block when the time is unknown", () => {
+    renderTx({ createdTx: { ...tx, time: null } });
+    expect(field("Created at").textContent).toBe("Block 1,182,292");
   });
 });

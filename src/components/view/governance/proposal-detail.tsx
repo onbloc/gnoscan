@@ -10,7 +10,7 @@ import {
   formatGovernanceNumber,
   formatTimeUntil,
 } from "@/common/utils/governance-util";
-import { GovernanceHaltSchedule, GovernanceProposalDetail } from "@/models/api/governance";
+import { GovernanceHaltSchedule, GovernanceProposalDetail, GovernanceTx } from "@/models/api/governance";
 import Badge from "@/components/ui/badge";
 import { Field } from "@/components/ui/detail-field";
 import { DateDiffText, DetailsContainer } from "@/components/ui/detail-page-common-styles";
@@ -47,11 +47,7 @@ const HaltValue = ({ schedule, blockStats }: { schedule: GovernanceHaltSchedule;
 
   const block = formatGovernanceNumber(haltHeight);
   if (blockStats && haltHeight <= blockStats.height) {
-    return (
-      <>
-        Halted at block <Link href={getUrlWithNetwork(`/block/${haltHeight}`)}>{block}</Link>
-      </>
-    );
+    return <Link href={getUrlWithNetwork(`/block/${haltHeight}`)}>Block {block}</Link>;
   }
   const estimate = blockStats
     ? estimateBlockTime({
@@ -82,9 +78,31 @@ interface ProposalDetailProps {
   blockStats?: HaltBlockStats;
 }
 
+const TxBlockTime = ({ tx }: { tx: GovernanceTx | null }) => {
+  const { getUrlWithNetwork } = useNetwork();
+  if (!tx || (tx.height == null && !tx.time)) return <>-</>;
+  return (
+    <>
+      {tx.height != null && (
+        <Link href={getUrlWithNetwork(`/block/${tx.height}`)}>Block {formatGovernanceNumber(tx.height)}</Link>
+      )}
+      {tx.height != null && tx.time && " · "}
+      {tx.time && (
+        <>
+          {getLocalDateString(tx.time)}
+          <DateDiffText>{getDateDiff(tx.time)}</DateDiffText>
+        </>
+      )}
+    </>
+  );
+};
+
+const TxHashValue = ({ tx }: { tx: GovernanceTx | null }) =>
+  tx?.hash ? <TxHashCopy txHash={tx.hash} ellipsis={false} /> : <>-</>;
+
 const ProposalDetail = ({ proposal, blockStats }: ProposalDetailProps) => {
-  const { getUrlWithNetwork, gnoWebUrl } = useNetwork();
-  const { createdTx, turnout, haltSchedule } = proposal;
+  const { gnoWebUrl } = useNetwork();
+  const { createdTx, executedTx, turnout, haltSchedule } = proposal;
 
   return (
     <Rows>
@@ -115,34 +133,28 @@ const ProposalDetail = ({ proposal, blockStats }: ProposalDetailProps) => {
           </Badge>
         </Field>
       )}
-      <Field label="Created Tx">
-        <Badge>{createdTx?.hash ? <TxHashCopy txHash={createdTx.hash} ellipsis={false} /> : "-"}</Badge>
-      </Field>
-      <Field label="Block">
+      <Field label="Created at">
         <Badge>
-          {createdTx?.height != null ? (
-            <Link href={getUrlWithNetwork(`/block/${createdTx.height}`)}>
-              {formatGovernanceNumber(createdTx.height)}
-            </Link>
-          ) : (
-            "-"
-          )}
+          <TxBlockTime tx={createdTx} />
         </Badge>
       </Field>
-      <Field label="Timestamp">
+      <Field label="Tx Hash">
         <Badge>
-          {createdTx?.time ? (
-            <>
-              {getLocalDateString(createdTx.time)}
-              <DateDiffText>{getDateDiff(createdTx.time)}</DateDiffText>
-            </>
-          ) : (
-            "-"
-          )}
+          <TxHashValue tx={createdTx} />
+        </Badge>
+      </Field>
+      <Field label={proposal.status === "REJECTED" ? "Closed at" : "Executed at"}>
+        <Badge>
+          <TxBlockTime tx={executedTx} />
+        </Badge>
+      </Field>
+      <Field label={proposal.status === "REJECTED" ? "Closed Tx Hash" : "Executed Tx Hash"}>
+        <Badge>
+          <TxHashValue tx={executedTx} />
         </Badge>
       </Field>
       {haltSchedule && (
-        <Field label="Halt">
+        <Field label="Halt at">
           <Badge>
             <HaltValue schedule={haltSchedule} blockStats={blockStats} />
           </Badge>

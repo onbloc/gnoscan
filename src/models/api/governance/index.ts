@@ -36,6 +36,12 @@ export interface GovernanceSummary {
   };
 }
 
+export interface GovernanceTx {
+  hash: string;
+  height: number | null;
+  time: string | null;
+}
+
 export interface GovernanceHaltSchedule {
   haltHeight: number;
   superseded: boolean;
@@ -46,7 +52,9 @@ export interface GovernanceProposalDetail extends GovernanceProposal {
   eligibleTiers: string[];
   executorPackagePath: string | null;
   newMember: { address: string; tier: string } | null;
-  createdTx: { hash: string; height: number | null; time: string | null } | null;
+  createdTx: GovernanceTx | null;
+  /** The tx whose ExecuteProposal call closed the proposal (executed or denied); null while open or script-executed. */
+  executedTx: GovernanceTx | null;
   turnout: { castMembers: number; eligibleMembers: number | null; castPowerPercent: number | null };
   haltSchedule: GovernanceHaltSchedule | null;
   prevId: number | null;
