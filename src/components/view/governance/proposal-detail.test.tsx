@@ -203,7 +203,10 @@ describe("transaction fields", () => {
 
   it("shows the block link with its time for created and executed", () => {
     renderTx({ createdTx: tx, executedTx: { ...tx, height: 1_182_720 } });
-    expect(field("Created at").textContent).toMatch(/^Block 1,182,2922026-10-30 \d{2}:\d{2}:\d{2} \(UTC.*\)/);
+    const day = dayjs(tx.time).format("YYYY-MM-DD");
+    expect(field("Created at").textContent).toMatch(
+      new RegExp(`^Block 1,182,292${day} \\d{2}:\\d{2}:\\d{2} \\(UTC.*\\)`),
+    );
     expect(field("Created at").querySelector("a")?.getAttribute("href")).toBe("/block/1182292");
     expect(field("Executed at").querySelector("a")?.getAttribute("href")).toBe("/block/1182720");
   });
