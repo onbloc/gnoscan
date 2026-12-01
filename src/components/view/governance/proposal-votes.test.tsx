@@ -11,7 +11,9 @@ import ProposalVotes from "./proposal-votes";
 jest.mock("@/common/hooks/use-network", () => ({
   useNetwork: () => ({ getUrlWithNetwork: (url: string) => url }),
 }));
-jest.mock("@/components/view/datatable/item/address-copy", () => ({ AddressCopy: () => null }));
+jest.mock("@/components/view/datatable/item/address-copy", () => ({
+  AddressCopy: ({ address }: { address: string }) => <i data-address={address} />,
+}));
 jest.mock("@/components/view/datatable/item/tx-hash-copy", () => ({
   TxHashCopy: ({ txHash }: { txHash: string }) => <a href={`/transactions/details?txhash=${txHash}`}>{txHash}</a>,
 }));
@@ -75,11 +77,26 @@ const render = (votes: GovernanceVote[], isError = false) => {
 it("keeps an unresolved voter unlinked and suppresses both transaction and time when no transaction was found", () => {
   render([vote]);
   const cells = container.querySelectorAll("tbody td");
-  expect(cells[0].textContent).toBe("@alice");
+  expect(cells[0].textContent).toBe("alice");
   expect(cells[0].querySelector("a, button")).toBeNull();
   expect(cells[3].textContent).toBe("1.25");
   expect(cells[4].textContent).toBe("-");
   expect(cells[5].textContent).toBe("-");
+});
+
+it("shows a named voter as a name linked to the account", () => {
+  render([{ ...vote, voter: { address: "g1alice", nameTag: "alice" } }]);
+  const cell = container.querySelector("tbody td")!;
+  expect(cell.textContent).toBe("alice");
+  expect(cell.querySelector("a")?.getAttribute("href")).toBe("/account/g1alice");
+  expect(cell.querySelector("[data-address]")).toBeNull();
+});
+
+it("falls back to the address for a voter without a name", () => {
+  render([{ ...vote, voter: { address: "g1bob", nameTag: null } }]);
+  const cell = container.querySelector("tbody td")!;
+  expect(cell.querySelector("[data-address]")?.getAttribute("data-address")).toBe("g1bob");
+  expect(cell.querySelector("a")).toBeNull();
 });
 
 it("shows absolute vote times only for transactions with a known timestamp", () => {
