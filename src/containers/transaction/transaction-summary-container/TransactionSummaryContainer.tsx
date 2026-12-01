@@ -1,3 +1,4 @@
+import { getTransactionErrorMessage } from "@/common/utils/transaction.utility";
 import React from "react";
 
 import { useNetwork } from "@/common/hooks/use-network";
@@ -31,7 +32,7 @@ const TransactionSummaryContainer = ({ txHash }: TransactionSummaryContainerProp
   const txErrorType: string = React.useMemo(() => {
     if (transactionItem?.success) return "";
 
-    return txResult?.ResponseBase?.Error?.["@type"] || "";
+    return getTransactionErrorMessage(txResult?.ResponseBase?.Error?.["@type"] || "");
   }, [transactionItem?.success, txResult]);
 
   return isCustomNetwork ? (

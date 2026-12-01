@@ -10,7 +10,7 @@ import {
   MsgRun,
   MsgSend,
 } from "@gnolang/gno-js-client";
-import { base64ToUint8Array, Tx, uint8ArrayToBase64 } from "@gnolang/tm2-js-client";
+import { base64ToUint8Array, stdErrors, Tx, uint8ArrayToBase64 } from "@gnolang/tm2-js-client";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { GNOTToken } from "../hooks/common/use-token-meta";
 import { tryOrDefault } from "./common.utility";
@@ -361,4 +361,8 @@ export function extractStorageDepositFromTxEvents(txEvents: GnoEvent[]): Storage
     deposit: finalDepositValue,
     storage: finalStorageValue,
   };
+}
+
+export function getTransactionErrorMessage(type: string): string {
+  return Object.prototype.hasOwnProperty.call(stdErrors, type) ? new stdErrors[type]().message : type;
 }

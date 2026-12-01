@@ -1,3 +1,4 @@
+import type { EvalJSONResult } from "@gnolang/gno-js-client";
 import { BlockMeta, BlockInfo } from "@gnolang/tm2-js-client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export interface NodeClient {
@@ -27,7 +28,17 @@ export interface NodeClient {
 
   abciQueryVMQueryRender(packagePath: string, data: string[]): Promise<NodeResponseABCIQuery>;
 
-  abciQueryVMQueryEvaluation(packagePath: string, funcName: string, args: string[]): Promise<NodeResponseABCIQuery>;
+  abciQueryVMQueryEvaluation(
+    packagePath: string,
+    funcName: string,
+    args: (string | number)[],
+  ): Promise<NodeResponseABCIQuery>;
+
+  abciQueryVMQueryEvaluationJSON(
+    packagePath: string,
+    funcName: string,
+    args: (string | number)[],
+  ): Promise<EvalJSONResult | null>;
 }
 
 export interface NodeResponseStatus {

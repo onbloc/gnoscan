@@ -1119,10 +1119,10 @@
   resolved "https://registry.npmjs.org/@bcoe/v8-coverage/-/v8-coverage-0.2.3.tgz"
   integrity sha512-0hYQ8SB4Db5zvZB4axdMHGwEaQjkZzFjQiN9LVYvIFB2nSUHW9tYpxWriPrWDASIxiaXax83REcLxuSdnGPZtw==
 
-"@bufbuild/protobuf@^2.15.0":
-  version "2.15.0"
-  resolved "https://registry.yarnpkg.com/@bufbuild/protobuf/-/protobuf-2.15.0.tgz#9706bf5dea2c27bc9dcaccc0c2aac24e0efa6677"
-  integrity sha512-DAheWUkVr/SJTWCc+lg9dhY0eN4SaWlf4+bG1KzHeXbnqt0AfB/NX0Z+VunGlM1ki1B4zVvye27MpKh/svySUA==
+"@bufbuild/protobuf@^2.17.0":
+  version "2.17.0"
+  resolved "https://registry.yarnpkg.com/@bufbuild/protobuf/-/protobuf-2.17.0.tgz#231e87fc12d859bf95166890e9cebd64ac362810"
+  integrity sha512-hcPkSz6D7MiTU/5VBBhK+kxaYDoOdQ6yJRFJ3kS8Nydp+VZXfg1vrpABKPNod8bXMufsVCmiUJVIKFzCzta4uw==
 
 "@cosmjs/amino@0.39.0", "@cosmjs/amino@^0.39.0":
   version "0.39.0"
@@ -1539,32 +1539,32 @@
   resolved "https://registry.yarnpkg.com/@gnolang/amino-ts/-/amino-ts-0.3.0.tgz#3739b7bfca9355c56f6e5ffc05cd74521c106784"
   integrity sha512-gd/im1cG1Ugtlgtn9aC0oBS05Qhs6JsUFMUJGmgNSAAfJfetVnpVeuzA9uCr7R4AkdMqSpAo9CeWmRIbVDW//w==
 
-"@gnolang/gno-js-client@3.1.0":
-  version "3.1.0"
-  resolved "https://registry.yarnpkg.com/@gnolang/gno-js-client/-/gno-js-client-3.1.0.tgz#03d04a593ea92756dbc4639defb5cbe27ea96ca6"
-  integrity sha512-pubefMyjQsEJ970E/RSf/eX8d5p5w99PDR0v913qVIMPxeouihkUc3Rvq33bvbPThn3c+GQXLW1F0Cy57pCkSA==
+"@gnolang/gno-js-client@4.0.0":
+  version "4.0.0"
+  resolved "https://registry.yarnpkg.com/@gnolang/gno-js-client/-/gno-js-client-4.0.0.tgz#7749a18db422c55b289e03e3bd5ed999f3cc672d"
+  integrity sha512-gJx/pRZ3ZAJmCaLCxwxoSPYpipK92cCIdMoxuZ25xdeeHGZUjR9nwxz/H7uBDzB6FYGPzTCMt6pK6285+DDDJg==
   dependencies:
-    "@bufbuild/protobuf" "^2.15.0"
+    "@bufbuild/protobuf" "^2.17.0"
     "@cosmjs/ledger-amino" "0.39.0"
-    "@gnolang/tm2-js-client" "^3.3.0"
+    "@gnolang/tm2-js-client" "^4.0.0"
     protobufjs "^8.8.0"
     yargs "^18.2.0"
 
-"@gnolang/tm2-js-client@3.3.0", "@gnolang/tm2-js-client@^3.3.0":
-  version "3.3.0"
-  resolved "https://registry.yarnpkg.com/@gnolang/tm2-js-client/-/tm2-js-client-3.3.0.tgz#b4e08676e43f644f9737902b0476e0063d1b8a91"
-  integrity sha512-yB1x+sq02yAUPtzfB7t16jbMaMSrCgg8VSHTc2LIpoxm5KTTLtVoVBLmPj1hOsV1Z/Do5xlAFfpoo9d+3pd6hw==
+"@gnolang/tm2-js-client@4.0.0", "@gnolang/tm2-js-client@^4.0.0":
+  version "4.0.0"
+  resolved "https://registry.yarnpkg.com/@gnolang/tm2-js-client/-/tm2-js-client-4.0.0.tgz#f753585513868243b0f0acc2b7487f3c9cb188c1"
+  integrity sha512-y1E2I3oz/aoVgTtHcAKoV93eM2K75T1VnNB5ptoNUXzfCEp4K6A2HpBlK1AAQ0CI81ffFRsmvRIh0hyi5wVPGA==
   dependencies:
-    "@bufbuild/protobuf" "^2.15.0"
+    "@bufbuild/protobuf" "^2.17.0"
     "@cosmjs/amino" "0.39.0"
     "@cosmjs/crypto" "0.39.0"
     "@cosmjs/ledger-amino" "0.39.0"
     "@gnolang/tm2-rpc" "^2.0.2"
     "@noble/hashes" "^2.4.0"
-    axios "^1.20.0"
+    axios "^1.21.1"
     protobufjs "^8.8.0"
     uuid "^14.0.2"
-    ws "^8.21.3"
+    ws "^8.23.0"
 
 "@gnolang/tm2-rpc@^2.0.2":
   version "2.0.2"
@@ -3856,12 +3856,22 @@ axe-core@^4.10.0:
   resolved "https://registry.npmjs.org/axe-core/-/axe-core-4.13.0.tgz"
   integrity sha512-UzGt8zg7Ny8djbYMhxl2zuEevVa7r2gJjYY5Lwr1xM7+XU2nd6CkIWFTVcCIbAP63vSz71NaVyyuSk9lHKcy0A==
 
-axios@^1.18.0, axios@^1.20.0:
+axios@^1.18.0:
   version "1.20.0"
   resolved "https://registry.npmjs.org/axios/-/axios-1.20.0.tgz"
   integrity sha512-r8aOh8j9cGKpgQAqpzrUHnSIc6a59Y3Xf/cv8sy1DrHCkZHzQGEuoq1tARk6qSyDdtQGSDgpb9kFlruzPvrgwg==
   dependencies:
     follow-redirects "^1.16.0"
+    form-data "^4.0.6"
+    https-proxy-agent "^5.0.1"
+    proxy-from-env "^2.1.0"
+
+axios@^1.21.1:
+  version "1.21.1"
+  resolved "https://registry.yarnpkg.com/axios/-/axios-1.21.1.tgz#e15d57924d677aea9adb9f06b112b13b9ea0b9dd"
+  integrity sha512-6eI5Q/Y4u/Um9dDlsRoq5pY2rxnUTv+L4PpLitnbk/i4jb3MxLZ5CsN5Ih3IysbeRYK4pR+P7qfMsOQl9fwwFQ==
+  dependencies:
+    follow-redirects "^1.16.2"
     form-data "^4.0.6"
     https-proxy-agent "^5.0.1"
     proxy-from-env "^2.1.0"
@@ -5771,6 +5781,11 @@ follow-redirects@^1.16.0:
   version "1.16.1"
   resolved "https://registry.yarnpkg.com/follow-redirects/-/follow-redirects-1.16.1.tgz#6e0efa40a727fb369b98dab15883ec34787d675e"
   integrity sha512-FNvFGzoMLWmE6Yj9spb/zjd7yiNCHiAW9/Tg9CXrQ8wuu32HtlJOwWO11OJafl5FfY3DxTdQ0vj42zU1kvv5jg==
+
+follow-redirects@^1.16.2:
+  version "1.16.3"
+  resolved "https://registry.yarnpkg.com/follow-redirects/-/follow-redirects-1.16.3.tgz#62b60932427f616327014a5e401e8fc5e9027e9b"
+  integrity sha512-toOSoqN6d51Wjf1aOFJYcoVv1aND9rj/CwjLU0Vz40oDuSpWDayCeKe4JpL5NL0WdFvoOOCI3BRo69HahjbR1A==
 
 for-each@^0.3.3, for-each@^0.3.5:
   version "0.3.5"
@@ -10991,10 +11006,10 @@ ws@^8.18.0:
   resolved "https://registry.yarnpkg.com/ws/-/ws-8.23.0.tgz#e1af4314ad9d4cfde4684d08a9f09b322830e84e"
   integrity sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==
 
-ws@^8.21.3:
-  version "8.22.0"
-  resolved "https://registry.yarnpkg.com/ws/-/ws-8.22.0.tgz#40f16e1d7588ac0575041be5c49b8eb261c28e73"
-  integrity sha512-Ydggc987+RO0AnWtZ/7Wq9FtNvcrL1b/RO0ud9mWjUPgDrsAAwQSF51sm2hm1XofbU/4jkpGEsLFsZZxU+1DOg==
+ws@^8.23.0:
+  version "8.23.1"
+  resolved "https://registry.yarnpkg.com/ws/-/ws-8.23.1.tgz#7e32c1948f0a77872fa2fd0580970683986b5fdc"
+  integrity sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==
 
 xml-name-validator@^5.0.0:
   version "5.0.0"

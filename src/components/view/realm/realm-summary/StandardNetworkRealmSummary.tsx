@@ -135,7 +135,7 @@ const StandardNetworkRealmSummary = ({ path }: RealmSummaryProps) => {
         denom: GNOTToken.denom,
       };
 
-    const converted = toGNOTAmount(storageDepositData.deposit, GNOTToken.denom);
+    const converted = toGNOTAmount(storageDepositData.deposit.toString(), GNOTToken.denom);
     return converted;
   }, [storageDepositData]);
 
@@ -289,7 +289,7 @@ const StandardNetworkRealmSummary = ({ path }: RealmSummaryProps) => {
             denomSize="body1"
             value={displayStorageDepositAmount.value}
             denom={displayStorageDepositAmount.denom}
-            sizeInBytes={storageDepositData?.storage || 0}
+            sizeInBytes={Number(storageDepositData?.storage ?? 0)}
             visibleStorageSize={true}
             visibleTooltip={false}
           />

@@ -1,5 +1,6 @@
 import type { NftTokenUriModel } from "@/repositories/api/token/response";
 import type { NodeClient } from "./types";
+import { decodeTypedValue } from "@gnolang/gno-js-client";
 import { stringToBase64 } from "./utility";
 
 const MAX_RPC_BYTES = 1024 * 1024;
@@ -253,7 +254,7 @@ function projectInlineUri(uri: string, validUtf8: boolean): Pick<NftTokenUriMode
 
 /** Card-only TokenURI lookup, matching the backend's inline metadata projection. */
 export async function requestNftTokenUri(
-  nodeClient: Pick<NodeClient, "abciQuery" | "abciQueryVMQueryFuncs">,
+  nodeClient: Pick<NodeClient, "abciQueryVMQueryEvaluationJSON" | "abciQuery" | "abciQueryVMQueryFuncs">,
   packagePath: string,
   tokenId: string,
 ): Promise<NftTokenUriModel> {
@@ -269,6 +270,23 @@ export async function requestNftTokenUri(
     // quotes, backslashes, control characters and newlines cannot escape it.
     const literal = JSON.stringify(tokenId);
     unquoteGoString(literal);
+    const result = await nodeClient.abciQueryVMQueryEvaluationJSON(packagePath, "TokenURI", [tokenId]);
+    if (result) {
+      if (result.results.length < 1 || result.results.length > 2) return unavailable;
+      // The legacy parser only reads plain strings, so other types are unavailable either way
+      const uri = decodeTypedValue(result.results[0]);
+      if (typeof uri !== "string") return unavailable;
+      const error = result.results[1];
+      if (
+        !uri ||
+        result["@error"] ||
+        (error && (error.T !== undefined || error.V !== undefined || error.N !== undefined))
+      ) {
+        return { tokenId, uri: "", status: "not_set", needsRefetch: false };
+      }
+      // Legacy qeval distinguishes invalid bytes from a literal replacement character.
+      if (!uri.includes("\uFFFD")) return { tokenId, status: "found", ...projectInlineUri(uri, true) };
+    }
     response = await nodeClient.abciQuery("vm/qeval", stringToBase64(`${packagePath}.TokenURI(${literal})`));
   } catch {
     return unavailable;

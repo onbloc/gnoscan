@@ -2,9 +2,16 @@ import type { NodeClient, NodeResponseABCIQuery } from "./types";
 import { requestNftTokenUri } from "./nft-artwork";
 import { stringToBase64 } from "./utility";
 
+// The 4.0.0 CommonJS entry omits the typed value decoder.
+jest.mock("@gnolang/gno-js-client", () =>
+  jest.requireActual("node:process").getBuiltinModule("module").createRequire(__filename)(
+    "../../../../node_modules/@gnolang/gno-js-client/dist/provider/utility/typed-value.mjs",
+  ),
+);
+
 const PACKAGE = "gno.land/r/test/nft";
 const TOKEN = "218";
-type ArtworkClient = Pick<NodeClient, "abciQuery" | "abciQueryVMQueryFuncs">;
+type ArtworkClient = Pick<NodeClient, "abciQueryVMQueryEvaluationJSON" | "abciQuery" | "abciQueryVMQueryFuncs">;
 
 function response(text: string, error: unknown = null): NodeResponseABCIQuery {
   return {
@@ -14,6 +21,7 @@ function response(text: string, error: unknown = null): NodeResponseABCIQuery {
 
 function clientFor(text: string, error: unknown = null, funcs = "[]"): ArtworkClient {
   return {
+    abciQueryVMQueryEvaluationJSON: jest.fn().mockResolvedValue(null),
     abciQuery: jest.fn().mockResolvedValue(response(text, error)),
     abciQueryVMQueryFuncs: jest.fn().mockResolvedValue(response(funcs)),
   };
@@ -402,4 +410,40 @@ describe("inline TokenURI card projection", () => {
     expect((await lookupUri('data:application/json,{"attributes":[{"value":{}}]}')).needsRefetch).toBe(true);
     expect((await lookupUri('data:application/json,{"attributes":[{"Value":{}}]}')).needsRefetch).toBe(true);
   });
+});
+
+it.each([
+  [{}, "", "found"],
+  [{}, "token missing", "not_set"],
+  [{ T: { "@type": "/gno.RefType" } }, "", "not_set"],
+])("reads typed TokenURI results", async (second, error, status) => {
+  const client = clientFor("");
+  const first = { T: { "@type": "/gno.PrimitiveType", value: "16" }, V: { value: "ipfs://token" } };
+  client.abciQueryVMQueryEvaluationJSON = jest.fn().mockResolvedValue({ results: [first, second], "@error": error });
+  expect(await requestNftTokenUri(client, PACKAGE, TOKEN)).toEqual({
+    tokenId: TOKEN,
+    status,
+    uri: status === "found" ? "ipfs://token" : "",
+    needsRefetch: false,
+  });
+  expect(client.abciQuery).not.toHaveBeenCalled();
+});
+
+it("checks the legacy bytes when JSON contains a replacement character", async () => {
+  const client = clientFor('("data:application/json,{\\"image\\":\\"\\xff\\"}" string)');
+  const value = {
+    T: { "@type": "/gno.PrimitiveType", value: "16" },
+    V: { value: 'data:application/json,{"image":"�"}' },
+  };
+  client.abciQueryVMQueryEvaluationJSON = jest.fn().mockResolvedValue({ results: [value] });
+  expect(await requestNftTokenUri(client, PACKAGE, TOKEN)).toEqual(invalidInline);
+  expect(client.abciQuery).toHaveBeenCalledTimes(1);
+});
+
+it("does not query qeval when the decoder does not support the TokenURI type", async () => {
+  const client = clientFor('("ipfs://token" realm.URI)');
+  const value = { T: { "@type": "/gno.DeclaredType", PkgPath: PACKAGE, Name: "URI" }, V: { value: "ipfs://token" } };
+  client.abciQueryVMQueryEvaluationJSON = jest.fn().mockResolvedValue({ results: [value] });
+  expect(await requestNftTokenUri(client, PACKAGE, TOKEN)).toEqual(unavailable);
+  expect(client.abciQuery).not.toHaveBeenCalled();
 });
