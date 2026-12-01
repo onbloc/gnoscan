@@ -1,26 +1,18 @@
 import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
+
+dayjs.extend(utc);
 
 export interface TimeStamp {
   time: string;
   passedTime?: string;
 }
 
+// Zone-less strings are UTC; parse them as UTC so a local DST gap cannot shift them.
+const getInstant = (d: dayjs.ConfigType) => (`${d}`.includes("Z") ? dayjs(d) : dayjs.utc(d));
+
 const getDateUtcToLocal = (d: dayjs.ConfigType) => {
-  const parsed = dayjs(d);
-  // Zone-less strings are UTC: reread their wall clock as UTC to get the instant.
-  const instant = `${d}`.includes("Z")
-    ? parsed
-    : dayjs(
-        Date.UTC(
-          parsed.year(),
-          parsed.month(),
-          parsed.date(),
-          parsed.hour(),
-          parsed.minute(),
-          parsed.second(),
-          parsed.millisecond(),
-        ),
-      );
+  const instant = getInstant(d).local();
   // Offset of the instant itself, not of now, so it stays right across DST changes.
   return {
     value: instant.format("YYYY-MM-DD HH:mm:ss"),
@@ -30,7 +22,7 @@ const getDateUtcToLocal = (d: dayjs.ConfigType) => {
 
 export const getDateDiff = (d: dayjs.ConfigType) => {
   const now = dayjs();
-  const target = dayjs(getDateUtcToLocal(d).value);
+  const target = getInstant(d);
   const diff = now.diff(target, "seconds");
   const diffM = now.diff(target, "minute");
   const diffH = now.diff(target, "hours");

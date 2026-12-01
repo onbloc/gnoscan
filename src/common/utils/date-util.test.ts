@@ -9,6 +9,13 @@ describe("getLocalDateString", () => {
     expect(getLocalDateString(undefined)).toBe("-");
   });
 
+  it.each(["2026-03-08T02:30:00", "2026-03-08T07:30:00", "2026-11-01T01:30:00", "2026-11-01T06:30:00"])(
+    "formats the zone-less %s the same as its Z form, including across local DST changes",
+    iso => {
+      expect(getLocalDateString(iso)).toBe(getLocalDateString(`${iso}Z`));
+    },
+  );
+
   describe("with a clock in another season", () => {
     afterEach(() => jest.useRealTimers());
 
@@ -36,5 +43,18 @@ describe("getDateDiff", () => {
   test("shows a time under a minute ago in short form", () => {
     expect(getDateDiff(new Date(Date.now() - 30 * 1000).toISOString())).toBe("≤ 1min");
     expect(getDateDiff(new Date(Date.now() - 5 * 60 * 1000).toISOString())).toBe("5 mins ago");
+  });
+
+  describe("across a local DST change", () => {
+    afterEach(() => jest.useRealTimers());
+
+    it.each(["2026-11-01T06:30:00", "2026-11-01T06:30:00Z", "2026-03-08T02:30:00", "2026-03-08T02:30:00Z"])(
+      "measures %s as the real elapsed time",
+      iso => {
+        const target = new Date(iso.endsWith("Z") ? iso : `${iso}Z`);
+        jest.useFakeTimers().setSystemTime(new Date(target.getTime() + 60 * 60 * 1000));
+        expect(getDateDiff(iso)).toBe("1 hour ago");
+      },
+    );
   });
 });
