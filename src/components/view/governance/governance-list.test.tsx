@@ -17,15 +17,16 @@ jest.mock("next/link", () => ({
   __esModule: true,
   default: ({ children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => <a {...props}>{children}</a>,
 }));
+jest.mock("@/components/ui/tooltip/copy-tooltip", () => ({
+  CopyTooltip: ({ copyText }: { copyText: string }) => <i data-copy={copyText} />,
+}));
 jest.mock("@/assets/svgs/icon-arrow.svg", () => () => null);
 jest.mock("@/assets/svgs/icon-sort-down.svg", () => () => null);
 jest.mock("@/assets/svgs/icon-sort-up.svg", () => () => null);
 jest.mock("@/assets/svgs/icon-tooltip.svg", () => () => null);
 jest.mock("@/assets/svgs/icon-table-loading.svg", () => () => null);
 jest.mock("@/components/view/datatable/item/address-copy", () => ({
-  AddressCopy: ({ address, hideCopy }: { address: string; hideCopy?: boolean }) => (
-    <i data-address={address} data-hide-copy={String(!!hideCopy)} />
-  ),
+  AddressCopy: ({ address }: { address: string }) => <i data-address={address} />,
 }));
 jest.mock(
   "@/components/view/common/table-skeleton/TableSkeleton",
@@ -392,11 +393,10 @@ it("shows the member name as an account link when it is registered", () => {
   expect(link.textContent).toBe("moul");
   expect(link.getAttribute("href")).toBe("/account/g1member?chainId=mainnet");
   expect(container.querySelector("[data-address]")).toBeNull();
+  expect(container.querySelector("tbody [data-copy]")?.getAttribute("data-copy")).toBe("g1member");
 });
 
 it("falls back to the address when the member has no name", () => {
   renderContent(<GovernanceMemberTable members={[member]} onSort={jest.fn()} />);
-  const address = container.querySelector("[data-address]")!;
-  expect(address.getAttribute("data-address")).toBe("g1member");
-  expect(address.getAttribute("data-hide-copy")).toBe("true");
+  expect(container.querySelector("[data-address]")?.getAttribute("data-address")).toBe("g1member");
 });

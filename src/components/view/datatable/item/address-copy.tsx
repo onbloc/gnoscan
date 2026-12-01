@@ -19,11 +19,10 @@ interface Props {
   label?: string | null;
   labelType?: ADDRESS_LABEL_TYPE | null;
   truncateFromStart?: boolean;
-  hideCopy?: boolean;
 }
 
 // Realm path for labeled addresses, else shortened address; full-address tooltip and copy icon
-export const AddressCopy = ({ address, label, labelType, truncateFromStart = false, hideCopy = false }: Props) => {
+export const AddressCopy = ({ address, label, labelType, truncateFromStart = false }: Props) => {
   const { getUrlWithNetwork } = useNetwork();
   const displayLabel = label ? stripGnoLandPrefix(label) : textEllipsis(address, ADDRESS_ELLIPSIS_LENGTH);
   return (
@@ -35,7 +34,7 @@ export const AddressCopy = ({ address, label, labelType, truncateFromStart = fal
           </Link>
         </EllipsisTooltip>
       </WithPhishingWarning>
-      {!hideCopy && <CopyTooltip variant="path" className="copy-tooltip" copyText={address} />}
+      <CopyTooltip variant="path" className="copy-tooltip" copyText={address} />
     </AddressWrapper>
   );
 };

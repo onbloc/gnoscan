@@ -29,6 +29,7 @@ jest.mock("next/link", () => ({
 jest.mock("@/components/view/datatable/item/address-copy", () => ({
   AddressCopy: ({ address }: { address: string }) => <a href={`/account/${address}`}>{address}</a>,
 }));
+jest.mock("@/assets/svgs/icon-copy.svg", () => () => null);
 jest.mock("@/assets/svgs/icon-sort-down.svg", () => () => null);
 jest.mock("@/assets/svgs/icon-sort-up.svg", () => () => null);
 jest.mock("@/assets/svgs/icon-arrow.svg", () => () => null);

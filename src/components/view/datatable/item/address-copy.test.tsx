@@ -72,8 +72,3 @@ it("adds the phishing warning for a scam label and keeps it out for other labels
 
   expect(render({ address: ADDRESS, label: "Kraken #1", labelType: "exchange" })).not.toContain("Phishing warning");
 });
-
-it("renders the copy button unless hideCopy is set", () => {
-  expect(render({ address: ADDRESS })).toContain('aria-label="Copy"');
-  expect(render({ address: ADDRESS, hideCopy: true })).not.toContain('aria-label="Copy"');
-});

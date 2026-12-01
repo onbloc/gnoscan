@@ -379,7 +379,7 @@ export const GovernanceMemberTable = ({ members, sort, onSort, error }: MemberTa
               <td>
                 <GovernanceAccountView
                   account={{ address: member.address, nameTag: member.nameTag }}
-                  hideCopy
+                  copyAddress
                   showNameTagPrefix={false}
                 />
               </td>

@@ -12,9 +12,10 @@ jest.mock("@/common/hooks/use-network", () => ({
   useNetwork: () => ({ getUrlWithNetwork: (url: string) => url }),
 }));
 jest.mock("@/components/view/datatable/item/address-copy", () => ({
-  AddressCopy: ({ address, hideCopy }: { address: string; hideCopy?: boolean }) => (
-    <i data-address={address} data-hide-copy={String(!!hideCopy)} />
-  ),
+  AddressCopy: ({ address }: { address: string }) => <i data-address={address} />,
+}));
+jest.mock("@/components/ui/tooltip/copy-tooltip", () => ({
+  CopyTooltip: ({ copyText }: { copyText: string }) => <i data-copy={copyText} />,
 }));
 jest.mock("@/components/view/datatable/item/tx-hash-copy", () => ({
   TxHashCopy: ({ txHash }: { txHash: string }) => <a href={`/transactions/details?txhash=${txHash}`}>{txHash}</a>,
@@ -92,13 +93,13 @@ it("shows a named voter as a name linked to the account", () => {
   expect(cell.textContent).toBe("alice");
   expect(cell.querySelector("a")?.getAttribute("href")).toBe("/account/g1alice");
   expect(cell.querySelector("[data-address]")).toBeNull();
+  expect(cell.querySelector("[data-copy]")?.getAttribute("data-copy")).toBe("g1alice");
 });
 
 it("falls back to the address for a voter without a name", () => {
   render([{ ...vote, voter: { address: "g1bob", nameTag: null } }]);
   const cell = container.querySelector("tbody td")!;
   expect(cell.querySelector("[data-address]")?.getAttribute("data-address")).toBe("g1bob");
-  expect(cell.querySelector("[data-address]")?.getAttribute("data-hide-copy")).toBe("true");
   expect(cell.querySelector("a")).toBeNull();
 });
 
