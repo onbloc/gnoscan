@@ -4,8 +4,14 @@ import styled from "styled-components";
 
 import { useNetwork } from "@/common/hooks/use-network";
 import { getDateDiff, getLocalDateString } from "@/common/utils/date-util";
-import { decodeGovernanceTitle, formatGovernanceNumber } from "@/common/utils/governance-util";
-import { GovernanceProposalDetail } from "@/models/api/governance";
+import {
+  decodeGovernanceTitle,
+  estimateBlockTime,
+  formatGovernanceNumber,
+  formatTimeUntil,
+} from "@/common/utils/governance-util";
+import { media } from "@/common/values/ui.constant";
+import { GovernanceHaltSchedule, GovernanceProposalDetail, GovernanceTx } from "@/models/api/governance";
 import Badge from "@/components/ui/badge";
 import { Field } from "@/components/ui/detail-field";
 import { DateDiffText, DetailsContainer } from "@/components/ui/detail-page-common-styles";
@@ -15,7 +21,7 @@ import {
   getGovernanceLabel,
   GovernanceAccountView,
   ProposalStatusBadge,
-  TierBadge,
+  TxHashCell,
   VoteBreakdown,
 } from "./governance-common";
 import ProposalMarkdown from "./proposal-markdown";
@@ -27,9 +33,123 @@ const TYPE_LABELS: Record<GovernanceProposalDetail["type"], string> = {
   OTHER: "Other",
 };
 
-const ProposalDetail = ({ proposal }: { proposal: GovernanceProposalDetail }) => {
-  const { getUrlWithNetwork, gnoWebUrl } = useNetwork();
-  const { createdTx, turnout } = proposal;
+export interface HaltBlockStats {
+  height: number;
+  avgBlockTime: string;
+  /** When the height was read (ms epoch); the estimate counts from here. */
+  observedAt: number;
+}
+
+/** A value after the block link, set off by the same divider the "time ago" text uses. */
+const AfterBlock = styled(DateDiffText)`
+  color: inherit;
+`;
+
+/** Keeps "Block N" whole; on mobile the block takes its own line and the time follows below it. */
+const BlockTimeRow = styled.span`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+
+  .block {
+    white-space: nowrap;
+  }
+
+  ${media.MOBILE} {
+    row-gap: 4px;
+
+    /* Block, time and time ago each take a line, so no divider is left at the start of a wrapped line. */
+    > * {
+      flex: 1 0 100%;
+      padding-left: 0;
+      &:after {
+        display: none;
+      }
+    }
+  }
+`;
+
+const TxBlockTime = ({ tx }: { tx: Pick<GovernanceTx, "height" | "time"> | null }) => {
+  const { getUrlWithNetwork } = useNetwork();
+  if (!tx || (tx.height == null && !tx.time)) return <>-</>;
+  const time = tx.time ? getLocalDateString(tx.time) : null;
+  return (
+    <BlockTimeRow>
+      {tx.height != null && (
+        <Link className="block" href={getUrlWithNetwork(`/block/${tx.height}`)}>
+          Block {formatGovernanceNumber(tx.height)}
+        </Link>
+      )}
+      {tx.time && (
+        <>
+          {tx.height != null ? <AfterBlock>{time}</AfterBlock> : time}
+          <DateDiffText>{getDateDiff(tx.time)}</DateDiffText>
+        </>
+      )}
+    </BlockTimeRow>
+  );
+};
+
+interface HaltValueProps {
+  schedule: GovernanceHaltSchedule;
+  blockStats?: HaltBlockStats;
+  /** Timestamp of the halt block once the chain has reached it. */
+  haltBlockTime?: string | null;
+}
+
+const HaltValue = ({ schedule, blockStats, haltBlockTime }: HaltValueProps) => {
+  const { haltHeight } = schedule;
+  if (haltHeight === 0) return <>Halt cancelled</>;
+  if (schedule.superseded) return <>Superseded by a later halt</>;
+
+  const block = formatGovernanceNumber(haltHeight);
+  if (blockStats && haltHeight <= blockStats.height) {
+    return <TxBlockTime tx={{ height: haltHeight, time: haltBlockTime ?? null }} />;
+  }
+  const estimate = blockStats
+    ? estimateBlockTime({
+        targetHeight: haltHeight,
+        currentHeight: blockStats.height,
+        avgBlockTime: blockStats.avgBlockTime,
+        observedAt: blockStats.observedAt,
+      })
+    : null;
+  return (
+    <BlockTimeRow>
+      <span className="block">Block {block}</span>
+      {estimate ? (
+        <>
+          <AfterBlock>≈ {getLocalDateString(estimate.date.toISOString())}</AfterBlock>
+          <DateDiffText>{formatTimeUntil(estimate.remainingMs)}</DateDiffText>
+        </>
+      ) : (
+        <AfterBlock>-</AfterBlock>
+      )}
+    </BlockTimeRow>
+  );
+};
+
+interface ProposalDetailProps {
+  proposal: GovernanceProposalDetail;
+  /** Latest block stats used to estimate the halt time; omitted while unavailable. */
+  blockStats?: HaltBlockStats;
+  /** Timestamp of the halt block once the chain has reached it. */
+  haltBlockTime?: string | null;
+}
+
+const TxHashValue = ({ tx }: { tx: GovernanceTx | null }) =>
+  tx?.hash ? (
+    <TxHashCell>
+      <TxHashCopy txHash={tx.hash} ellipsis={false} />
+    </TxHashCell>
+  ) : (
+    <>-</>
+  );
+
+const ProposalDetail = ({ proposal, blockStats, haltBlockTime }: ProposalDetailProps) => {
+  const { gnoWebUrl } = useNetwork();
+  const { createdTx, executedTx, turnout, haltSchedule } = proposal;
 
   return (
     <Rows>
@@ -53,39 +173,37 @@ const ProposalDetail = ({ proposal }: { proposal: GovernanceProposalDetail }) =>
       {proposal.newMember != null && (
         <Field label="New Member">
           <Badge>
-            <MemberValue>
-              <GovernanceAccountView account={{ address: proposal.newMember.address, nameTag: null }} addressOnly />
-              <TierBadge tier={proposal.newMember.tier} />
-            </MemberValue>
+            <GovernanceAccountView account={{ address: proposal.newMember.address, nameTag: null }} addressOnly />
           </Badge>
         </Field>
       )}
-      <Field label="Created Tx">
-        <Badge>{createdTx?.hash ? <TxHashCopy txHash={createdTx.hash} ellipsis={false} /> : "-"}</Badge>
-      </Field>
-      <Field label="Block">
+      <Field label="Created at">
         <Badge>
-          {createdTx?.height != null ? (
-            <Link href={getUrlWithNetwork(`/block/${createdTx.height}`)}>
-              {formatGovernanceNumber(createdTx.height)}
-            </Link>
-          ) : (
-            "-"
-          )}
+          <TxBlockTime tx={createdTx} />
         </Badge>
       </Field>
-      <Field label="Timestamp">
+      <Field label="Tx Hash">
         <Badge>
-          {createdTx?.time ? (
-            <>
-              {getLocalDateString(createdTx.time)}
-              <DateDiffText>{getDateDiff(createdTx.time)}</DateDiffText>
-            </>
-          ) : (
-            "-"
-          )}
+          <TxHashValue tx={createdTx} />
         </Badge>
       </Field>
+      <Field label={proposal.status === "REJECTED" ? "Closed at" : "Executed at"}>
+        <Badge>
+          <TxBlockTime tx={executedTx} />
+        </Badge>
+      </Field>
+      <Field label={proposal.status === "REJECTED" ? "Closed Tx Hash" : "Executed Tx Hash"}>
+        <Badge>
+          <TxHashValue tx={executedTx} />
+        </Badge>
+      </Field>
+      {haltSchedule && (
+        <Field label="Halt at">
+          <Badge>
+            <HaltValue schedule={haltSchedule} blockStats={blockStats} haltBlockTime={haltBlockTime} />
+          </Badge>
+        </Field>
+      )}
       <Field label="Votes">
         <VoteValue>
           <VoteBreakdown votes={proposal.votes} status={proposal.status} />
@@ -136,13 +254,6 @@ const Rows = styled(DetailsContainer)`
     width: 100%;
     justify-content: flex-start;
   }
-`;
-
-const MemberValue = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
 `;
 
 const VoteValue = styled.div`

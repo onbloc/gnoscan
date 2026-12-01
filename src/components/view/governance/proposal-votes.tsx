@@ -9,7 +9,7 @@ import Text from "@/components/ui/text";
 import { TxHashCopy } from "@/components/view/datatable/item/tx-hash-copy";
 import TableSkeleton from "@/components/view/common/table-skeleton/TableSkeleton";
 import { ListPagination, ListPaginationProps } from "@/components/view/common/list-pagination/ListPagination";
-import { GovernanceAccountView, TierBadge, VoteChoiceBadge } from "./governance-common";
+import { GovernanceAccountView, TierBadge, TxHashCell, VoteChoiceBadge } from "./governance-common";
 
 interface ProposalVotesProps {
   votes: GovernanceVote[];
@@ -86,7 +86,7 @@ const ProposalVotes = ({ votes, totalCount, isLoading, isError, onRetry, paginat
               {votes.map((vote, index) => (
                 <tr key={`${vote.voter.address ?? vote.voter.nameTag ?? "unknown"}:${index}`}>
                   <td>
-                    <GovernanceAccountView account={vote.voter} addressOnly />
+                    <GovernanceAccountView account={vote.voter} showNameTagPrefix={false} />
                   </td>
                   <td>
                     <TierBadge tier={vote.tier} />
@@ -95,7 +95,15 @@ const ProposalVotes = ({ votes, totalCount, isLoading, isError, onRetry, paginat
                     <VoteChoiceBadge choice={vote.choice} />
                   </td>
                   <td>{formatGovernanceNumber(vote.power)}</td>
-                  <td>{vote.txHash ? <TxHashCopy txHash={vote.txHash} /> : "-"}</td>
+                  <td>
+                    {vote.txHash ? (
+                      <TxHashCell>
+                        <TxHashCopy txHash={vote.txHash} />
+                      </TxHashCell>
+                    ) : (
+                      "-"
+                    )}
+                  </td>
                   <td>{formatVoteTime(vote)}</td>
                 </tr>
               ))}

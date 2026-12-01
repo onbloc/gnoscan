@@ -16,3 +16,38 @@ export const decodeGovernanceTitle = (title: string): string =>
       ? String.fromCodePoint(point)
       : "\ufffd";
   });
+
+/**
+ * Estimates when a block height is reached: observedAt (ms, when currentHeight was read) plus remaining blocks
+ * times the average block time (seconds). Null when an input is unusable or the result is not a valid Date.
+ */
+export const estimateBlockTime = ({
+  targetHeight,
+  currentHeight,
+  avgBlockTime,
+  observedAt,
+}: {
+  targetHeight: number;
+  currentHeight: number;
+  avgBlockTime: string;
+  observedAt: number;
+}): { date: Date; remainingMs: number } | null => {
+  const seconds = Number(avgBlockTime);
+  if (!Number.isSafeInteger(targetHeight) || !Number.isSafeInteger(currentHeight)) return null;
+  if (!Number.isFinite(seconds) || seconds <= 0) return null;
+  const remainingMs = (targetHeight - currentHeight) * seconds * 1000;
+  const date = new Date(observedAt + remainingMs);
+  return Number.isNaN(date.getTime()) ? null : { date, remainingMs };
+};
+
+const plural = (count: number, unit: string) => `${count} ${unit}${count === 1 ? "" : "s"}`;
+
+/** Coarse "in N units" text for a future duration. */
+export const formatTimeUntil = (milliseconds: number): string => {
+  const minutes = Math.floor(milliseconds / 60_000);
+  if (minutes < 1) return "in less than a minute";
+  if (minutes < 60) return `in ${plural(minutes, "min")}`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `in ${plural(hours, "hour")}`;
+  return `in ${plural(Math.floor(hours / 24), "day")}`;
+};

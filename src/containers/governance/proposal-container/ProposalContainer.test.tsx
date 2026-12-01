@@ -9,8 +9,12 @@ import ProposalContainer from "./ProposalContainer";
 
 let mockCustom = false;
 let mockError: Error | null = null;
+let mockProposalData: unknown;
 const mockProposalQuery = jest.fn();
 const mockVotesQuery = jest.fn();
+const mockBlockStatsQuery = jest.fn();
+const mockHaltBlockQuery = jest.fn();
+let mockBlockStatsData: unknown;
 
 jest.mock("@/common/hooks/provider/use-network-provider", () => ({
   useNetworkProvider: () => ({
@@ -22,11 +26,23 @@ jest.mock("@/common/hooks/common/use-list-pagination", () => ({ useListPaginatio
 jest.mock("@/common/react-query/governance/queries", () => ({
   useGetGovernanceProposal: (...args: unknown[]) => {
     mockProposalQuery(...args);
-    return { data: undefined, isError: !!mockError, error: mockError, isSuccess: false, refetch: jest.fn() };
+    return { data: mockProposalData, isError: !!mockError, error: mockError, isSuccess: false, refetch: jest.fn() };
   },
   useGetGovernanceProposalVotes: (...args: unknown[]) => {
     mockVotesQuery(...args);
     return { data: undefined, isLoading: true, isError: false, isSuccess: false, refetch: jest.fn() };
+  },
+}));
+jest.mock("@/common/react-query/statistics", () => ({
+  useGetSummaryBlocks: (...args: unknown[]) => {
+    mockBlockStatsQuery(...args);
+    return { data: mockBlockStatsData, dataUpdatedAt: 0 };
+  },
+}));
+jest.mock("@/common/react-query/block/api", () => ({
+  useGetBlockByHeight: (...args: unknown[]) => {
+    mockHaltBlockQuery(...args);
+    return { data: undefined };
   },
 }));
 jest.mock("@/layouts/governance/ProposalLayout", () => ({
@@ -49,8 +65,12 @@ let root: Root;
 beforeEach(() => {
   mockCustom = false;
   mockError = null;
+  mockProposalData = undefined;
   mockProposalQuery.mockClear();
   mockVotesQuery.mockClear();
+  mockBlockStatsQuery.mockClear();
+  mockHaltBlockQuery.mockClear();
+  mockBlockStatsData = undefined;
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -81,14 +101,14 @@ it("does not mount governance query hooks on custom networks", () => {
 
 it("shows a loading state rather than a not-found result while the route is not ready", () => {
   render("", false);
-  expect(container.querySelector("[aria-label=\"Loading proposal\"]")).not.toBeNull();
+  expect(container.querySelector('[aria-label="Loading proposal"]')).not.toBeNull();
   expect(mockProposalQuery).toHaveBeenLastCalledWith("", { enabled: false });
   expect(container.textContent).not.toContain("Invalid");
 });
 
 it.each(["invalid", "-1", "1.5", "9007199254740992"])("rejects invalid ID %s without enabling requests", id => {
   render(id);
-  expect(container.querySelector("[role=\"alert\"]")?.textContent).toContain("Invalid proposal ID");
+  expect(container.querySelector('[role="alert"]')?.textContent).toContain("Invalid proposal ID");
   expect(mockProposalQuery).toHaveBeenLastCalledWith(id, { enabled: false });
   expect(mockVotesQuery).toHaveBeenLastCalledWith({ id, page: 1, limit: 40 }, { enabled: false });
 });
@@ -98,6 +118,42 @@ it.each([400, 404, 500])("handles HTTP %s as a meaningful proposal state without
   render();
   if (status === 400) expect(container.textContent).toContain("Invalid proposal ID");
   else if (status === 404) expect(container.textContent).toContain("Proposal #20 was not found");
-  else expect(container.querySelector("[role=\"alert\"]")?.textContent).toContain("Unable to load this proposal");
+  else expect(container.querySelector('[role="alert"]')?.textContent).toContain("Unable to load this proposal");
   expect(container.textContent).not.toContain("No votes yet");
+});
+
+it.each([
+  [undefined, false],
+  [null, false],
+  [{ haltHeight: 1_001_500, superseded: false }, true],
+  [{ haltHeight: 1_001_500, superseded: true }, false],
+  [{ haltHeight: 0, superseded: false }, false],
+])("requests block stats only for a pending halt: %j -> %s", (haltSchedule, enabled) => {
+  mockProposalData = haltSchedule === undefined ? undefined : { haltSchedule };
+  render();
+  expect(mockBlockStatsQuery).toHaveBeenLastCalledWith({ enabled });
+});
+
+it("does not request block stats before the route is ready", () => {
+  mockProposalData = { haltSchedule: { haltHeight: 1_001_500, superseded: false } };
+  render("20", false);
+  expect(mockBlockStatsQuery).toHaveBeenLastCalledWith({ enabled: false });
+});
+
+it.each([
+  [{ haltHeight: 1_001_500, superseded: false }, 1_001_500, true],
+  [{ haltHeight: 1_001_500, superseded: false }, 1_001_499, false],
+  [{ haltHeight: 1_001_500, superseded: true }, 2_000_000, false],
+  [{ haltHeight: 0, superseded: false }, 2_000_000, false],
+])("requests the halt block only once the chain reached it: %j at height %i -> %s", (haltSchedule, height, enabled) => {
+  mockProposalData = { haltSchedule };
+  mockBlockStatsData = { data: { height, avgBlockTime: "3.50" } };
+  render();
+  expect(mockHaltBlockQuery).toHaveBeenLastCalledWith(String(haltSchedule.haltHeight), { enabled });
+});
+
+it("does not request the halt block while block stats are unavailable", () => {
+  mockProposalData = { haltSchedule: { haltHeight: 1_001_500, superseded: false } };
+  render();
+  expect(mockHaltBlockQuery).toHaveBeenLastCalledWith("1001500", { enabled: false });
 });

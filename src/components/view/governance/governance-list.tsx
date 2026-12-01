@@ -355,7 +355,7 @@ export const GovernanceMemberTable = ({ members, sort, onSort, error }: MemberTa
       <thead>
         <tr>
           <SortHeader label="Tier" field="tier" sort={sort} onSort={onSort} />
-          <th scope="col">Address</th>
+          <th scope="col">Member</th>
           <SortHeader label="Voting Power" field="power" sort={sort} onSort={onSort} />
           <th scope="col">Votes Cast</th>
           <th scope="col" className="right">
@@ -377,7 +377,10 @@ export const GovernanceMemberTable = ({ members, sort, onSort, error }: MemberTa
                 <TierBadge tier={member.tier} />
               </td>
               <td>
-                <GovernanceAccountView account={{ address: member.address, nameTag: null }} addressOnly />
+                <GovernanceAccountView
+                  account={{ address: member.address, nameTag: member.nameTag }}
+                  showNameTagPrefix={false}
+                />
               </td>
               <td>{formatGovernanceNumber(member.power)}</td>
               <td>

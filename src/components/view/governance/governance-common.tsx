@@ -4,6 +4,7 @@ import styled from "styled-components";
 
 import { useNetwork } from "@/common/hooks/use-network";
 import { formatGovernanceNumber } from "@/common/utils/governance-util";
+import { media } from "@/common/values/ui.constant";
 import Badge from "@/components/ui/badge";
 import { AddressCopy } from "@/components/view/datatable/item/address-copy";
 import type { GovernanceAccount, GovernanceStatus, GovernanceVote, GovernanceVotes } from "@/models/api/governance";
@@ -35,6 +36,27 @@ export const getGovernanceLabel = (labels: Record<string, string>, value: unknow
 };
 
 export const getProposalStatusLabel = (status: unknown) => getGovernanceLabel(statusLabels, status);
+
+/**
+ * A transaction hash with its copy button spaced as on the transaction detail page. Scoped to the hash so the
+ * address copy buttons, which already space themselves, are untouched. On mobile the link is kept to one line.
+ */
+export const TxHashCell = styled.span`
+  display: block;
+  min-width: 0;
+
+  .path-copy-tooltip .svg-icon {
+    margin-left: 5px;
+  }
+
+  ${media.MOBILE} {
+    a {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+`;
 
 export const GovernanceAccountView = ({
   account,

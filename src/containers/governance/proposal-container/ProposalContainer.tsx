@@ -4,6 +4,8 @@ import { isAxiosError } from "axios";
 import { useListPagination } from "@/common/hooks/common/use-list-pagination";
 import { useNetworkProvider } from "@/common/hooks/provider/use-network-provider";
 import { useGetGovernanceProposal, useGetGovernanceProposalVotes } from "@/common/react-query/governance/queries";
+import { useGetBlockByHeight } from "@/common/react-query/block/api";
+import { useGetSummaryBlocks } from "@/common/react-query/statistics";
 import ProposalLayout from "@/layouts/governance/ProposalLayout";
 import { Message } from "@/layouts/governance/ProposalLayout.styles";
 import ProposalDetail from "@/components/view/governance/proposal-detail";
@@ -26,6 +28,16 @@ const StandardProposalContainer = ({ id, isReady = true }: ProposalContainerProp
     { enabled: isReady && validId && proposalQuery.isSuccess },
   );
   const proposal = proposalQuery.data;
+  // The estimate needs block stats only for a pending halt.
+  const halt = proposal?.haltSchedule;
+  const blockStatsQuery = useGetSummaryBlocks({
+    enabled: isReady && !!halt && !halt.superseded && halt.haltHeight > 0,
+  });
+  const blockStats = blockStatsQuery.data?.data;
+  // Once the chain has passed the halt height, the halt block's own timestamp replaces the estimate.
+  const haltReached =
+    !!blockStats && !!halt && halt.haltHeight > 0 && !halt.superseded && halt.haltHeight <= blockStats.height;
+  const haltBlockQuery = useGetBlockByHeight(String(halt?.haltHeight ?? ""), { enabled: isReady && haltReached });
   const status = isAxiosError(proposalQuery.error) ? proposalQuery.error.response?.status : undefined;
 
   let content: React.ReactNode;
@@ -51,7 +63,11 @@ const StandardProposalContainer = ({ id, isReady = true }: ProposalContainerProp
   } else {
     content = (
       <>
-        <ProposalDetail proposal={proposal} />
+        <ProposalDetail
+          proposal={proposal}
+          blockStats={blockStats ? { ...blockStats, observedAt: blockStatsQuery.dataUpdatedAt } : undefined}
+          haltBlockTime={haltBlockQuery.data?.data.timestamp}
+        />
         <ProposalVotes
           votes={votesQuery.data?.items ?? []}
           totalCount={votesQuery.data?.page.totalCount}
