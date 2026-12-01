@@ -419,14 +419,7 @@ it.each([
 ])("reads typed TokenURI results", async (second, error, status) => {
   const client = clientFor("");
   const first = { T: { "@type": "/gno.PrimitiveType", value: "16" }, V: { value: "ipfs://token" } };
-  client.abciQueryVMQueryEvaluationJSON = jest.fn().mockResolvedValue(
-    stringToBase64(
-      JSON.stringify({
-        results: [first, second],
-        "@error": error,
-      }),
-    ),
-  );
+  client.abciQueryVMQueryEvaluationJSON = jest.fn().mockResolvedValue({ results: [first, second], "@error": error });
   expect(await requestNftTokenUri(client, PACKAGE, TOKEN)).toEqual({
     tokenId: TOKEN,
     status,
@@ -442,19 +435,15 @@ it("checks the legacy bytes when JSON contains a replacement character", async (
     T: { "@type": "/gno.PrimitiveType", value: "16" },
     V: { value: 'data:application/json,{"image":"�"}' },
   };
-  client.abciQueryVMQueryEvaluationJSON = jest
-    .fn()
-    .mockResolvedValue(stringToBase64(JSON.stringify({ results: [value] })));
+  client.abciQueryVMQueryEvaluationJSON = jest.fn().mockResolvedValue({ results: [value] });
   expect(await requestNftTokenUri(client, PACKAGE, TOKEN)).toEqual(invalidInline);
   expect(client.abciQuery).toHaveBeenCalledTimes(1);
 });
 
-it("falls back to qeval when the decoder does not support the TokenURI type", async () => {
+it("does not query qeval when the decoder does not support the TokenURI type", async () => {
   const client = clientFor('("ipfs://token" realm.URI)');
   const value = { T: { "@type": "/gno.DeclaredType", PkgPath: PACKAGE, Name: "URI" }, V: { value: "ipfs://token" } };
-  client.abciQueryVMQueryEvaluationJSON = jest
-    .fn()
-    .mockResolvedValue(stringToBase64(JSON.stringify({ results: [value] })));
-  await requestNftTokenUri(client, PACKAGE, TOKEN);
-  expect(client.abciQuery).toHaveBeenCalledTimes(1);
+  client.abciQueryVMQueryEvaluationJSON = jest.fn().mockResolvedValue({ results: [value] });
+  expect(await requestNftTokenUri(client, PACKAGE, TOKEN)).toEqual(unavailable);
+  expect(client.abciQuery).not.toHaveBeenCalled();
 });

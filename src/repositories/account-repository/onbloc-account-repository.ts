@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { IndexerClient } from "@/common/clients/indexer-client/indexer-client";
 import { NodeRPCClient } from "@/common/clients/node-client";
+import { queryTokenAmount } from "@/common/clients/node-client/utility";
 import { Transaction } from "@/types/data-type";
 import { parseABCI } from "@gnolang/tm2-js-client";
 
@@ -46,9 +47,9 @@ export class OnblocAccountRepository implements IAccountRepository {
     }
 
     const fetchers = tokenPaths.map(path =>
-      nodeRPCClient
-        .queryTokenAmount(path, "BalanceOf", [address])
-        .then(value => (value === null ? null : { denom: path, value })),
+      queryTokenAmount(nodeRPCClient, path, "BalanceOf", [address]).then(value =>
+        value === null ? null : { denom: path, value },
+      ),
     );
     return Promise.all(fetchers).then(results => results.filter(result => !!result && result.value !== "0"));
   }

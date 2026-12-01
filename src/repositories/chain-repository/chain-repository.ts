@@ -1,4 +1,4 @@
-import { parseABCI, parseSignCoin } from "@gnolang/tm2-js-client";
+import { parseABCI } from "@gnolang/tm2-js-client";
 
 import { NodeRPCClient } from "@/common/clients/node-client";
 import { IChainRepository, TokenSupplyInfo, ValidatorInfo } from "./types";
@@ -55,12 +55,9 @@ export class ChainRepository implements IChainRepository {
         return null;
       }
 
-      // parseSignCoin drops zero amounts, so read a zero price directly
-      const zero = /^0+([a-zA-Z][a-zA-Z0-9/:._-]*)$/.exec(rawResult);
-      if (zero) return { value: "0", denom: zero[1] };
-
-      const coin = parseSignCoin(rawResult)[0];
-      return coin ? { value: coin.amount, denom: coin.denom } : null;
+      // ex) "100ugnot" or "100ibc/asset:one"
+      const match = /^(\d+)([a-zA-Z][a-zA-Z0-9/:._-]*)$/.exec(rawResult);
+      return match ? { value: match[1], denom: match[2] } : null;
     } catch {
       return null;
     }

@@ -35,6 +35,7 @@ function evalQueryData(packagePath: string, funcName: string, args: (string | nu
 export class NodeRPCClient implements NodeClient {
   private rpcClient: RPCClient;
   private chainId: string;
+  private qevalJSONSupported = true;
 
   constructor(rpcUrl: string, chainId?: string, fallbackRpcUrl?: string | null) {
     const currentRPCUrl = makeRPCUrl(rpcUrl);
@@ -206,31 +207,26 @@ export class NodeRPCClient implements NodeClient {
     return this.abciQuery("vm/qeval", evalQueryData(packagePath, funcName, args));
   }
 
-  async abciQueryVMQueryEvaluationJSON(packagePath: string, funcName: string, args: (string | number)[]) {
+  /** Returns null when the caller should use the legacy qeval path. */
+  async abciQueryVMQueryEvaluationJSON(
+    packagePath: string,
+    funcName: string,
+    args: (string | number)[],
+  ): Promise<EvalJSONResult | null> {
     // The 4.0.0 CommonJS entry omits the decoder.
-    if (typeof decodeTypedValue !== "function") return null;
-    const data = evalQueryData(packagePath, funcName, args);
-    const response = await this.abciQuery("vm/qeval_json", data).catch(() => null);
+    if (!this.qevalJSONSupported || typeof decodeTypedValue !== "function") return null;
+    const response = await this.abciQuery("vm/qeval_json", evalQueryData(packagePath, funcName, args)).catch(
+      () => null,
+    );
     const base = response?.response?.ResponseBase;
-    return base && base.Error == null && base.Data ? base.Data : null;
-  }
-
-  async queryTokenAmount(packagePath: string, funcName: string, args: string[]): Promise<string | null> {
-    const data = await this.abciQueryVMQueryEvaluationJSON(packagePath, funcName, args);
-    if (data !== null) {
-      try {
-        const result: EvalJSONResult = JSON.parse(extractStringFromResponse(data));
-        if (result["@error"] || result.results.length !== 1) return null;
-        const amount = decodeTypedValue(result.results[0]);
-        if (typeof amount === "bigint" || typeof amount === "number") return amount.toString();
-      } catch {
-        // Types the decoder does not support go through the legacy path
-      }
+    // Nodes without qeval_json stay on the legacy path for the client lifetime
+    if (base?.Error?.["@type"] === "/std.UnknownRequestError") this.qevalJSONSupported = false;
+    if (!base || base.Error != null || !base.Data) return null;
+    try {
+      const result: EvalJSONResult = JSON.parse(extractStringFromResponse(base.Data));
+      return Array.isArray(result.results) ? result : null;
+    } catch {
+      return null;
     }
-
-    const response = await this.abciQueryVMQueryEvaluation(packagePath, funcName, args);
-    const legacy = response.response.ResponseBase.Data;
-    if (!legacy) return null;
-    return /^\((-?\d+)\s/.exec(extractStringFromResponse(legacy))?.[1] ?? "0";
   }
 }

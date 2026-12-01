@@ -289,7 +289,7 @@ const StandardNetworkRealmSummary = ({ path }: RealmSummaryProps) => {
             denomSize="body1"
             value={displayStorageDepositAmount.value}
             denom={displayStorageDepositAmount.denom}
-            sizeInBytes={Number(storageDepositData?.storage || 0)}
+            sizeInBytes={Number(storageDepositData?.storage ?? 0)}
             visibleStorageSize={true}
             visibleTooltip={false}
           />

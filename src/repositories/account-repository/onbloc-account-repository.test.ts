@@ -1,7 +1,7 @@
 import { IndexerClient } from "@/common/clients/indexer-client/indexer-client";
 import { OnblocAccountRepository } from "./onbloc-account-repository";
 
-jest.mock("@gnolang/tm2-js-client", () => ({ parseABCI: jest.fn() }));
+jest.mock("@gnolang/tm2-js-client", () => ({ ...jest.requireActual("@gnolang/tm2-js-client"), parseABCI: jest.fn() }));
 jest.mock("@/common/hooks/provider/use-network-provider", () => ({ useNetworkProvider: jest.fn() }));
 
 const ADDRESS = "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5";

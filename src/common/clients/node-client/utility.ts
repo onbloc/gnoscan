@@ -1,3 +1,6 @@
+import { decodeTypedValue } from "@gnolang/gno-js-client";
+import type { NodeClient } from "./types";
+
 export const makeRPCUrl = (url: string) => {
   const isSSL = url.startsWith("https://") || url.startsWith("wss://");
   const urlData = url.split("://");
@@ -76,4 +79,27 @@ export const extractStringFromResponse = (abciData: string | null): string => {
 
   // Extract the balances
   return Buffer.from(abciData, "base64").toString();
+};
+
+/** Reads a GRC20 amount such as BalanceOf or TotalSupply as an exact decimal string. */
+export const queryTokenAmount = async (
+  client: Pick<NodeClient, "abciQueryVMQueryEvaluationJSON" | "abciQueryVMQueryEvaluation">,
+  packagePath: string,
+  funcName: string,
+  args: string[],
+): Promise<string | null> => {
+  const result = await client.abciQueryVMQueryEvaluationJSON(packagePath, funcName, args);
+  if (result) {
+    if (result["@error"] || result.results.length !== 1) return null;
+    try {
+      const amount = decodeTypedValue(result.results[0]);
+      if (typeof amount === "bigint" || typeof amount === "number") return amount.toString();
+    } catch {
+      // Types the decoder does not support go through the legacy path
+    }
+  }
+
+  const legacy = (await client.abciQueryVMQueryEvaluation(packagePath, funcName, args)).response.ResponseBase.Data;
+  if (!legacy) return null;
+  return /^\((-?\d+)\s/.exec(extractStringFromResponse(legacy))?.[1] ?? "0";
 };

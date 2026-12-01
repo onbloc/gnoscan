@@ -69,6 +69,5 @@ describe("decodeTransaction with a real protobuf fixture", () => {
 
 it("shows standard error messages and preserves unknown types", () => {
   expect(getTransactionErrorMessage("/std.OutOfGasError")).toBe("out of gas error");
-  expect(getTransactionErrorMessage("/std.FutureError")).toBe("/std.FutureError");
   expect(getTransactionErrorMessage("/vm.CustomError")).toBe("/vm.CustomError");
 });

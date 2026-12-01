@@ -2,7 +2,7 @@
 import { IndexerClient } from "@/common/clients/indexer-client/indexer-client";
 import { PageInfo, PageOption } from "@/common/clients/indexer-client/types";
 import { NodeRPCClient } from "@/common/clients/node-client";
-import { extractStringFromResponse } from "@/common/clients/node-client/utility";
+import { extractStringFromResponse, queryTokenAmount } from "@/common/clients/node-client/utility";
 import { GNOTToken } from "@/common/hooks/common/use-token-meta";
 import { toBech32AddressByPackagePath } from "@/common/utils/bech32.utility";
 import { GRC20_FUNCTIONS, parseBankerGRC20InfoByFile, parseGRC20InfoByFile } from "@/common/utils/realm.utility";
@@ -164,7 +164,7 @@ export class RealmRepository implements IRealmRepository {
       return null;
     }
 
-    return this.nodeClient.queryTokenAmount(realmPath, "TotalSupply", []).catch(() => null);
+    return queryTokenAmount(this.nodeClient, realmPath, "TotalSupply", []).catch(() => null);
   }
 
   async getRealmTransactionInfos(fromHeight?: number): Promise<{ [key in string]: RealmTransactionInfo } | null> {

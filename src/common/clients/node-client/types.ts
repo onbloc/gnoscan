@@ -1,3 +1,4 @@
+import type { EvalJSONResult } from "@gnolang/gno-js-client";
 import { BlockMeta, BlockInfo } from "@gnolang/tm2-js-client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export interface NodeClient {
@@ -37,9 +38,7 @@ export interface NodeClient {
     packagePath: string,
     funcName: string,
     args: (string | number)[],
-  ): Promise<string | null>;
-
-  queryTokenAmount(packagePath: string, funcName: string, args: string[]): Promise<string | null>;
+  ): Promise<EvalJSONResult | null>;
 }
 
 export interface NodeResponseStatus {
