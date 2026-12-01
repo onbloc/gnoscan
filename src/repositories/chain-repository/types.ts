@@ -1,5 +1,4 @@
 import { Amount } from "@/types";
-import type { RealmStorage } from "@gnolang/gno-js-client";
 
 export interface IChainRepository {
   getTokenSupply(): Promise<TokenSupplyInfo>;
@@ -9,8 +8,6 @@ export interface IChainRepository {
   getValidatorInfos(chainId: string): Promise<ValidatorInfo[]>;
 
   getStoragePrice(): Promise<Amount | null>;
-
-  getTotalStorageDeposit(): Promise<RealmStorage | null>;
 }
 
 export interface TokenSupplyInfo {
