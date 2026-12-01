@@ -1,10 +1,10 @@
+import { decodeTypedValue, EvalJSONResult } from "@gnolang/gno-js-client";
 import { BlockInfo } from "@gnolang/tm2-js-client";
 import { FallbackRPCClient, HttpRPCClient, RPCClient, RPCResponse, makeRPCRequest } from "../rpc-client";
 import {
   NodeClient,
   NodeResponseABCIInfo,
   NodeResponseABCIQuery,
-  NodeResponseBlock,
   NodeResponseBlockResults,
   NodeResponseBlockchainInfo,
   NodeResponseGenesis,
@@ -13,6 +13,7 @@ import {
   NodeResponseValidators,
 } from "./types";
 import {
+  extractStringFromResponse,
   makeRPCUrl,
   prepareVMABCIEvaluateExpressionQuery,
   prepareVMABCIQuery,
@@ -26,9 +27,15 @@ function handleResponse<T>(response: RPCResponse<T>): T {
   return response.result;
 }
 
+function evalQueryData(packagePath: string, funcName: string, args: (string | number)[]) {
+  const expression = `${funcName}(${args.map(arg => JSON.stringify(arg)).join(",")})`;
+  return prepareVMABCIEvaluateExpressionQuery([packagePath, expression]);
+}
+
 export class NodeRPCClient implements NodeClient {
   private rpcClient: RPCClient;
   private chainId: string;
+  private qevalJSONSupported = true;
 
   constructor(rpcUrl: string, chainId?: string, fallbackRpcUrl?: string | null) {
     const currentRPCUrl = makeRPCUrl(rpcUrl);
@@ -196,21 +203,30 @@ export class NodeRPCClient implements NodeClient {
     return this.rpcClient.call<NodeResponseABCIQuery>(request).then(handleResponse);
   }
 
-  abciQueryVMQueryEvaluation(
+  abciQueryVMQueryEvaluation(packagePath: string, funcName: string, args: (string | number)[]) {
+    return this.abciQuery("vm/qeval", evalQueryData(packagePath, funcName, args));
+  }
+
+  /** Returns null when the caller should use the legacy qeval path. */
+  async abciQueryVMQueryEvaluationJSON(
     packagePath: string,
     funcName: string,
     args: (string | number)[],
-  ): Promise<NodeResponseABCIQuery> {
-    const path = "vm/qeval";
-    const paramArgs = args.map(arg => (typeof arg === "string" ? `"${arg}"` : `${arg}`)).join(",");
-    const paramQuery = `${funcName}(${paramArgs})`;
-    const paramQueryString = prepareVMABCIEvaluateExpressionQuery([packagePath, paramQuery]);
-
-    const request = makeRPCRequest({
-      method: "abci_query",
-      params: [path, paramQueryString, "0", false],
-    });
-
-    return this.rpcClient.call<NodeResponseABCIQuery>(request).then(handleResponse);
+  ): Promise<EvalJSONResult | null> {
+    // The 4.0.0 CommonJS entry omits the decoder.
+    if (!this.qevalJSONSupported || typeof decodeTypedValue !== "function") return null;
+    const response = await this.abciQuery("vm/qeval_json", evalQueryData(packagePath, funcName, args)).catch(
+      () => null,
+    );
+    const base = response?.response?.ResponseBase;
+    // Nodes without qeval_json stay on the legacy path for the client lifetime
+    if (base?.Error?.["@type"] === "/std.UnknownRequestError") this.qevalJSONSupported = false;
+    if (!base || base.Error != null || !base.Data) return null;
+    try {
+      const result: EvalJSONResult = JSON.parse(extractStringFromResponse(base.Data));
+      return Array.isArray(result.results) ? result : null;
+    } catch {
+      return null;
+    }
   }
 }

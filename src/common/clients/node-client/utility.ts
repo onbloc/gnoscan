@@ -1,3 +1,6 @@
+import { decodeTypedValue } from "@gnolang/gno-js-client";
+import type { NodeClient } from "./types";
+
 export const makeRPCUrl = (url: string) => {
   const isSSL = url.startsWith("https://") || url.startsWith("wss://");
   const urlData = url.split("://");
@@ -78,44 +81,25 @@ export const extractStringFromResponse = (abciData: string | null): string => {
   return Buffer.from(abciData, "base64").toString();
 };
 
-// Returns the digits as a string so token amounts above the safe integer range keep every digit
-export const parseABCIQueryNumberResponse = (abciData: string | null): string => {
-  const match = extractStringFromResponse(abciData).match(/\d+/);
-  return match ? match[0] : "0";
-};
-
-/**
- * Regular expression for key-value pattern matching.
- * This regular expression matches the following patterns:
- * 1. (?:^|\s) - non-capturing group that matches either start of string (^) or whitespace (\s)
- * 2. ([a-zA-Z]\w*) - an identifier that starts with an alphabet (upper or lower case) followed by an alphabet, number, or underscore (_)
- * 3. :\s* - a colon (:) followed by zero or more spaces
- * 4. ([^\s]+) - one or more non-whitespace characters (captures any value, not just numbers)
- * @type {RegExp}
- */
-const KEY_VALUE_PATTERN = /(?:^|\s)([a-zA-Z]\w*):\s*([^\s]+)/g;
-
-/**
- * Parses ABCI query response data that contains key-value pairs.
- * Extracts keys and values from a string formatted as "key: value".
- */
-export const parseABCIKeyValueResponse = (abciData: string | null): Record<string, string> => {
-  if (!abciData) return {};
-
-  try {
-    const value = extractStringFromResponse(abciData).trim();
-
-    if (!value) return {};
-
-    const result: Record<string, string> = {};
-
-    for (const match of value.matchAll(KEY_VALUE_PATTERN)) {
-      const [, key, val] = match;
-      result[key] = val.trim();
+/** Reads a GRC20 amount such as BalanceOf or TotalSupply as an exact decimal string. */
+export const queryTokenAmount = async (
+  client: Pick<NodeClient, "abciQueryVMQueryEvaluationJSON" | "abciQueryVMQueryEvaluation">,
+  packagePath: string,
+  funcName: string,
+  args: string[],
+): Promise<string | null> => {
+  const result = await client.abciQueryVMQueryEvaluationJSON(packagePath, funcName, args);
+  if (result) {
+    if (result["@error"] || result.results.length !== 1) return null;
+    try {
+      const amount = decodeTypedValue(result.results[0]);
+      if (typeof amount === "bigint" || typeof amount === "number") return amount.toString();
+    } catch {
+      // Types the decoder does not support go through the legacy path
     }
-
-    return result;
-  } catch {
-    return {};
   }
+
+  const legacy = (await client.abciQueryVMQueryEvaluation(packagePath, funcName, args)).response.ResponseBase.Data;
+  if (!legacy) return null;
+  return /^\((-?\d+)\s/.exec(extractStringFromResponse(legacy))?.[1] ?? "0";
 };

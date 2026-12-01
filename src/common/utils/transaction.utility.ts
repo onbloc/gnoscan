@@ -10,13 +10,12 @@ import {
   MsgRun,
   MsgSend,
 } from "@gnolang/gno-js-client";
-import { base64ToUint8Array, Tx, uint8ArrayToBase64 } from "@gnolang/tm2-js-client";
+import { base64ToUint8Array, stdErrors, Tx, uint8ArrayToBase64 } from "@gnolang/tm2-js-client";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { GNOTToken } from "../hooks/common/use-token-meta";
 import { tryOrDefault } from "./common.utility";
 import { parseTokenAmount } from "./token.utility";
 import { MESSAGE_TYPES } from "@/common/values/message-types.constant";
-import { DeliverTx } from "@/common/clients/node-client";
 
 export function decodeTransaction(tx: string) {
   const txBytes = base64ToUint8Array(tx);
@@ -27,15 +26,19 @@ export function decodeTransaction(tx: string) {
     ...decodedTx,
     hash,
     messages,
+    rawTx: tx,
   };
 }
 
-const EMPTY_DECODED_TRANSACTION = {
+export type DecodedTransaction = ReturnType<typeof decodeTransaction>;
+
+const EMPTY_DECODED_TRANSACTION: DecodedTransaction = {
+  rawTx: "",
   hash: "",
-  messages: [] as any[],
+  messages: [],
   memo: "",
   fee: undefined,
-  signatures: [] as any[],
+  signatures: [],
 };
 
 /**
@@ -360,18 +363,6 @@ export function extractStorageDepositFromTxEvents(txEvents: GnoEvent[]): Storage
   };
 }
 
-/**
- * Returns the deliver_tx result of the given tx. block_results.deliver_tx is
- * ordered the same as the block's txs, so the tx's index maps to its result.
- */
-export function findTransactionResult(
-  transactions: { hash: string }[],
-  deliverTxs: DeliverTx[],
-  hash: string,
-): DeliverTx | null {
-  const txIndex = transactions.findIndex(tx => tx.hash === hash);
-  if (txIndex < 0) {
-    return null;
-  }
-  return deliverTxs[txIndex] || null;
+export function getTransactionErrorMessage(type: string): string {
+  return Object.prototype.hasOwnProperty.call(stdErrors, type) ? new stdErrors[type]().message : type;
 }

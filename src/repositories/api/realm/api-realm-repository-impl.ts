@@ -21,11 +21,10 @@ import {
   GetRealmInternalTransactionsResponse,
   GetRealmHoldersResponse,
 } from "./response";
-import { StorageDeposit } from "@/models/storage-deposit-model";
+import type { RealmStorage } from "@gnolang/gno-js-client";
 import { encodeQueryValue, makeEncodedQueryParameter } from "@/common/utils/string-util";
-import { hasStorageDepositProperties, convertToStorageDeposit } from "@/common/utils/storage-deposit-util";
+import { parseRealmStorage } from "@/common/utils/storage-deposit-util";
 import { CommonError } from "@/common/errors";
-import { parseABCIKeyValueResponse } from "@/common/clients/node-client/utility";
 import { ApiRepository } from "../api-repository";
 
 export class ApiRealmRepositoryImpl extends ApiRepository implements ApiRealmRepository {
@@ -85,7 +84,7 @@ export class ApiRealmRepositoryImpl extends ApiRepository implements ApiRealmRep
     );
   }
 
-  async getRealmStorageDeposit(realmPath: string): Promise<StorageDeposit | null> {
+  async getRealmStorageDeposit(realmPath: string): Promise<RealmStorage | null> {
     if (!this.nodeClient) {
       throw new CommonError("FAILED_INITIALIZE_PROVIDER", "NodeRPCClient");
     }
@@ -95,17 +94,6 @@ export class ApiRealmRepositoryImpl extends ApiRepository implements ApiRealmRep
       return null;
     }
 
-    try {
-      const rawResult = parseABCIKeyValueResponse(response.response.ResponseBase.Data);
-
-      if (hasStorageDepositProperties(rawResult)) {
-        return convertToStorageDeposit(rawResult);
-      }
-
-      return null;
-    } catch (e) {
-      console.error("GetRealmStorageDeposit Error: ", e);
-      return null;
-    }
+    return parseRealmStorage(response.response.ResponseBase.Data);
   }
 }
