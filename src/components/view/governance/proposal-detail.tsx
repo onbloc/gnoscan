@@ -17,7 +17,13 @@ import { Field } from "@/components/ui/detail-field";
 import { DateDiffText, DetailsContainer } from "@/components/ui/detail-page-common-styles";
 import Text from "@/components/ui/text";
 import { TxHashCopy } from "@/components/view/datatable/item/tx-hash-copy";
-import { getGovernanceLabel, GovernanceAccountView, ProposalStatusBadge, VoteBreakdown } from "./governance-common";
+import {
+  getGovernanceLabel,
+  GovernanceAccountView,
+  ProposalStatusBadge,
+  TxHashCell,
+  VoteBreakdown,
+} from "./governance-common";
 import ProposalMarkdown from "./proposal-markdown";
 
 const TYPE_LABELS: Record<GovernanceProposalDetail["type"], string> = {
@@ -133,7 +139,13 @@ interface ProposalDetailProps {
 }
 
 const TxHashValue = ({ tx }: { tx: GovernanceTx | null }) =>
-  tx?.hash ? <TxHashCopy txHash={tx.hash} ellipsis={false} /> : <>-</>;
+  tx?.hash ? (
+    <TxHashCell>
+      <TxHashCopy txHash={tx.hash} ellipsis={false} />
+    </TxHashCell>
+  ) : (
+    <>-</>
+  );
 
 const ProposalDetail = ({ proposal, blockStats, haltBlockTime }: ProposalDetailProps) => {
   const { gnoWebUrl } = useNetwork();
@@ -231,20 +243,11 @@ const Rows = styled(DetailsContainer)`
   }
   .path-copy-tooltip .svg-icon {
     stroke: ${({ theme }) => theme.colors.primary};
-    margin-left: 5px;
   }
   .badge {
     height: auto;
     white-space: normal;
     overflow-wrap: anywhere;
-  }
-  ${media.MOBILE} {
-    /* One line with an ellipsis, as the block page shows its hashes; the copy button stays visible. */
-    a[href*="/transactions/details"] {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
   }
   .description-value {
     max-width: 100%;
