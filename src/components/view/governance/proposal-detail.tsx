@@ -39,15 +39,40 @@ export interface HaltBlockStats {
   observedAt: number;
 }
 
-const HaltValue = ({ schedule, blockStats }: { schedule: GovernanceHaltSchedule; blockStats?: HaltBlockStats }) => {
+const TxBlockTime = ({ tx }: { tx: Pick<GovernanceTx, "height" | "time"> | null }) => {
   const { getUrlWithNetwork } = useNetwork();
+  if (!tx || (tx.height == null && !tx.time)) return <>-</>;
+  return (
+    <>
+      {tx.height != null && (
+        <Link href={getUrlWithNetwork(`/block/${tx.height}`)}>Block {formatGovernanceNumber(tx.height)}</Link>
+      )}
+      {tx.height != null && tx.time && " · "}
+      {tx.time && (
+        <>
+          {getLocalDateString(tx.time)}
+          <DateDiffText>{getDateDiff(tx.time)}</DateDiffText>
+        </>
+      )}
+    </>
+  );
+};
+
+interface HaltValueProps {
+  schedule: GovernanceHaltSchedule;
+  blockStats?: HaltBlockStats;
+  /** Timestamp of the halt block once the chain has reached it. */
+  haltBlockTime?: string | null;
+}
+
+const HaltValue = ({ schedule, blockStats, haltBlockTime }: HaltValueProps) => {
   const { haltHeight } = schedule;
   if (haltHeight === 0) return <>Halt cancelled</>;
   if (schedule.superseded) return <>Superseded by a later halt</>;
 
   const block = formatGovernanceNumber(haltHeight);
   if (blockStats && haltHeight <= blockStats.height) {
-    return <Link href={getUrlWithNetwork(`/block/${haltHeight}`)}>Block {block}</Link>;
+    return <TxBlockTime tx={{ height: haltHeight, time: haltBlockTime ?? null }} />;
   }
   const estimate = blockStats
     ? estimateBlockTime({
@@ -76,31 +101,14 @@ interface ProposalDetailProps {
   proposal: GovernanceProposalDetail;
   /** Latest block stats used to estimate the halt time; omitted while unavailable. */
   blockStats?: HaltBlockStats;
+  /** Timestamp of the halt block once the chain has reached it. */
+  haltBlockTime?: string | null;
 }
-
-const TxBlockTime = ({ tx }: { tx: GovernanceTx | null }) => {
-  const { getUrlWithNetwork } = useNetwork();
-  if (!tx || (tx.height == null && !tx.time)) return <>-</>;
-  return (
-    <>
-      {tx.height != null && (
-        <Link href={getUrlWithNetwork(`/block/${tx.height}`)}>Block {formatGovernanceNumber(tx.height)}</Link>
-      )}
-      {tx.height != null && tx.time && " · "}
-      {tx.time && (
-        <>
-          {getLocalDateString(tx.time)}
-          <DateDiffText>{getDateDiff(tx.time)}</DateDiffText>
-        </>
-      )}
-    </>
-  );
-};
 
 const TxHashValue = ({ tx }: { tx: GovernanceTx | null }) =>
   tx?.hash ? <TxHashCopy txHash={tx.hash} ellipsis={false} /> : <>-</>;
 
-const ProposalDetail = ({ proposal, blockStats }: ProposalDetailProps) => {
+const ProposalDetail = ({ proposal, blockStats, haltBlockTime }: ProposalDetailProps) => {
   const { gnoWebUrl } = useNetwork();
   const { createdTx, executedTx, turnout, haltSchedule } = proposal;
 
@@ -156,7 +164,7 @@ const ProposalDetail = ({ proposal, blockStats }: ProposalDetailProps) => {
       {haltSchedule && (
         <Field label="Halt at">
           <Badge>
-            <HaltValue schedule={haltSchedule} blockStats={blockStats} />
+            <HaltValue schedule={haltSchedule} blockStats={blockStats} haltBlockTime={haltBlockTime} />
           </Badge>
         </Field>
       )}

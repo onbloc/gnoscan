@@ -100,11 +100,19 @@ it.each([
 
 describe("Halt field", () => {
   const stats = { height: 1_000_000, avgBlockTime: "3.50", observedAt: Date.UTC(2026, 11, 1) };
-  const renderHalt = (haltSchedule: GovernanceProposalDetail["haltSchedule"], blockStats?: typeof stats) => {
+  const renderHalt = (
+    haltSchedule: GovernanceProposalDetail["haltSchedule"],
+    blockStats?: typeof stats,
+    haltBlockTime?: string | null,
+  ) => {
     act(() =>
       root.render(
         <ThemeProvider theme={{ colors: theme.lightTheme, fonts: theme.fonts, device: theme.device }}>
-          <ProposalDetail proposal={{ ...proposal, haltSchedule }} blockStats={blockStats} />
+          <ProposalDetail
+            proposal={{ ...proposal, haltSchedule }}
+            blockStats={blockStats}
+            haltBlockTime={haltBlockTime}
+          />
         </ThemeProvider>,
       ),
     );
@@ -131,10 +139,19 @@ describe("Halt field", () => {
     },
   );
 
-  it.each([1_000_000, 999_000])("links the block once the chain reached it (halt %i, height 1,000,000)", haltHeight => {
-    const dd = renderHalt({ haltHeight, superseded: false }, stats)!.querySelector("dd")!;
-    expect(dd.textContent).toBe(`Block ${haltHeight.toLocaleString("en-US")}`);
+  it.each([1_000_000, 999_000])("links the block with its own time once the chain reached it (halt %i)", haltHeight => {
+    const dd = renderHalt({ haltHeight, superseded: false }, stats, "2026-10-30T09:04:35Z")!.querySelector("dd")!;
+    expect(dd.textContent).toMatch(
+      new RegExp(`^Block ${haltHeight.toLocaleString("en-US")} · 2026-10-30 \\d{2}:\\d{2}:\\d{2} \\(UTC.*\\)`),
+    );
     expect(dd.querySelector("a")?.getAttribute("href")).toBe(`/block/${haltHeight}`);
+    expect(dd.textContent).not.toContain("≈");
+  });
+
+  it("shows only the linked block while the halt block time is not loaded", () => {
+    const dd = renderHalt({ haltHeight: 1_000_000, superseded: false }, stats)!.querySelector("dd")!;
+    expect(dd.textContent).toBe("Block 1,000,000");
+    expect(dd.querySelector("a")?.getAttribute("href")).toBe("/block/1000000");
   });
 
   it("reports a cancelled halt without an estimate", () => {

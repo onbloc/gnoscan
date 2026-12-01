@@ -13,6 +13,8 @@ let mockProposalData: unknown;
 const mockProposalQuery = jest.fn();
 const mockVotesQuery = jest.fn();
 const mockBlockStatsQuery = jest.fn();
+const mockHaltBlockQuery = jest.fn();
+let mockBlockStatsData: unknown;
 
 jest.mock("@/common/hooks/provider/use-network-provider", () => ({
   useNetworkProvider: () => ({
@@ -34,6 +36,12 @@ jest.mock("@/common/react-query/governance/queries", () => ({
 jest.mock("@/common/react-query/statistics", () => ({
   useGetSummaryBlocks: (...args: unknown[]) => {
     mockBlockStatsQuery(...args);
+    return { data: mockBlockStatsData, dataUpdatedAt: 0 };
+  },
+}));
+jest.mock("@/common/react-query/block/api", () => ({
+  useGetBlockByHeight: (...args: unknown[]) => {
+    mockHaltBlockQuery(...args);
     return { data: undefined };
   },
 }));
@@ -61,6 +69,8 @@ beforeEach(() => {
   mockProposalQuery.mockClear();
   mockVotesQuery.mockClear();
   mockBlockStatsQuery.mockClear();
+  mockHaltBlockQuery.mockClear();
+  mockBlockStatsData = undefined;
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -128,4 +138,22 @@ it("does not request block stats before the route is ready", () => {
   mockProposalData = { haltSchedule: { haltHeight: 1_001_500, superseded: false } };
   render("20", false);
   expect(mockBlockStatsQuery).toHaveBeenLastCalledWith({ enabled: false });
+});
+
+it.each([
+  [{ haltHeight: 1_001_500, superseded: false }, 1_001_500, true],
+  [{ haltHeight: 1_001_500, superseded: false }, 1_001_499, false],
+  [{ haltHeight: 1_001_500, superseded: true }, 2_000_000, false],
+  [{ haltHeight: 0, superseded: false }, 2_000_000, false],
+])("requests the halt block only once the chain reached it: %j at height %i -> %s", (haltSchedule, height, enabled) => {
+  mockProposalData = { haltSchedule };
+  mockBlockStatsData = { data: { height, avgBlockTime: "3.50" } };
+  render();
+  expect(mockHaltBlockQuery).toHaveBeenLastCalledWith(String(haltSchedule.haltHeight), { enabled });
+});
+
+it("does not request the halt block while block stats are unavailable", () => {
+  mockProposalData = { haltSchedule: { haltHeight: 1_001_500, superseded: false } };
+  render();
+  expect(mockHaltBlockQuery).toHaveBeenLastCalledWith("1001500", { enabled: false });
 });
