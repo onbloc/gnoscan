@@ -14,7 +14,9 @@ const mockProposalQuery = jest.fn();
 const mockVotesQuery = jest.fn();
 const mockBlockStatsQuery = jest.fn();
 const mockHaltBlockQuery = jest.fn();
+const mockDetailProps = jest.fn();
 let mockBlockStatsData: unknown;
+let mockBlockData: unknown;
 
 jest.mock("@/common/hooks/provider/use-network-provider", () => ({
   useNetworkProvider: () => ({
@@ -42,14 +44,17 @@ jest.mock("@/common/react-query/statistics", () => ({
 jest.mock("@/common/react-query/block/api", () => ({
   useGetBlockByHeight: (...args: unknown[]) => {
     mockHaltBlockQuery(...args);
-    return { data: undefined };
+    return { data: mockBlockData };
   },
 }));
 jest.mock("@/layouts/governance/ProposalLayout", () => ({
   __esModule: true,
   default: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
 }));
-jest.mock("@/components/view/governance/proposal-detail", () => () => null);
+jest.mock("@/components/view/governance/proposal-detail", () => (props: unknown) => {
+  mockDetailProps(props);
+  return null;
+});
 jest.mock("@/components/view/governance/proposal-votes", () => () => null);
 jest.mock(
   "@/components/view/common/table-skeleton/TableSkeleton",
@@ -70,6 +75,8 @@ beforeEach(() => {
   mockVotesQuery.mockClear();
   mockBlockStatsQuery.mockClear();
   mockHaltBlockQuery.mockClear();
+  mockDetailProps.mockClear();
+  mockBlockData = undefined;
   mockBlockStatsData = undefined;
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -156,4 +163,34 @@ it("does not request the halt block while block stats are unavailable", () => {
   mockProposalData = { haltSchedule: { haltHeight: 1_001_500, superseded: false } };
   render();
   expect(mockHaltBlockQuery).toHaveBeenLastCalledWith("1001500", { enabled: false });
+});
+
+it.each([
+  [{ haltHeight: 1_001_500, superseded: false }, 1_000_000, true],
+  [{ haltHeight: 1_001_500, superseded: false }, 1_001_500, false],
+  [{ haltHeight: 1_001_500, superseded: true }, 1_000_000, false],
+])("requests the reported block for the estimate: %j at height %i -> %s", (haltSchedule, height, enabled) => {
+  mockProposalData = { haltSchedule };
+  mockBlockStatsData = { data: { height, avgBlockTime: "3.50" } };
+  render();
+  expect(mockHaltBlockQuery).toHaveBeenCalledWith(String(height), { enabled });
+});
+
+it("bases the estimate on the reported block timestamp, not on when the stats were fetched", () => {
+  mockProposalData = { haltSchedule: { haltHeight: 1_001_500, superseded: false } };
+  mockBlockStatsData = { data: { height: 1_000_000, avgBlockTime: "3.50" } };
+  mockBlockData = { data: { timestamp: "2026-12-01T00:00:00Z" } };
+  render();
+  expect(mockDetailProps.mock.lastCall?.[0].blockStats).toEqual({
+    height: 1_000_000,
+    avgBlockTime: "3.50",
+    blockTime: Date.UTC(2026, 11, 1),
+  });
+});
+
+it("withholds the block timestamp until the reported block loads", () => {
+  mockProposalData = { haltSchedule: { haltHeight: 1_001_500, superseded: false } };
+  mockBlockStatsData = { data: { height: 1_000_000, avgBlockTime: "3.50" } };
+  render();
+  expect(mockDetailProps.mock.lastCall?.[0].blockStats.blockTime).toBeUndefined();
 });

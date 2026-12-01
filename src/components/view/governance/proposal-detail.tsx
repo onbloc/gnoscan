@@ -36,8 +36,8 @@ const TYPE_LABELS: Record<GovernanceProposalDetail["type"], string> = {
 export interface HaltBlockStats {
   height: number;
   avgBlockTime: string;
-  /** When the height was read (ms epoch); the estimate counts from here. */
-  observedAt: number;
+  /** Timestamp (ms epoch) of the block at `height`; the estimate counts from here. Absent until loaded. */
+  blockTime?: number;
 }
 
 /** A value after the block link, set off by the same divider the "time ago" text uses. */
@@ -107,14 +107,16 @@ const HaltValue = ({ schedule, blockStats, haltBlockTime }: HaltValueProps) => {
   if (blockStats && haltHeight <= blockStats.height) {
     return <TxBlockTime tx={{ height: haltHeight, time: haltBlockTime ?? null }} />;
   }
-  const estimate = blockStats
-    ? estimateBlockTime({
-        targetHeight: haltHeight,
-        currentHeight: blockStats.height,
-        avgBlockTime: blockStats.avgBlockTime,
-        observedAt: blockStats.observedAt,
-      })
-    : null;
+  const estimate =
+    blockStats?.blockTime === undefined
+      ? null
+      : estimateBlockTime({
+          targetHeight: haltHeight,
+          currentHeight: blockStats.height,
+          avgBlockTime: blockStats.avgBlockTime,
+          blockTime: blockStats.blockTime,
+          now: Date.now(),
+        });
   return (
     <BlockTimeRow>
       <span className="block">Block {block}</span>

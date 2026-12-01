@@ -102,10 +102,13 @@ it.each([
 });
 
 describe("Halt field", () => {
-  const stats = { height: 1_000_000, avgBlockTime: "3.50", observedAt: Date.UTC(2026, 11, 1) };
+  const blockTime = Date.UTC(2026, 11, 1);
+  const stats = { height: 1_000_000, avgBlockTime: "3.50", blockTime };
+  beforeEach(() => jest.spyOn(Date, "now").mockReturnValue(blockTime));
+  afterEach(() => jest.restoreAllMocks());
   const renderHalt = (
     haltSchedule: GovernanceProposalDetail["haltSchedule"],
-    blockStats?: typeof stats,
+    blockStats?: Omit<typeof stats, "blockTime"> & { blockTime?: number },
     haltBlockTime?: string | null,
   ) => {
     act(() =>
@@ -133,7 +136,16 @@ describe("Halt field", () => {
     expect(text).toMatch(/^Block 1,001,500≈ \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} \(UTC.*\)in 1 hour$/);
   });
 
-  it.each([undefined, { ...stats, avgBlockTime: "0.00" }])(
+  it("shows only the block once the estimate has passed without the chain reaching it", () => {
+    const text = renderHalt({ haltHeight: 1_001_500, superseded: false }, stats)!.querySelector("dd")!.textContent;
+    expect(text).toContain("in 1 hour");
+    jest.spyOn(Date, "now").mockReturnValue(blockTime + 1_500 * 3.5 * 1000);
+    expect(renderHalt({ haltHeight: 1_001_500, superseded: false }, stats)!.querySelector("dd")!.textContent).toBe(
+      "Block 1,001,500-",
+    );
+  });
+
+  it.each([undefined, { ...stats, avgBlockTime: "0.00" }, { ...stats, blockTime: undefined }])(
     "shows only the block while the estimate is unavailable (%j)",
     blockStats => {
       expect(

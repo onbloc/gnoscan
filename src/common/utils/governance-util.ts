@@ -18,26 +18,29 @@ export const decodeGovernanceTitle = (title: string): string =>
   });
 
 /**
- * Estimates when a block height is reached: observedAt (ms, when currentHeight was read) plus remaining blocks
- * times the average block time (seconds). Null when an input is unusable or the result is not a valid Date.
+ * Estimates when a block height is reached: blockTime (ms, the timestamp of currentHeight's block) plus remaining
+ * blocks times the average block time (seconds). Null when an input is unusable, the result is not a valid Date,
+ * or the estimate is not after `now` (the chain stalled or is behind schedule).
  */
 export const estimateBlockTime = ({
   targetHeight,
   currentHeight,
   avgBlockTime,
-  observedAt,
+  blockTime,
+  now,
 }: {
   targetHeight: number;
   currentHeight: number;
   avgBlockTime: string;
-  observedAt: number;
+  blockTime: number;
+  now: number;
 }): { date: Date; remainingMs: number } | null => {
   const seconds = Number(avgBlockTime);
   if (!Number.isSafeInteger(targetHeight) || !Number.isSafeInteger(currentHeight)) return null;
   if (!Number.isFinite(seconds) || seconds <= 0) return null;
-  const remainingMs = (targetHeight - currentHeight) * seconds * 1000;
-  const date = new Date(observedAt + remainingMs);
-  return Number.isNaN(date.getTime()) ? null : { date, remainingMs };
+  const date = new Date(blockTime + (targetHeight - currentHeight) * seconds * 1000);
+  const remainingMs = date.getTime() - now;
+  return remainingMs > 0 ? { date, remainingMs } : null;
 };
 
 const plural = (count: number, unit: string) => `${count} ${unit}${count === 1 ? "" : "s"}`;

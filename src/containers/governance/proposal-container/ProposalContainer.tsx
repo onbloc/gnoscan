@@ -30,13 +30,16 @@ const StandardProposalContainer = ({ id, isReady = true }: ProposalContainerProp
   const proposal = proposalQuery.data;
   // The estimate needs block stats only for a pending halt.
   const halt = proposal?.haltSchedule;
-  const blockStatsQuery = useGetSummaryBlocks({
-    enabled: isReady && !!halt && !halt.superseded && halt.haltHeight > 0,
-  });
+  const pendingHalt = !!halt && !halt.superseded && halt.haltHeight > 0;
+  const blockStatsQuery = useGetSummaryBlocks({ enabled: isReady && pendingHalt });
   const blockStats = blockStatsQuery.data?.data;
   // Once the chain has passed the halt height, the halt block's own timestamp replaces the estimate.
-  const haltReached =
-    !!blockStats && !!halt && halt.haltHeight > 0 && !halt.superseded && halt.haltHeight <= blockStats.height;
+  const haltReached = !!blockStats && pendingHalt && halt.haltHeight <= blockStats.height;
+  // The estimate counts from the reported block's timestamp, so an unchanged height keeps the same estimate.
+  const latestBlockQuery = useGetBlockByHeight(String(blockStats?.height ?? ""), {
+    enabled: isReady && pendingHalt && !!blockStats && !haltReached,
+  });
+  const latestBlockTime = Date.parse(latestBlockQuery.data?.data.timestamp ?? "");
   const haltBlockQuery = useGetBlockByHeight(String(halt?.haltHeight ?? ""), { enabled: isReady && haltReached });
   const status = isAxiosError(proposalQuery.error) ? proposalQuery.error.response?.status : undefined;
 
@@ -65,7 +68,11 @@ const StandardProposalContainer = ({ id, isReady = true }: ProposalContainerProp
       <>
         <ProposalDetail
           proposal={proposal}
-          blockStats={blockStats ? { ...blockStats, observedAt: blockStatsQuery.dataUpdatedAt } : undefined}
+          blockStats={
+            blockStats
+              ? { ...blockStats, blockTime: Number.isNaN(latestBlockTime) ? undefined : latestBlockTime }
+              : undefined
+          }
           haltBlockTime={haltBlockQuery.data?.data.timestamp}
         />
         <ProposalVotes
