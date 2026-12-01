@@ -39,18 +39,23 @@ export interface HaltBlockStats {
   observedAt: number;
 }
 
+/** A value after the block link, set off by the same divider the "time ago" text uses. */
+const AfterBlock = styled(DateDiffText)`
+  color: inherit;
+`;
+
 const TxBlockTime = ({ tx }: { tx: Pick<GovernanceTx, "height" | "time"> | null }) => {
   const { getUrlWithNetwork } = useNetwork();
   if (!tx || (tx.height == null && !tx.time)) return <>-</>;
+  const time = tx.time ? getLocalDateString(tx.time) : null;
   return (
     <>
       {tx.height != null && (
         <Link href={getUrlWithNetwork(`/block/${tx.height}`)}>Block {formatGovernanceNumber(tx.height)}</Link>
       )}
-      {tx.height != null && tx.time && " · "}
       {tx.time && (
         <>
-          {getLocalDateString(tx.time)}
+          {tx.height != null ? <AfterBlock>{time}</AfterBlock> : time}
           <DateDiffText>{getDateDiff(tx.time)}</DateDiffText>
         </>
       )}
@@ -84,14 +89,14 @@ const HaltValue = ({ schedule, blockStats, haltBlockTime }: HaltValueProps) => {
     : null;
   return (
     <>
-      Block {block} ·{" "}
+      Block {block}
       {estimate ? (
         <>
-          ≈ {getLocalDateString(estimate.date.toISOString())}
+          <AfterBlock>≈ {getLocalDateString(estimate.date.toISOString())}</AfterBlock>
           <DateDiffText>{formatTimeUntil(estimate.remainingMs)}</DateDiffText>
         </>
       ) : (
-        "-"
+        <AfterBlock>-</AfterBlock>
       )}
     </>
   );

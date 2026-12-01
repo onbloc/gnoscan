@@ -127,7 +127,7 @@ describe("Halt field", () => {
 
   it("shows the pending block with an estimated time and the time left", () => {
     const text = renderHalt({ haltHeight: 1_001_500, superseded: false }, stats)!.querySelector("dd")!.textContent!;
-    expect(text).toMatch(/^Block 1,001,500 · ≈ \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} \(UTC.*\)in 1 hour$/);
+    expect(text).toMatch(/^Block 1,001,500≈ \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} \(UTC.*\)in 1 hour$/);
   });
 
   it.each([undefined, { ...stats, avgBlockTime: "0.00" }])(
@@ -135,14 +135,14 @@ describe("Halt field", () => {
     blockStats => {
       expect(
         renderHalt({ haltHeight: 1_001_500, superseded: false }, blockStats)!.querySelector("dd")!.textContent,
-      ).toBe("Block 1,001,500 · -");
+      ).toBe("Block 1,001,500-");
     },
   );
 
   it.each([1_000_000, 999_000])("links the block with its own time once the chain reached it (halt %i)", haltHeight => {
     const dd = renderHalt({ haltHeight, superseded: false }, stats, "2026-10-30T09:04:35Z")!.querySelector("dd")!;
     expect(dd.textContent).toMatch(
-      new RegExp(`^Block ${haltHeight.toLocaleString("en-US")} · 2026-10-30 \\d{2}:\\d{2}:\\d{2} \\(UTC.*\\)`),
+      new RegExp(`^Block ${haltHeight.toLocaleString("en-US")}2026-10-30 \\d{2}:\\d{2}:\\d{2} \\(UTC.*\\)`),
     );
     expect(dd.querySelector("a")?.getAttribute("href")).toBe(`/block/${haltHeight}`);
     expect(dd.textContent).not.toContain("≈");
@@ -198,7 +198,7 @@ describe("transaction fields", () => {
 
   it("shows the block link with its time for created and executed", () => {
     renderTx({ createdTx: tx, executedTx: { ...tx, height: 1_182_720 } });
-    expect(field("Created at").textContent).toMatch(/^Block 1,182,292 · 2026-10-30 \d{2}:\d{2}:\d{2} \(UTC.*\)/);
+    expect(field("Created at").textContent).toMatch(/^Block 1,182,2922026-10-30 \d{2}:\d{2}:\d{2} \(UTC.*\)/);
     expect(field("Created at").querySelector("a")?.getAttribute("href")).toBe("/block/1182292");
     expect(field("Executed at").querySelector("a")?.getAttribute("href")).toBe("/block/1182720");
   });
