@@ -10,6 +10,7 @@ import {
   formatGovernanceNumber,
   formatTimeUntil,
 } from "@/common/utils/governance-util";
+import { media } from "@/common/values/ui.constant";
 import { GovernanceHaltSchedule, GovernanceProposalDetail, GovernanceTx } from "@/models/api/governance";
 import Badge from "@/components/ui/badge";
 import { Field } from "@/components/ui/detail-field";
@@ -44,14 +45,41 @@ const AfterBlock = styled(DateDiffText)`
   color: inherit;
 `;
 
+/** Keeps "Block N" whole; on mobile the block takes its own line and the time follows below it. */
+const BlockTimeRow = styled.span`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+
+  .block {
+    white-space: nowrap;
+  }
+
+  ${media.MOBILE} {
+    row-gap: 4px;
+
+    /* Block, time and time ago each take a line, so no divider is left at the start of a wrapped line. */
+    > * {
+      flex: 1 0 100%;
+      padding-left: 0;
+      &:after {
+        display: none;
+      }
+    }
+  }
+`;
+
 const TxBlockTime = ({ tx }: { tx: Pick<GovernanceTx, "height" | "time"> | null }) => {
   const { getUrlWithNetwork } = useNetwork();
   if (!tx || (tx.height == null && !tx.time)) return <>-</>;
   const time = tx.time ? getLocalDateString(tx.time) : null;
   return (
-    <>
+    <BlockTimeRow>
       {tx.height != null && (
-        <Link href={getUrlWithNetwork(`/block/${tx.height}`)}>Block {formatGovernanceNumber(tx.height)}</Link>
+        <Link className="block" href={getUrlWithNetwork(`/block/${tx.height}`)}>
+          Block {formatGovernanceNumber(tx.height)}
+        </Link>
       )}
       {tx.time && (
         <>
@@ -59,7 +87,7 @@ const TxBlockTime = ({ tx }: { tx: Pick<GovernanceTx, "height" | "time"> | null 
           <DateDiffText>{getDateDiff(tx.time)}</DateDiffText>
         </>
       )}
-    </>
+    </BlockTimeRow>
   );
 };
 
@@ -88,8 +116,8 @@ const HaltValue = ({ schedule, blockStats, haltBlockTime }: HaltValueProps) => {
       })
     : null;
   return (
-    <>
-      Block {block}
+    <BlockTimeRow>
+      <span className="block">Block {block}</span>
       {estimate ? (
         <>
           <AfterBlock>≈ {getLocalDateString(estimate.date.toISOString())}</AfterBlock>
@@ -98,7 +126,7 @@ const HaltValue = ({ schedule, blockStats, haltBlockTime }: HaltValueProps) => {
       ) : (
         <AfterBlock>-</AfterBlock>
       )}
-    </>
+    </BlockTimeRow>
   );
 };
 
@@ -218,6 +246,14 @@ const Rows = styled(DetailsContainer)`
     height: auto;
     white-space: normal;
     overflow-wrap: anywhere;
+  }
+  ${media.MOBILE} {
+    /* One line with an ellipsis, as the block page shows its hashes; the copy button stays visible. */
+    a[href*="/transactions/details"] {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   }
   .description-value {
     max-width: 100%;
