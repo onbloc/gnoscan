@@ -217,11 +217,11 @@ export const StackedBarChart2 = ({ labels, chartData }: StackedBarChart2Props) =
         <div style="${styleToString(tooltipInlineStyles.valueContainer)}">
           <div style="${styleToString(tooltipInlineStyles.valueText)}">
           <span style="${styleToString(tooltipInlineStyles.integerPart)}">${integer}</span><span style="${styleToString(
-        tooltipInlineStyles.decimalPart,
-      )}">${decimal}</span><span style="${styleToString(tooltipInlineStyles.denomText)}">GNOT</span></div>
+            tooltipInlineStyles.decimalPart,
+          )}">${decimal}</span><span style="${styleToString(tooltipInlineStyles.denomText)}">GNOT</span></div>
           <div style="${styleToString(tooltipInlineStyles.denomText)}">(${formattedStorageUsage.value} ${
-        formattedStorageUsage.unit
-      })</div>
+            formattedStorageUsage.unit
+          })</div>
         </div>
       </div>
     `;

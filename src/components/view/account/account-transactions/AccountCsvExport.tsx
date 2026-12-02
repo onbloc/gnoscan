@@ -85,8 +85,8 @@ export const AccountCsvExport = ({ address, kind, filter }: Props) => {
           const result = await (kind === "transactions"
             ? apiAccountRepository.getAccountDirectTransactions({ ...params, ...filter })
             : kind === "native-transfers"
-            ? apiAccountRepository.getAccountNativeTransfers(params)
-            : apiAccountRepository.getAccountTokenTransfers(params));
+              ? apiAccountRepository.getAccountNativeTransfers(params)
+              : apiAccountRepository.getAccountTokenTransfers(params));
           if (!isCurrent()) throw new Error("Export cancelled.");
           return result;
         },

@@ -169,8 +169,8 @@ export const SummaryBars = ({
             hoveredDay === 0
               ? { left: 0 }
               : hoveredDay === days - 1
-              ? { right: 0 }
-              : { left: `${((hoveredDay + 0.5) / days) * 100}%`, transform: "translateX(-50%)" }
+                ? { right: 0 }
+                : { left: `${((hoveredDay + 0.5) / days) * 100}%`, transform: "translateX(-50%)" }
           }
         >
           <SummaryBarTooltip

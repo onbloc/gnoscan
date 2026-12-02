@@ -51,7 +51,7 @@ function renderWithUpdates(props: Partial<React.ComponentProps<typeof ListPagina
   update({});
   // jsdom cannot lay out the page: the footer is where the test says.
   const button = () => container.querySelector("button") as HTMLButtonElement;
-  button().getBoundingClientRect = () => ({ top: footerTop } as DOMRect);
+  button().getBoundingClientRect = () => ({ top: footerTop }) as DOMRect;
   return { button, update };
 }
 

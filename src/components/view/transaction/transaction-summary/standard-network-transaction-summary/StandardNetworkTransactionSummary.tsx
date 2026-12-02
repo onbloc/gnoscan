@@ -144,7 +144,7 @@ const StandardNetworkTransactionSummary = ({
           </Badge>
         </Field>
         <Field label={isPending ? "Gas Wanted" : "Gas (Used/Wanted)"}>
-          <Badge>{isPending ? data.transactionItem.gasWanted ?? "-" : data.gas}</Badge>
+          <Badge>{isPending ? (data.transactionItem.gasWanted ?? "-") : data.gas}</Badge>
         </Field>
         {!isPending && (
           <FieldWithTooltip label="Storage Deposit" tooltipContent={TOOLTIP_STORAGE_DEPOSIT}>

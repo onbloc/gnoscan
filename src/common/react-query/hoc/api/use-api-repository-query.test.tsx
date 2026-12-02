@@ -91,7 +91,7 @@ describe("useApiRepositoryInfiniteQuery", () => {
 it("shows an unpriced value instead of a permanent loading state without a price repository", async () => {
   function Price() {
     const { isLoading, getUsdDisplay } = useTokenPrice();
-    return <output>{isLoading ? "Loading price" : getUsdDisplay("ugnot", "1") ?? "Unpriced"}</output>;
+    return <output>{isLoading ? "Loading price" : (getUsdDisplay("ugnot", "1") ?? "Unpriced")}</output>;
   }
 
   const container = await render(<Price />);

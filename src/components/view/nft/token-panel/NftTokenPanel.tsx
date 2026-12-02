@@ -416,7 +416,7 @@ const NftTokenPanel = ({
         {isGnftPackagePath(tokenKey) ? (
           <NftPositionInfo
             nftId={nftId}
-            position={indexedQuery.isLoading ? undefined : indexedDetail?.position ?? null}
+            position={indexedQuery.isLoading ? undefined : (indexedDetail?.position ?? null)}
             holderAddress={staked ? item?.operatorAddress : item?.ownerAddress}
           />
         ) : (

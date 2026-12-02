@@ -21,23 +21,21 @@ const mapRealmPackageTransactions = (transactions: any[] | null): NewestRealm[] 
   }
 
   return transactions.flatMap((tx: any) =>
-    tx.messages.map(
-      (message: any): NewestRealm => ({
-        hash: tx.hash,
-        index: tx.index,
-        success: tx.success,
-        blockHeight: tx.block_height,
-        packageName: message.value.package.name,
-        packagePath: message.value.package.path,
-        creator: message.value.creator,
-        functionCount: 0,
-        totalCalls: 0,
-        totalGasUsed: {
-          value: "0",
-          denom: "GNOT",
-        },
-      }),
-    ),
+    tx.messages.map((message: any): NewestRealm => ({
+      hash: tx.hash,
+      index: tx.index,
+      success: tx.success,
+      blockHeight: tx.block_height,
+      packageName: message.value.package.name,
+      packagePath: message.value.package.path,
+      creator: message.value.creator,
+      functionCount: 0,
+      totalCalls: 0,
+      totalGasUsed: {
+        value: "0",
+        denom: "GNOT",
+      },
+    })),
   );
 };
 

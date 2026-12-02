@@ -41,7 +41,10 @@ function mapTransaction(data: any): Transaction {
 }
 
 export class TransactionRepository implements ITransactionRepository {
-  constructor(private nodeRPCClient: NodeRPCClient | null, private indexerClient: IndexerClient | null) {}
+  constructor(
+    private nodeRPCClient: NodeRPCClient | null,
+    private indexerClient: IndexerClient | null,
+  ) {}
 
   async getTransactions(
     minBlockHeight: number,

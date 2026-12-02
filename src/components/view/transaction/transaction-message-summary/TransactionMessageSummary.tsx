@@ -261,7 +261,9 @@ const Switch = styled.div<{ $embedded: boolean }>`
     background-color: transparent;
     color: ${({ theme }) => theme.colors.tertiary};
     cursor: pointer;
-    transition: background-color 0.15s, color 0.15s;
+    transition:
+      background-color 0.15s,
+      color 0.15s;
 
     &.active {
       background-color: ${({ theme, $embedded }) => ($embedded ? "transparent" : theme.colors.base)};

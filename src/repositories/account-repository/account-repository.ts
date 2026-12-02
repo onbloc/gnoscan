@@ -23,7 +23,10 @@ import {
 import { GraphQLFormattedError } from "graphql";
 
 export class AccountRepository implements IAccountRepository {
-  constructor(private nodeRPCClient: NodeRPCClient | null, private indexerClient: IndexerClient | null) {}
+  constructor(
+    private nodeRPCClient: NodeRPCClient | null,
+    private indexerClient: IndexerClient | null,
+  ) {}
 
   async getNativeTokensBalances(address: string): Promise<any> {
     if (!this.nodeRPCClient) {

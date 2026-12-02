@@ -124,8 +124,8 @@ export const VoteBreakdown = ({ votes, status }: { votes: GovernanceVotes; statu
       const value = unknown
         ? "-"
         : hasPercent
-        ? `${formatGovernanceNumber(votes[choice].percent!)}%`
-        : formatGovernanceNumber(votes[choice].count);
+          ? `${formatGovernanceNumber(votes[choice].percent!)}%`
+          : formatGovernanceNumber(votes[choice].count);
       return `${tallyChoiceLabels[choice]} ${value}`;
     })
     .join(" / ");
@@ -138,8 +138,8 @@ export const VoteBreakdown = ({ votes, status }: { votes: GovernanceVotes; statu
             const width = hasPercent
               ? votes[choice].percent!
               : totalCount > 0
-              ? (votes[choice].count / totalCount) * 100
-              : 0;
+                ? (votes[choice].count / totalCount) * 100
+                : 0;
             return <VoteSegment key={choice} $choice={choice} style={{ width: `${width}%` }} />;
           })}
       </VoteTrack>
@@ -151,8 +151,8 @@ export const VoteBreakdown = ({ votes, status }: { votes: GovernanceVotes; statu
               {unknown
                 ? "-"
                 : hasPercent
-                ? `${formatGovernanceNumber(votes[choice].percent!)}%`
-                : formatGovernanceNumber(votes[choice].count)}
+                  ? `${formatGovernanceNumber(votes[choice].percent!)}%`
+                  : formatGovernanceNumber(votes[choice].count)}
             </strong>
           </span>
         ))}
