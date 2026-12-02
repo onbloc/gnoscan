@@ -205,8 +205,8 @@ it.each<AccountCsvKind>(["transactions", "native-transfers", "token-transfers"])
       kind === "transactions"
         ? mockRepository.getAccountDirectTransactions
         : kind === "native-transfers"
-        ? mockRepository.getAccountNativeTransfers
-        : mockRepository.getAccountTokenTransfers;
+          ? mockRepository.getAccountNativeTransfers
+          : mockRepository.getAccountTokenTransfers;
     request.mockResolvedValueOnce(page([row(1)]));
     render(kind);
     await pickRange();

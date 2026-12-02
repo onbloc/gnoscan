@@ -132,12 +132,12 @@ export function useNftInventoryControls(collectionIdentity: string, pageSize: nu
     pagination.scope !== pageScope
       ? { scope: pageScope, page: 1, pageSize }
       : pagination.pageSize !== pageSize
-      ? {
-          ...pagination,
-          pageSize,
-          page: remapNftInventoryPage(pagination.page, pagination.pageSize, pageSize, pagination.anchorIndex),
-        }
-      : pagination;
+        ? {
+            ...pagination,
+            pageSize,
+            page: remapNftInventoryPage(pagination.page, pagination.pageSize, pageSize, pagination.anchorIndex),
+          }
+        : pagination;
   if (currentPagination !== pagination) setPagination(currentPagination);
   const page = currentPagination.page;
   const firstPageQuery = useGetNftCollectionItems(
@@ -225,7 +225,7 @@ export function useNftInventoryControls(collectionIdentity: string, pageSize: nu
   }, [identity, needsMorePages, hasNextPage, isFetching, fetchNextPage, globalError, completion]);
 
   // Keep the located owner available while the corresponding display page is loading.
-  const loadedItems = hasActiveControls || (!selectionOnPage && linkedIndex >= 0) ? allItems : pageData?.items ?? [];
+  const loadedItems = hasActiveControls || (!selectionOnPage && linkedIndex >= 0) ? allItems : (pageData?.items ?? []);
   const owners = React.useMemo(() => {
     if (incomplete) return [];
     const itemsByOwner = new Map<string, NftCollectionItemModel>();
@@ -284,10 +284,10 @@ export function useNftInventoryControls(collectionIdentity: string, pageSize: nu
 
   const totalCount = hasActiveControls
     ? filteredItems.length
-    : firstPageCount ?? (previousCount?.identity === identity ? previousCount.count : 0);
+    : (firstPageCount ?? (previousCount?.identity === identity ? previousCount.count : 0));
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
   const items = React.useMemo(
-    () => (hasActiveControls ? filteredItems.slice((page - 1) * pageSize, page * pageSize) : pageData?.items ?? []),
+    () => (hasActiveControls ? filteredItems.slice((page - 1) * pageSize, page * pageSize) : (pageData?.items ?? [])),
     [hasActiveControls, filteredItems, page, pageSize, pageData],
   );
   const navigationItems = hasActiveControls ? filteredItems : items;

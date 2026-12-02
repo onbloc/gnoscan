@@ -100,7 +100,7 @@ const LiveProposalCarousel = ({ proposals }: { proposals: GovernanceProposal[] }
         if (target && target !== focused && (!focused || focused === document.body || element.contains(focused))) {
           const nextTarget = element.contains(target)
             ? target
-            : element.children[index]?.querySelector<HTMLElement>("a[href]") ?? element;
+            : (element.children[index]?.querySelector<HTMLElement>("a[href]") ?? element);
           nextTarget.focus({ preventScroll: true });
         }
       }

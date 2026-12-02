@@ -34,8 +34,10 @@ interface GovernanceListState {
   keyword: string;
 }
 
-interface GovernanceTableProps<Field extends string>
-  extends Pick<ListPaginationProps, "page" | "scope" | "onChangePage"> {
+interface GovernanceTableProps<Field extends string> extends Pick<
+  ListPaginationProps,
+  "page" | "scope" | "onChangePage"
+> {
   sort: GovernanceSort<Field> | null;
   onSort: (sort: GovernanceSort<Field> | undefined) => void;
 }

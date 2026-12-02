@@ -44,16 +44,19 @@ const StandardNetworkSearchResult = ({ inputRef }: { inputRef: RefObject<HTMLInp
     if (!searchResult) return [];
 
     return Object.values(
-      searchResult.reduce((acc, item) => {
-        if (!acc[item.type]) {
-          acc[item.type] = {
-            type: item.type,
-            items: [],
-          };
-        }
-        acc[item.type].items.push(item);
-        return acc;
-      }, {} as Record<SEARCH_RESULT_TYPE, { type: SEARCH_RESULT_TYPE; items: SearchResult[] }>),
+      searchResult.reduce(
+        (acc, item) => {
+          if (!acc[item.type]) {
+            acc[item.type] = {
+              type: item.type,
+              items: [],
+            };
+          }
+          acc[item.type].items.push(item);
+          return acc;
+        },
+        {} as Record<SEARCH_RESULT_TYPE, { type: SEARCH_RESULT_TYPE; items: SearchResult[] }>,
+      ),
     );
   }, [searchResult]);
 

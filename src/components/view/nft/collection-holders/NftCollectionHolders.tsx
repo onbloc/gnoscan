@@ -62,13 +62,11 @@ const NftCollectionHolders = ({ tokenKey }: NftCollectionHoldersProps) => {
 
   const holders = React.useMemo(
     () =>
-      list.items.map(
-        (item, index): NftHolderRow => ({
-          ...item,
-          rank: list.startIndex + index + 1,
-          nameTag: getAddressNameTag(item),
-        }),
-      ),
+      list.items.map((item, index): NftHolderRow => ({
+        ...item,
+        rank: list.startIndex + index + 1,
+        nameTag: getAddressNameTag(item),
+      })),
     [list.items, list.startIndex],
   );
 

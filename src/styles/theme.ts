@@ -171,21 +171,7 @@ const fonts: FontsKeyType = {
 } as const;
 
 export type FontsType =
-  | "h1"
-  | "h2"
-  | "h3"
-  | "h4"
-  | "h5"
-  | "h6"
-  | "h7"
-  | "h8"
-  | "p1"
-  | "p2"
-  | "p3"
-  | "p4"
-  | "body1"
-  | "body2"
-  | "body3";
+  "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "h7" | "h8" | "p1" | "p2" | "p3" | "p4" | "body1" | "body2" | "body3";
 
 export type PaletteKeyType =
   | "main"

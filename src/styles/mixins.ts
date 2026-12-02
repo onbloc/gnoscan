@@ -68,7 +68,9 @@ const mixins: MixinsType = {
   // Visible at once on open so focus can move in, hidden only after the closing transition.
   revealOnOpen: (open: boolean, duration: string, easing = "ease") => css`
     visibility: ${open ? "visible" : "hidden"};
-    transition: all ${duration} ${easing}, visibility 0s ${open ? "0s" : duration};
+    transition:
+      all ${duration} ${easing},
+      visibility 0s ${open ? "0s" : duration};
   `,
 } as const;
 

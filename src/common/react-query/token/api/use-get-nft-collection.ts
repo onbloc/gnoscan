@@ -1,5 +1,10 @@
 import React from "react";
-import { UseInfiniteQueryOptions, UseInfiniteQueryResult, UseQueryOptions, useQueryClient } from "@tanstack/react-query";
+import {
+  UseInfiniteQueryOptions,
+  UseInfiniteQueryResult,
+  UseQueryOptions,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import { QUERY_KEY } from "@/common/react-query/query-keys";
 import { useServiceProvider } from "@/common/hooks/provider/use-service-provider";
@@ -78,7 +83,7 @@ export const useGetNftCollectionItemsInfinite = (
     apiTokenRepository,
     API_REPOSITORY_KEY.TOKEN_REPOSITORY,
     async (repository, cursor) => {
-      const page = cursor === undefined ? params.page ?? 1 : Number(cursor);
+      const page = cursor === undefined ? (params.page ?? 1) : Number(cursor);
       const response = await repository!.getNftCollectionItems({ ...params, page });
       return {
         ...response,

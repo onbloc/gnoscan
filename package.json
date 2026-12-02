@@ -71,7 +71,7 @@
     "husky": "^9.1.4",
     "jest-environment-jsdom": "^30.0.5",
     "lint-staged": "13.3.0",
-    "prettier": "2.8.8",
+    "prettier": "3.10.1",
     "storybook": "^9.1.20",
     "uuid": "^11.1.0"
   },

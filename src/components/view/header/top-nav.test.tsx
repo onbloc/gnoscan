@@ -91,7 +91,7 @@ beforeEach(() => {
           addEventListener: (_: string, listener: (event: MediaQueryListEvent) => void) => mediaListeners.add(listener),
           removeEventListener: (_: string, listener: (event: MediaQueryListEvent) => void) =>
             mediaListeners.delete(listener),
-        } as MediaQueryList),
+        }) as MediaQueryList,
     ),
   });
   container = document.createElement("div");

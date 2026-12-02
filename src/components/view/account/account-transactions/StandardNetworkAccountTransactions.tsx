@@ -35,10 +35,10 @@ const StandardNetworkAccountTransactions = ({ address }: AccountTransactionsProp
     currentTab === ACTIVITY_TAB.TRANSACTIONS
       ? "transactions"
       : currentTab === ACTIVITY_TAB.NATIVE_TRANSFERS
-      ? "native-transfers"
-      : currentTab === ACTIVITY_TAB.TOKEN_TRANSFERS
-      ? "token-transfers"
-      : null;
+        ? "native-transfers"
+        : currentTab === ACTIVITY_TAB.TOKEN_TRANSFERS
+          ? "token-transfers"
+          : null;
   const csvScope = JSON.stringify([
     currentNetwork?.chainId,
     currentNetwork?.apiUrl,

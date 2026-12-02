@@ -36,7 +36,7 @@ export async function fetchTokenMeta<T extends { id: string; denom?: string; pkg
         ({
           ...data,
           id: data?.denom || data?.pkg_path || "",
-        } as T),
+        }) as T,
     ) || []
   );
 }

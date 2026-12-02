@@ -55,12 +55,14 @@ const Wrapper = styled.div<TextProps>`
       color: ${props.theme.colors[props.color ?? props.theme.colors.black]};
       white-space: pre-wrap;
       margin: ${props.margin};
-      ${props.desktopType &&
-      css`
-        ${media.DESKTOP} {
-          ${props.theme.fonts[props.desktopType]};
-        }
-      `}
+      ${
+        props.desktopType &&
+        css`
+          ${media.DESKTOP} {
+            ${props.theme.fonts[props.desktopType]};
+          }
+        `
+      }
     `;
   }}
   &.ellipsis {

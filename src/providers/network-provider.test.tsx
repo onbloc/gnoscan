@@ -320,8 +320,8 @@ beforeEach(() => {
     const data = url.pathname.endsWith("/summary")
       ? summary
       : url.pathname.endsWith("/members")
-      ? { items: [], page: { totalCount: 200, hasNext: true } }
-      : { items: [proposal], page: { totalCount: 200, hasNext: url.searchParams.get("status") !== "ACTIVE" } };
+        ? { items: [], page: { totalCount: 200, hasNext: true } }
+        : { items: [proposal], page: { totalCount: 200, hasNext: url.searchParams.get("status") !== "ACTIVE" } };
     return { data: { data }, status: 200, statusText: "OK", headers: {}, config };
   };
   axios.defaults.adapter = adapter;

@@ -191,7 +191,9 @@ export const SearchBox = styled.label`
   border: 1px solid transparent;
   border-radius: 10px;
   background-color: ${({ theme }) => theme.colors.base};
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
 
   :focus-within {
     border-color: ${({ theme }) => theme.colors.blue};

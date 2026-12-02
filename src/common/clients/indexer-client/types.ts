@@ -46,11 +46,7 @@ export interface Message {
   typeUrl: string;
   route: string;
   value:
-    | MessageOfBankMsgSend
-    | MessageOfMsgCall
-    | MessageOfMsgAddPackage
-    | MessageOfMsgRun
-    | MessageOfUnexpectedMessage;
+    MessageOfBankMsgSend | MessageOfMsgCall | MessageOfMsgAddPackage | MessageOfMsgRun | MessageOfUnexpectedMessage;
 }
 
 export interface MessageOfBankMsgSend {

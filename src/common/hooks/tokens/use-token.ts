@@ -40,7 +40,7 @@ export const useToken = (path: string[] | string | undefined) => {
     const name =
       data?.tokenInfo.packagePath && isWugnotPackagePath(data.tokenInfo.packagePath)
         ? WUGNOT_DISPLAY_NAME
-        : resolved?.name ?? data?.tokenInfo.name ?? "";
+        : (resolved?.name ?? data?.tokenInfo.name ?? "");
 
     return {
       tokenId: data?.tokenInfo.tokenId || "",
