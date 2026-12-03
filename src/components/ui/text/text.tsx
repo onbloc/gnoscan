@@ -52,7 +52,7 @@ const Wrapper = styled.div<TextProps>`
       text-align: ${props.textAlign};
       display: ${props.display};
       font-weight: ${props.fontWeight};
-      color: ${props.theme.colors[props.color ?? props.theme.colors.black]};
+      color: ${(props.theme.colors as Record<string, string>)[props.color ?? "black"]};
       white-space: pre-wrap;
       margin: ${props.margin};
       ${

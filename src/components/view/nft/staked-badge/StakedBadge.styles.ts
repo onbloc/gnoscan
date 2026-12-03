@@ -1,10 +1,10 @@
-import styled, { css, FlattenSimpleInterpolation } from "styled-components";
+import styled, { css, RuleSet } from "styled-components";
 
 import { media } from "@/common/values/ui.constant";
 
 export type StakedBadgeSize = "card" | "inline";
 
-const SIZES: Record<StakedBadgeSize, FlattenSimpleInterpolation> = {
+const SIZES: Record<StakedBadgeSize, RuleSet<object>> = {
   // Figma 6712:6791: 40×15 pill over the artwork.
   card: css`
     min-width: 40px;

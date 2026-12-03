@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
 import BigNumber from "bignumber.js";
+import isPropValid from "@emotion/is-prop-valid";
+import { StyleSheetManager } from "styled-components";
 import { RecoilRoot } from "recoil";
 import { GlobalStyle } from "../styles";
 import { HydrationBoundary, QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -32,7 +34,7 @@ const App: React.FC = ({ Component, pageProps }: any) => {
   );
 
   return (
-    <>
+    <StyleSheetManager shouldForwardProp={(prop, target) => (typeof target === "string" ? isPropValid(prop) : true)}>
       <Meta />
       <GoogleAnalytics />
       <QueryClientProvider client={queryClient}>
@@ -51,7 +53,7 @@ const App: React.FC = ({ Component, pageProps }: any) => {
           </RecoilRoot>
         </HydrationBoundary>
       </QueryClientProvider>
-    </>
+    </StyleSheetManager>
   );
 };
 

@@ -71,7 +71,7 @@ jest.mock("@/components/ui/public-functions", () => () => null);
 jest.mock("@/components/ui/tooltip/copy-tooltip", () => ({ CopyTooltip: () => null }));
 
 // Stub theme: every color and font token resolves to a harmless value.
-const anyValue = new Proxy({}, { get: () => "inherit" });
+const anyValue = new Proxy({}, { get: () => "inherit" }) as never;
 
 const renderSummary = () => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -79,7 +79,7 @@ const renderSummary = () => {
   const root = createRoot(container);
   act(() =>
     root.render(
-      <ThemeProvider theme={{ colors: anyValue, fonts: anyValue }}>
+      <ThemeProvider theme={{ colors: anyValue, fonts: anyValue, device: anyValue }}>
         <StandardNetworkTokenSummary tokenId="gno.land/r/demo/foo.FOO" />
       </ThemeProvider>,
     ),
