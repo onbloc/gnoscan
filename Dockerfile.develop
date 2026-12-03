@@ -1,8 +1,11 @@
-FROM node:24-alpine AS base
+FROM node:26-alpine AS base
 LABEL maintainer="Onbloc Jinoo <jwchoi@onbloc.xyz>"
 LABEL description="gnoscan-front server with nextjs"
 
 WORKDIR /usr/app
+
+# node:26 images no longer ship Yarn Classic
+RUN npm install -g yarn@1.22.22
 
 COPY ./package*.json .
 COPY ./yarn* .
