@@ -85,7 +85,7 @@ const Tooltip = ({
           <AntdTooltip
             zIndex={zindex.modalTooltip}
             trigger="click"
-            overlayInnerStyle={getTooltipStyle(width, 8)}
+            styles={{ container: getTooltipStyle(width, 8) }}
             color={getCurrentTheme().base}
             title={<TooltipWrapper>{content}</TooltipWrapper>}
             open={isClicked}
@@ -101,7 +101,7 @@ const Tooltip = ({
           zIndex={zIndex}
           overlayClassName={overlayClassName}
           trigger={openOnFocus ? ["hover", "focus"] : "hover"}
-          overlayInnerStyle={getTooltipStyle(width, 16)}
+          styles={{ container: getTooltipStyle(width, 16) }}
           color={getCurrentTheme().base}
           title={<TooltipWrapper>{content}</TooltipWrapper>}
         >
