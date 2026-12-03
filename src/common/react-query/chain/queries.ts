@@ -1,10 +1,11 @@
-import { UseQueryOptions, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
+import { ApiQueryOptions } from "@/common/react-query/query-options";
 import { useServiceProvider } from "@/common/hooks/provider/use-service-provider";
 import { TokenSupplyInfo, ValidatorInfo } from "@/repositories/chain-repository";
 import { QUERY_KEY } from "./types";
 import { useNetworkProvider } from "@/common/hooks/provider/use-network-provider";
 
-export const useGetTokenSupplyQuery = (options?: UseQueryOptions<TokenSupplyInfo | null, Error>) => {
+export const useGetTokenSupplyQuery = (options?: ApiQueryOptions<TokenSupplyInfo | null>) => {
   const { currentNetwork } = useNetworkProvider();
   const { chainRepository } = useServiceProvider();
 
@@ -21,7 +22,7 @@ export const useGetTokenSupplyQuery = (options?: UseQueryOptions<TokenSupplyInfo
   });
 };
 
-export const useGetValidatorsQuery = (height: number, options?: UseQueryOptions<string[] | null, Error>) => {
+export const useGetValidatorsQuery = (height: number, options?: ApiQueryOptions<string[] | null>) => {
   const { currentNetwork } = useNetworkProvider();
   const { chainRepository } = useServiceProvider();
 
@@ -38,7 +39,7 @@ export const useGetValidatorsQuery = (height: number, options?: UseQueryOptions<
   });
 };
 
-export const useGetValidatorInfosQuery = (options?: UseQueryOptions<ValidatorInfo[] | null, Error>) => {
+export const useGetValidatorInfosQuery = (options?: ApiQueryOptions<ValidatorInfo[] | null>) => {
   const { currentNetwork } = useNetworkProvider();
   const { chainRepository } = useServiceProvider();
 

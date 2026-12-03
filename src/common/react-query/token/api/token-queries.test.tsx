@@ -24,7 +24,7 @@ const cleanups: (() => void)[] = [];
 
 function mount(render: () => React.ReactElement) {
   const client = new QueryClient({
-    defaultOptions: { queries: { retry: false, staleTime: Infinity, cacheTime: Infinity } },
+    defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
   });
   const root = createRoot(document.createElement("div"));
   const update = (element: React.ReactElement) =>

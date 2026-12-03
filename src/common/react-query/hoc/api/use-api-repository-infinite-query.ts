@@ -1,4 +1,5 @@
-import { useInfiniteQuery, UseInfiniteQueryOptions, UseInfiniteQueryResult } from "@tanstack/react-query";
+import { InfiniteData, QueryKey, useInfiniteQuery, UseInfiniteQueryResult } from "@tanstack/react-query";
+import { ApiInfiniteQueryOptions } from "@/common/react-query/query-options";
 import { CommonError } from "@/common/errors";
 import { useNetworkProvider } from "@/common/hooks/provider/use-network-provider";
 import { API_REPOSITORY_KEY } from "@/common/values/query.constant";
@@ -30,20 +31,21 @@ export function useApiRepositoryInfiniteQuery<TData extends CursorPageResponse, 
   repository: TRepository | null,
   repositoryName: API_REPOSITORY_KEY,
   queryFn: (repo: TRepository, cursor: string | undefined) => Promise<TData>,
-  options?: Omit<UseInfiniteQueryOptions<TData, TError>, "queryKey" | "queryFn">,
-): UseInfiniteQueryResult<TData, TError> {
+  options?: ApiInfiniteQueryOptions<TData, TError, string | undefined>,
+): UseInfiniteQueryResult<InfiniteData<TData, string | undefined>, TError> {
   const { currentNetwork } = useNetworkProvider();
 
   const networkAwareQueryKey = [currentNetwork?.chainId || "", ...queryKey];
 
-  return useInfiniteQuery<TData, TError>({
+  return useInfiniteQuery<TData, TError, InfiniteData<TData, string | undefined>, QueryKey, string | undefined>({
     queryKey: networkAwareQueryKey,
     queryFn: ({ pageParam }) => {
       if (!repository) {
         throw new CommonError("FAILED_INITIALIZE_REPOSITORY", repositoryName);
       }
-      return queryFn(repository, pageParam as string | undefined);
+      return queryFn(repository, pageParam);
     },
+    initialPageParam: undefined,
     getNextPageParam: lastPage => (lastPage.page.hasNext ? lastPage.page.cursor : undefined),
     ...options,
     enabled: !!repository && options?.enabled !== false,

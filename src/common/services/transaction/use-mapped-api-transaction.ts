@@ -75,7 +75,7 @@ export const useMappedApiTransaction = (hash: string, enabled = true) => {
     // mid-initialization on first mount, which fails with a CommonError before
     // ever making a request. Retry a few times for that case only.
     retry: (failureCount, error) => error instanceof CommonError && failureCount < 3,
-    refetchInterval: data => (data?.data ? false : POLL_INTERVAL_CONFIRMED_MS),
+    refetchInterval: query => (query.state.data?.data ? false : POLL_INTERVAL_CONFIRMED_MS),
   });
 
   const confirmedResolved = isApiFetched && !isApiError && !!apiData?.data;

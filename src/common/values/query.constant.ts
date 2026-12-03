@@ -38,9 +38,9 @@ export const MAX_ACCOUNTS_LIST_SIZE = 1_000 as const;
  */
 export const CACHE_POLICY = {
   // Changes every block
-  LIVE: { staleTime: 10_000, cacheTime: 5 * 60_000 },
+  LIVE: { staleTime: 10_000, gcTime: 5 * 60_000 },
   // Aggregates that change by the minute
-  WARM: { staleTime: 60_000, cacheTime: 5 * 60_000 },
+  WARM: { staleTime: 60_000, gcTime: 5 * 60_000 },
   // Effectively immutable
-  COLD: { staleTime: 10 * 60_000, cacheTime: 15 * 60_000, refetchOnWindowFocus: false },
+  COLD: { staleTime: 10 * 60_000, gcTime: 15 * 60_000, refetchOnWindowFocus: false },
 } as const;

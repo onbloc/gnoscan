@@ -85,7 +85,7 @@ function Probe({ amounts, sharedDenom }: { amounts: Amount[]; sharedDenom?: stri
 
 function mount(amounts: Amount[], resources: TokenResourceMeta[] | null = [], sharedDenom?: string) {
   const client = new QueryClient({
-    defaultOptions: { queries: { retry: false, cacheTime: Infinity } },
+    defaultOptions: { queries: { retry: false, gcTime: Infinity } },
   });
   if (resources) client.setQueryData([META_QUERY_KEY.getTokenMeta, "chain-a"], resources);
   const root = createRoot(document.createElement("div"));

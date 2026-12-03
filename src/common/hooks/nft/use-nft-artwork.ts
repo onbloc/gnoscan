@@ -49,7 +49,7 @@ export function useNftArtwork(nfts: readonly ArtworkToken[]) {
     return Array.from(groups, ([packagePath, tokenIds]) => ({ packagePath, tokenIds }));
   }, [nfts]);
   const cachedArtwork = queryClient
-    .getQueriesData<ArtworkEntry[]>([currentNetwork?.chainId || "", QUERY_KEY.getNftTokenUris])
+    .getQueriesData<ArtworkEntry[]>({ queryKey: [currentNetwork?.chainId || "", QUERY_KEY.getNftTokenUris] })
     .flatMap(([, entries]) => entries ?? [])
     .filter(item =>
       batches.some(batch => batch.packagePath === item.packagePath && batch.tokenIds.includes(item.tokenId)),
@@ -198,7 +198,7 @@ export function useNftArtwork(nfts: readonly ArtworkToken[]) {
             !scheduled?.has(`${generation}:${JSON.stringify(rpcQueries[index].queryKey)}`)));
       return {
         src,
-        isLoading: !src && (query.isFetching || (batches.length > 0 && query.isInitialLoading) || rpcPending),
+        isLoading: !src && (query.isFetching || (batches.length > 0 && query.isLoading) || rpcPending),
       };
     },
     [
@@ -211,7 +211,7 @@ export function useNftArtwork(nfts: readonly ArtworkToken[]) {
       nodeRPCClient,
       batches.length,
       query.isFetching,
-      query.isInitialLoading,
+      query.isLoading,
       query.isPlaceholderData,
     ],
   );

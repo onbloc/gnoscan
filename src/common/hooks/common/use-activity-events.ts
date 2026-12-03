@@ -1,5 +1,5 @@
 import React from "react";
-import { UseQueryOptions } from "@tanstack/react-query";
+import { ApiQueryOptions } from "@/common/react-query/query-options";
 
 import { PagedQuery, PagedResponse, usePagedList } from "@/common/hooks/common/use-paged-list";
 import { useHistoryEntryState } from "@/common/hooks/detail-tabs/use-history-entry-state";
@@ -30,7 +30,7 @@ export const useActivityEvents = (
   name: string,
   id: string,
   useQuery: EventsQuery,
-  options?: UseQueryOptions<EventsResponse, Error, EventsResponse>,
+  options?: ApiQueryOptions<EventsResponse>,
 ) => {
   const [eventTypeInput, setEventTypeInput] = useHistoryEntryState(`${name}:${id}:eventTypeInput`, "");
   const [eventType, setEventType] = useHistoryEntryState(`${name}:${id}:eventType`, "");

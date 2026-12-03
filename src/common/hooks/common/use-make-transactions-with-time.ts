@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { useServiceProvider } from "../provider/use-service-provider";
 import { useNetwork } from "../use-network";
 import { Transaction } from "@/types/data-type";
@@ -25,6 +25,6 @@ export const useMakeTransactionsWithTime = (key: string, transactions: Transacti
       );
     },
     enabled: !!blockRepository && !!transactions,
-    keepPreviousData: true,
+    placeholderData: keepPreviousData,
   });
 };

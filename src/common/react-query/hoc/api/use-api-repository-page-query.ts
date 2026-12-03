@@ -1,4 +1,5 @@
-import { UseQueryOptions, UseQueryResult } from "@tanstack/react-query";
+import { UseQueryResult, keepPreviousData } from "@tanstack/react-query";
+import { ApiQueryOptions } from "@/common/react-query/query-options";
 
 import { useApiRepositoryQuery } from "@/common/react-query/hoc/api/use-api-repository-query";
 import { API_REPOSITORY_KEY, DEFAULT_LIST_ITEMS_SIZE } from "@/common/values/query.constant";
@@ -22,13 +23,13 @@ export function useApiRepositoryPageQuery<TData, TParams extends { limit?: numbe
   repository: TRepository | null,
   repositoryName: API_REPOSITORY_KEY,
   queryFn: (repository: TRepository, params: TParams & { limit: number }) => Promise<TData>,
-  options?: UseQueryOptions<TData, Error, TData>,
+  options?: ApiQueryOptions<TData>,
 ): UseQueryResult<TData, Error> {
   return useApiRepositoryQuery<TData, Error, TRepository>(
     [...queryKey, params],
     repository,
     repositoryName,
     repo => queryFn(repo, { ...params, limit: params.limit ?? DEFAULT_LIST_ITEMS_SIZE }),
-    { keepPreviousData: true, ...options },
+    { placeholderData: keepPreviousData, ...options },
   );
 }

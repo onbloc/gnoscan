@@ -39,7 +39,7 @@ describe("useStatisticsFailure", () => {
   let root: Root;
 
   const Probe = ({ queryKey, queryFn }: { queryKey: string; queryFn: () => Promise<unknown> }) => {
-    const query = useQuery([queryKey], queryFn, { retry: false });
+    const query = useQuery({ queryKey: [queryKey], queryFn, retry: false });
     latest = { failure: useStatisticsFailure(query) };
     return null;
   };
@@ -80,7 +80,7 @@ describe("useStatisticsFailure", () => {
     expect(isStatisticsNotReady(latest.failure.error)).toBe(true);
 
     await settle(() => {
-      void queryClient.refetchQueries(["polled"]);
+      void queryClient.refetchQueries({ queryKey: ["polled"] });
     });
 
     expect(latest.failure.isError).toBe(true);
@@ -108,7 +108,7 @@ describe("useStatisticsFailure", () => {
     });
 
     await act(async () => {
-      await queryClient.refetchQueries(["stale"]);
+      await queryClient.refetchQueries({ queryKey: ["stale"] });
     });
     await settle();
 

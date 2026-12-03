@@ -11,7 +11,8 @@ import {
 import { mapTransactionByRealm } from "@/repositories/realm-repository.ts/mapper";
 import { mapVMTransaction } from "@/repositories/response/transaction.mapper";
 import { NewestRealm, Transaction } from "@/types/data-type";
-import { UseInfiniteQueryOptions, UseQueryOptions, useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { InfiniteData, QueryKey, useInfiniteQuery, useQuery, keepPreviousData } from "@tanstack/react-query";
+import { ApiInfiniteQueryOptions, ApiQueryOptions } from "@/common/react-query/query-options";
 import { QUERY_KEY } from "./types";
 import { CACHE_POLICY } from "@/common/values/query.constant";
 
@@ -42,7 +43,7 @@ const mapRealmPackageTransactions = (transactions: any[] | null): NewestRealm[] 
 const sortRealmsByBlockHeightDesc = (realms: any) =>
   realms.sort((item1: any, item2: any) => item2.blockHeight - item1.blockHeight);
 
-export const useGetRealmsQuery = (options?: UseQueryOptions<any, Error>) => {
+export const useGetRealmsQuery = (options?: ApiQueryOptions<any>) => {
   const { currentNetwork } = useNetworkProvider();
   const { realmRepository } = useServiceProvider();
 
@@ -58,11 +59,11 @@ export const useGetRealmsQuery = (options?: UseQueryOptions<any, Error>) => {
     enabled: !!realmRepository,
     ...options,
     retry: 1,
-    keepPreviousData: true,
+    placeholderData: keepPreviousData,
   });
 };
 
-export const useGetLatestRealmsQuery = (options?: UseQueryOptions<any, Error>) => {
+export const useGetLatestRealmsQuery = (options?: ApiQueryOptions<any>) => {
   const { currentNetwork } = useNetworkProvider();
   const { realmRepository } = useServiceProvider();
 
@@ -78,13 +79,13 @@ export const useGetLatestRealmsQuery = (options?: UseQueryOptions<any, Error>) =
     retry: 1,
     enabled: !!realmRepository,
     ...options,
-    keepPreviousData: true,
+    placeholderData: keepPreviousData,
   });
 };
 
 export const useGetRealmQuery = (
   packagePath: string | null,
-  options?: UseQueryOptions<RealmTransaction<AddPackageValue> | null, Error>,
+  options?: ApiQueryOptions<RealmTransaction<AddPackageValue> | null>,
 ) => {
   const { currentNetwork } = useNetworkProvider();
   const { realmRepository } = useServiceProvider();
@@ -112,7 +113,7 @@ export const useGetRealmQuery = (
 
 export const useGetRealmFunctionsQuery = (
   packagePath: string | null,
-  options?: UseQueryOptions<RealmFunction[] | null, Error>,
+  options?: ApiQueryOptions<RealmFunction[] | null>,
 ) => {
   const { currentNetwork } = useNetworkProvider();
   const { realmRepository } = useServiceProvider();
@@ -138,12 +139,13 @@ export const useGetRealmFunctionsQuery = (
   });
 };
 
-export const useGetRealmPackagesInfinity = (options?: UseInfiniteQueryOptions<any | null, Error>) => {
+export const useGetRealmPackagesInfinity = (options?: ApiInfiniteQueryOptions<any | null, Error, string | null>) => {
   const { currentNetwork } = useNetworkProvider();
   const { realmRepository } = useServiceProvider();
 
-  return useInfiniteQuery<any | null, Error>({
+  return useInfiniteQuery<any | null, Error, InfiniteData<any | null, string | null>, QueryKey, string | null>({
     queryKey: [QUERY_KEY.getRealmPackages, currentNetwork?.rpcUrl || "", currentNetwork?.indexerUrl || ""],
+    initialPageParam: null,
     getNextPageParam: lastPage => {
       if (!lastPage) {
         return null;
@@ -155,7 +157,7 @@ export const useGetRealmPackagesInfinity = (options?: UseInfiniteQueryOptions<an
       if (!realmRepository) {
         return null;
       }
-      const cursor = context?.pageParam || null;
+      const cursor = context.pageParam;
       const response = await realmRepository.getRealmPackages(cursor);
       const transactions = response?.transactions.flatMap(tx =>
         tx.messages.map(message => ({
@@ -182,14 +184,14 @@ export const useGetRealmPackagesInfinity = (options?: UseInfiniteQueryOptions<an
     },
     retry: 1,
     enabled: !!realmRepository,
-    keepPreviousData: true,
+    placeholderData: keepPreviousData,
     ...options,
   });
 };
 
 export const useGetRealmTransactionInfoQuery = (
   packagePath: string,
-  options?: UseQueryOptions<RealmTransactionInfo | null, Error>,
+  options?: ApiQueryOptions<RealmTransactionInfo | null>,
 ) => {
   const { currentNetwork } = useNetworkProvider();
   const { realmRepository } = useServiceProvider();
@@ -219,7 +221,7 @@ export const useGetRealmTransactionInfoQuery = (
 
 export const useGetRealmTransactionInfosByFromHeightQuery = (
   fromHeight: number | null | undefined,
-  options?: UseQueryOptions<{ [key in string]: RealmTransactionInfo } | null, Error>,
+  options?: ApiQueryOptions<{ [key in string]: RealmTransactionInfo } | null>,
 ) => {
   const { currentNetwork } = useNetworkProvider();
   const { realmRepository } = useServiceProvider();
@@ -245,7 +247,7 @@ export const useGetRealmTransactionInfosByFromHeightQuery = (
 };
 
 export const useGetRealmTransactionInfosQuery = (
-  options?: UseQueryOptions<{ [key in string]: RealmTransactionInfo } | null, Error>,
+  options?: ApiQueryOptions<{ [key in string]: RealmTransactionInfo } | null>,
 ) => {
   const { currentNetwork } = useNetworkProvider();
   const { realmRepository } = useServiceProvider();
@@ -264,10 +266,7 @@ export const useGetRealmTransactionInfosQuery = (
   });
 };
 
-export const useGetRealmTransactionsQuery = (
-  realmPath: string | null,
-  options?: UseQueryOptions<Transaction[], Error>,
-) => {
+export const useGetRealmTransactionsQuery = (realmPath: string | null, options?: ApiQueryOptions<Transaction[]>) => {
   const { currentNetwork } = useNetworkProvider();
   const { realmRepository } = useServiceProvider();
 
@@ -296,7 +295,7 @@ export const useGetRealmTransactionsQuery = (
   });
 };
 
-export const useGetHoldersQuery = (realmPath: string | null, options?: UseQueryOptions<number, Error>) => {
+export const useGetHoldersQuery = (realmPath: string | null, options?: ApiQueryOptions<number>) => {
   const { currentNetwork } = useNetworkProvider();
   const { realmRepository } = useServiceProvider();
 
@@ -315,7 +314,7 @@ export const useGetHoldersQuery = (realmPath: string | null, options?: UseQueryO
   });
 };
 
-export const useGetRealmTotalSupplyQuery = (realmPath: string | null, options?: UseQueryOptions<string, Error>) => {
+export const useGetRealmTotalSupplyQuery = (realmPath: string | null, options?: ApiQueryOptions<string>) => {
   const { currentNetwork } = useNetworkProvider();
   const { realmRepository } = useServiceProvider();
 
@@ -341,7 +340,7 @@ export const useGetRealmTotalSupplyQuery = (realmPath: string | null, options?: 
 
 export const useGetRealmTransactionsWithArgsQuery = (
   realmPath: string | null,
-  options?: UseQueryOptions<Transaction[], Error>,
+  options?: ApiQueryOptions<Transaction[]>,
 ) => {
   const { currentNetwork } = useNetworkProvider();
   const { realmRepository } = useServiceProvider();
@@ -371,7 +370,7 @@ export const useGetRealmTransactionsWithArgsQuery = (
   });
 };
 
-export const useGetGRC20Tokens = (options?: UseQueryOptions<GRC20Info[], Error>) => {
+export const useGetGRC20Tokens = (options?: ApiQueryOptions<GRC20Info[]>) => {
   const { currentNetwork } = useNetworkProvider();
   const { realmRepository } = useServiceProvider();
 
@@ -387,19 +386,16 @@ export const useGetGRC20Tokens = (options?: UseQueryOptions<GRC20Info[], Error>)
     retry: 1,
     enabled: !!realmRepository,
     ...options,
-    keepPreviousData: true,
+    placeholderData: keepPreviousData,
   });
 };
 
 export const useGetGRC20Token = (
   packagePath: string | null,
-  options?: UseQueryOptions<
-    {
-      realmTransaction: RealmTransaction<AddPackageValue>;
-      tokenInfo: GRC20Info;
-    } | null,
-    Error
-  >,
+  options?: ApiQueryOptions<{
+    realmTransaction: RealmTransaction<AddPackageValue>;
+    tokenInfo: GRC20Info;
+  } | null>,
 ) => {
   const { currentNetwork } = useNetworkProvider();
   const { realmRepository } = useServiceProvider();

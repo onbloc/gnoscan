@@ -78,7 +78,7 @@ it("keeps cards, artwork, and pagination visible while expanding, without leakin
   );
   mockRepository.getNftTokenUris.mockReturnValue(artworkRequest.promise);
   const client = new QueryClient({
-    defaultOptions: { queries: { retry: false, staleTime: Infinity, cacheTime: Infinity } },
+    defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
   });
   client.setQueryData(["test-chain", QUERY_KEY.getNftCollectionItems, { tokenKey, limit: 20, page: 1 }], initial);
   client.setQueryData(

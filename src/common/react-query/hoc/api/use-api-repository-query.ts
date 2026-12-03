@@ -1,4 +1,5 @@
-import { useQuery, UseQueryOptions, UseQueryResult } from "@tanstack/react-query";
+import { useQuery, UseQueryResult } from "@tanstack/react-query";
+import { ApiQueryOptions } from "@/common/react-query/query-options";
 import { CommonError } from "@/common/errors";
 import { useNetworkProvider } from "@/common/hooks/provider/use-network-provider";
 import { API_REPOSITORY_KEY, RPC_REPOSITORY_KEY } from "@/common/values/query.constant";
@@ -19,7 +20,7 @@ export function useApiRepositoryQuery<TData, TError = Error, TRepository = unkno
   repository: TRepository | null,
   repositoryName: API_REPOSITORY_KEY | RPC_REPOSITORY_KEY,
   queryFn: (repository: TRepository) => Promise<TData>,
-  options?: UseQueryOptions<TData, TError, TData>,
+  options?: ApiQueryOptions<TData, TError>,
 ): UseQueryResult<TData, TError> {
   const { currentNetwork } = useNetworkProvider();
 

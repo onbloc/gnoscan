@@ -6,7 +6,14 @@ export const useBlocks = () => {
   const { data: latestBlockHeight } = useGetLatestBlockHeightQuery();
   const [currentBlockHeight, setCurrentBlockHeight] = useState<number | null>(null);
 
-  const { data, fetchNextPage, hasNextPage, isFetched, isError, isLoading } = useGetBlocksQuery(currentBlockHeight);
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetched,
+    isError,
+    isPending: isLoading,
+  } = useGetBlocksQuery(currentBlockHeight);
 
   const blocks = useMemo(() => {
     if (!data?.pages) {

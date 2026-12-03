@@ -1,11 +1,6 @@
 import React from "react";
-import {
-  UseInfiniteQueryOptions,
-  UseInfiniteQueryResult,
-  UseQueryOptions,
-  useQueryClient,
-} from "@tanstack/react-query";
-
+import { InfiniteData, UseInfiniteQueryResult, useQueryClient } from "@tanstack/react-query";
+import { ApiInfiniteQueryOptions, ApiQueryOptions } from "@/common/react-query/query-options";
 import { QUERY_KEY } from "@/common/react-query/query-keys";
 import { useServiceProvider } from "@/common/hooks/provider/use-service-provider";
 import { useNetworkProvider } from "@/common/hooks/provider/use-network-provider";
@@ -25,10 +20,7 @@ import {
   GetNftTokenDetailResponse,
 } from "@/repositories/api/token/response";
 
-export const useGetNftCollection = (
-  tokenKey: string,
-  options?: UseQueryOptions<GetNftCollectionResponse, Error, GetNftCollectionResponse>,
-) => {
+export const useGetNftCollection = (tokenKey: string, options?: ApiQueryOptions<GetNftCollectionResponse>) => {
   const { apiTokenRepository } = useServiceProvider();
 
   return useApiRepositoryQuery(
@@ -43,7 +35,7 @@ export const useGetNftCollection = (
 // One page of the collection list, for the list page and for list-only fields such as the transfer count.
 export const useGetNftCollections = (
   params: GetNftCollectionsRequest,
-  options?: UseQueryOptions<GetNftCollectionsResponse, Error, GetNftCollectionsResponse>,
+  options?: ApiQueryOptions<GetNftCollectionsResponse>,
 ) => {
   const { apiTokenRepository } = useServiceProvider();
 
@@ -58,7 +50,7 @@ export const useGetNftCollections = (
 
 export const useGetNftCollectionItems = (
   params: GetNftCollectionItemsRequest,
-  options?: UseQueryOptions<GetNftCollectionItemsResponse, Error, GetNftCollectionItemsResponse>,
+  options?: ApiQueryOptions<GetNftCollectionItemsResponse>,
 ) => {
   const { apiTokenRepository } = useServiceProvider();
   const request = { ...params, page: params.page ?? 1 };
@@ -74,8 +66,8 @@ export const useGetNftCollectionItems = (
 
 export const useGetNftCollectionItemsInfinite = (
   params: GetNftCollectionItemsRequest,
-  options?: UseInfiniteQueryOptions<GetNftCollectionItemsResponse, Error, GetNftCollectionItemsResponse>,
-): UseInfiniteQueryResult<GetNftCollectionItemsResponse, Error> => {
+  options?: ApiInfiniteQueryOptions<GetNftCollectionItemsResponse, Error, string | undefined>,
+): UseInfiniteQueryResult<InfiniteData<GetNftCollectionItemsResponse, string | undefined>, Error> => {
   const { apiTokenRepository } = useServiceProvider();
 
   return useApiRepositoryInfiniteQuery<GetNftCollectionItemsResponse, Error, typeof apiTokenRepository>(
@@ -98,7 +90,7 @@ export const useGetNftCollectionItemsInfinite = (
 export const useGetNftItemDetail = (
   tokenKey: string,
   nftId: string,
-  options?: UseQueryOptions<GetNftItemDetailResponse, Error, GetNftItemDetailResponse>,
+  options?: ApiQueryOptions<GetNftItemDetailResponse>,
 ) => {
   const { apiTokenRepository } = useServiceProvider();
 
@@ -114,7 +106,7 @@ export const useGetNftItemDetail = (
 /** One numbered transfer-history page, defaulting to five rows; pages replace rather than append history. */
 export const useGetNftItemTransfers = (
   params: GetNftItemTransfersRequest,
-  options?: UseQueryOptions<GetNftItemTransfersResponse, Error, GetNftItemTransfersResponse>,
+  options?: ApiQueryOptions<GetNftItemTransfersResponse>,
 ) => {
   const { apiTokenRepository } = useServiceProvider();
   const request = { ...params, page: params.page ?? 1, limit: params.limit ?? 5 };
@@ -157,7 +149,7 @@ export const useGetNftTokenDetail = (packagePath: string, nftId: string) => {
   const needsArtworkRefresh = !!apiTokenRepository && !!data && (data.uriNeedsRefetch || data.metadataNeedsRefetch);
   // Artwork includes the manual stale-metadata refresh, without changing query loading semantics.
   const isArtworkLoading =
-    (!!packagePath && !!nftId && query.isLoading) ||
+    (!!packagePath && !!nftId && query.isPending) ||
     (!!needsArtworkRefresh && !!data && !attempted.current.has(data)) ||
     (artworkRefresh?.queryKey === queryKey && artworkRefresh.data === data && artworkRefresh.isLoading);
   React.useEffect(() => {

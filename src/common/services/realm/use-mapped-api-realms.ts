@@ -24,9 +24,9 @@ export const useMappedApiRealms = (params?: Omit<GetRealmsRequestParameters, "li
   const {
     data: apiData,
     isFetched: isApiFetched,
-    isLoading: isApiLoading,
+    isPending: isApiLoading,
     isError: isApiError,
-    isPreviousData,
+    isPlaceholderData,
   } = useGetRealms(params);
 
   const items = apiData?.items;
@@ -35,8 +35,8 @@ export const useMappedApiRealms = (params?: Omit<GetRealmsRequestParameters, "li
   return {
     data: realms,
     // Rows of the previous sort stay on screen until the new sort loads.
-    isFetched: isApiFetched || isPreviousData,
-    isPreviousData,
+    isFetched: isApiFetched || isPlaceholderData,
+    isPlaceholderData,
     isLoading: isApiLoading,
     isError: isApiError,
     hasNext: apiData?.page.hasNext,

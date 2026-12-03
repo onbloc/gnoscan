@@ -6,12 +6,12 @@ import { act } from "react-dom/test-utils";
 import { useAdoptSnapshotHeight, useSnapshotHeight } from "./use-snapshot-height";
 
 let requested: (number | undefined)[] = [];
-let response: { height?: number; isPreviousData: boolean } = { isPreviousData: false };
+let response: { height?: number; isPlaceholderData: boolean } = { isPlaceholderData: false };
 
 const Probe = ({ page }: { page: number }) => {
   const snapshot = useSnapshotHeight(page);
   requested.push(snapshot.height);
-  useAdoptSnapshotHeight(snapshot.adopt, response.height, !response.isPreviousData);
+  useAdoptSnapshotHeight(snapshot.adopt, response.height, !response.isPlaceholderData);
   return null;
 };
 
@@ -25,7 +25,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   requested = [];
-  response = { isPreviousData: false };
+  response = { isPlaceholderData: false };
   root = createRoot(document.createElement("div"));
 });
 
@@ -35,7 +35,7 @@ it("requests page 1 unpinned and pins later pages to the height page 1 reported"
   render(1);
   expect(lastRequested()).toBeUndefined();
 
-  response = { height: 100, isPreviousData: false };
+  response = { height: 100, isPlaceholderData: false };
   render(1);
   expect(lastRequested()).toBeUndefined();
 
@@ -46,13 +46,13 @@ it("requests page 1 unpinned and pins later pages to the height page 1 reported"
 });
 
 it("picks up a newer height when page 1 is loaded again", () => {
-  response = { height: 100, isPreviousData: false };
+  response = { height: 100, isPlaceholderData: false };
   render(1);
   render(2);
 
   render(1);
   expect(lastRequested()).toBeUndefined();
-  response = { height: 120, isPreviousData: false };
+  response = { height: 120, isPlaceholderData: false };
   render(1);
 
   render(2);
@@ -60,14 +60,14 @@ it("picks up a newer height when page 1 is loaded again", () => {
 });
 
 it("does not adopt the height of a previous request while the next page loads", () => {
-  response = { height: 100, isPreviousData: false };
+  response = { height: 100, isPlaceholderData: false };
   render(1);
   render(2);
 
-  response = { height: 100, isPreviousData: true };
+  response = { height: 100, isPlaceholderData: true };
   render(2);
   render(1);
-  response = { height: 90, isPreviousData: true };
+  response = { height: 90, isPlaceholderData: true };
   render(1);
   render(2);
 
@@ -78,7 +78,7 @@ it("keeps requesting a restored page unpinned instead of refetching it once its 
   render(3);
   expect(lastRequested()).toBeUndefined();
 
-  response = { height: 100, isPreviousData: false };
+  response = { height: 100, isPlaceholderData: false };
   render(3);
   expect(lastRequested()).toBeUndefined();
 

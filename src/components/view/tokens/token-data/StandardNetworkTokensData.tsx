@@ -30,7 +30,7 @@ const StandardNetworkTokensData = ({ sortOption, setSortOption, keyword }: Stand
     isFetched,
     isError,
     isLoading,
-    isPreviousData,
+    isPlaceholderData,
     hasNext,
     totalCount,
   } = useMappedApiTokens(apiParams);
@@ -53,7 +53,7 @@ const StandardNetworkTokensData = ({ sortOption, setSortOption, keyword }: Stand
           pageSize={DEFAULT_LIST_ITEMS_SIZE}
           totalCount={totalCount}
           hasNext={hasNext}
-          isSettled={!isPreviousData}
+          isSettled={!isPlaceholderData}
           scope={scope}
           onChangePage={setPage}
         />

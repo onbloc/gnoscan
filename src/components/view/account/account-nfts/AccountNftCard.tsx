@@ -140,11 +140,11 @@ const AccountNftCard = ({ nft, imageUrl, imageLoading }: AccountNftCardProps) =>
               ) : (
                 <>
                   <span title={lastTransferTime ?? undefined}>
-                    Last Transfer {activity.isLoading ? "Loading…" : formatNftRelativeTime(lastTransferTime)}
+                    Last Transfer {activity.isPending ? "Loading…" : formatNftRelativeTime(lastTransferTime)}
                   </span>
                   {"  ·  "}
                   <span title={lastMintTime ?? undefined}>
-                    Minted {activity.isLoading ? "Loading…" : formatNftRelativeTime(lastMintTime)}
+                    Minted {activity.isPending ? "Loading…" : formatNftRelativeTime(lastMintTime)}
                   </span>
                 </>
               )}

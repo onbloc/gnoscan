@@ -20,7 +20,7 @@ interface AccountAddressProps {
 }
 
 const StandardNetworkAccountAddress = ({ address, validatorInfo }: AccountAddressProps) => {
-  const { data, isLoading, isFetched } = useGetAccountByAddress(address);
+  const { data, isPending: isLoading, isFetched } = useGetAccountByAddress(address);
   const { gnoWebUrl } = useNetwork();
 
   const username: string | null = React.useMemo(() => {

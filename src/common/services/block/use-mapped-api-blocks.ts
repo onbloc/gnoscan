@@ -24,9 +24,9 @@ export const useMappedApiBlocks = (params?: GetBlocksRequestParameters) => {
   const {
     data: apiData,
     isFetched: isApiFetched,
-    isLoading: isApiLoading,
+    isPending: isApiLoading,
     isError: isApiError,
-    isPreviousData,
+    isPlaceholderData,
   } = useGetBlocks(params);
 
   const items = apiData?.items;
@@ -35,10 +35,10 @@ export const useMappedApiBlocks = (params?: GetBlocksRequestParameters) => {
   return {
     data: blocks,
     // Rows of the previous page stay on screen until the next page loads.
-    isFetched: isApiFetched || isPreviousData,
+    isFetched: isApiFetched || isPlaceholderData,
     isLoading: isApiLoading,
     isError: isApiError,
-    isPreviousData,
+    isPlaceholderData,
     hasNext: apiData?.page.hasNext,
     totalCount: apiData?.page.totalCount,
     snapshotHeight: apiData?.page.snapshotHeight,
