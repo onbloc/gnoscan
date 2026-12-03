@@ -48,7 +48,7 @@
     "react-twitter-embed": "^4.0.4",
     "recoil": "^0.7.6",
     "rehype-sanitize": "^6.0.0",
-    "styled-components": "^5.3.6",
+    "styled-components": "^6.0.0",
     "styled-reset": "^4.4.2",
     "typescript": "5.9.3",
     "utility-types": "^3.10.0"
