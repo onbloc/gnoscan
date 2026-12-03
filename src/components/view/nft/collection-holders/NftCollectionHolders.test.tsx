@@ -50,7 +50,7 @@ it("requests the saved page and keeps the rank counting across pages", () => {
       page: { hasNext: false, totalCount: 82 },
     },
     isFetched: true,
-    isPreviousData: false,
+    isPlaceholderData: false,
   });
 
   act(() => root.render(<NftCollectionHolders tokenKey="gno.land/r/nft" />));

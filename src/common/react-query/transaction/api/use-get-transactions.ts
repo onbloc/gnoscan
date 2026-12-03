@@ -1,4 +1,5 @@
-import { UseQueryOptions, UseQueryResult } from "@tanstack/react-query";
+import { UseQueryResult } from "@tanstack/react-query";
+import { ApiQueryOptions } from "@/common/react-query/query-options";
 
 import { QUERY_KEY } from "@/common/react-query/query-keys";
 import { useServiceProvider } from "@/common/hooks/provider/use-service-provider";
@@ -22,7 +23,7 @@ import { API_REPOSITORY_KEY, CACHE_POLICY } from "@/common/values/query.constant
  */
 export const useGetTransactions = (
   params: GetTransactionsRequestParameters = {},
-  options?: UseQueryOptions<GetTransactionsResponse, Error, GetTransactionsResponse>,
+  options?: ApiQueryOptions<GetTransactionsResponse>,
 ): UseQueryResult<GetTransactionsResponse, Error> => {
   const { apiTransactionRepository } = useServiceProvider();
 

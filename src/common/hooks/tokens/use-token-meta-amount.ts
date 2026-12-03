@@ -31,7 +31,7 @@ export function useTokenMetaAmount(amountInfo?: Amount) {
   // Query by the full denom: a bare packagePath is ambiguous for multi-token (factory) realms.
   const {
     data: tokenMeta,
-    isLoading,
+    isPending: isLoading,
     isFetched,
   } = useGetTokenMetaByPath(skipTokenMetaFetch ? "" : denom || "", {
     retry: retryTokenMetaRequest,

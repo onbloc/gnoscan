@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { useGetRealmTransactionsWithArgsQuery } from "@/common/react-query/realm";
 import { useServiceProvider } from "../provider/use-service-provider";
 
@@ -58,7 +58,7 @@ export const useTokenTransactions = (path: string[] | string | undefined) => {
         }) || [],
       ),
     enabled: !!transactions,
-    keepPreviousData: true,
+    placeholderData: keepPreviousData,
   });
 
   function nextPage() {

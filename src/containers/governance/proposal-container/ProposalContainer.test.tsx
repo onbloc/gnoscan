@@ -32,7 +32,7 @@ jest.mock("@/common/react-query/governance/queries", () => ({
   },
   useGetGovernanceProposalVotes: (...args: unknown[]) => {
     mockVotesQuery(...args);
-    return { data: undefined, isLoading: true, isError: false, isSuccess: false, refetch: jest.fn() };
+    return { data: undefined, isPending: true, isError: false, isSuccess: false, refetch: jest.fn() };
   },
 }));
 jest.mock("@/common/react-query/statistics", () => ({

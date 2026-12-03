@@ -25,7 +25,7 @@ const StandardNetworkRealmsData = ({ sortOption, setSortOption, keyword }: Stand
     [sortOption.field, sortOption.order, keyword, page],
   );
 
-  const { data, isFetched, isPreviousData, hasNext, totalCount } = useMappedApiRealms(apiParams);
+  const { data, isFetched, isPlaceholderData, hasNext, totalCount } = useMappedApiRealms(apiParams);
 
   return (
     <StandardNetworkRealmListTable
@@ -39,7 +39,7 @@ const StandardNetworkRealmsData = ({ sortOption, setSortOption, keyword }: Stand
           pageSize={DEFAULT_LIST_ITEMS_SIZE}
           totalCount={totalCount}
           hasNext={hasNext}
-          isSettled={!isPreviousData}
+          isSettled={!isPlaceholderData}
           scope={scope}
           onChangePage={setPage}
         />

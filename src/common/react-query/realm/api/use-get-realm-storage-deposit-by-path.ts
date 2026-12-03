@@ -1,4 +1,4 @@
-import { UseQueryOptions } from "@tanstack/react-query";
+import { ApiQueryOptions } from "@/common/react-query/query-options";
 
 import { QUERY_KEY } from "@/common/react-query/query-keys";
 import { useServiceProvider } from "@/common/hooks/provider/use-service-provider";
@@ -6,10 +6,7 @@ import { useApiRepositoryQuery } from "@/common/react-query/hoc/api";
 import { API_REPOSITORY_KEY } from "@/common/values/query.constant";
 import type { RealmStorage } from "@gnolang/gno-js-client";
 
-export const useGetRealmStorageDepositByPath = (
-  path: string,
-  options?: UseQueryOptions<RealmStorage | null, Error, RealmStorage | null>,
-) => {
+export const useGetRealmStorageDepositByPath = (path: string, options?: ApiQueryOptions<RealmStorage | null>) => {
   const { apiRealmRepository } = useServiceProvider();
 
   return useApiRepositoryQuery(

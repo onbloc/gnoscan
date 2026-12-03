@@ -45,7 +45,7 @@ const StandardNetworkTokenSummary = ({ tokenId }: TokenSummaryProps) => {
   // Not kept across tokens or networks: this summary is not remounted, so it would show the previous count.
   const { data: transfersData } = useGetTokenTransfersById(
     { path: tokenId, page: 1 },
-    { enabled: !!tokenId, keepPreviousData: false },
+    { enabled: !!tokenId, placeholderData: undefined },
   );
   const transferCount = transfersData?.page.totalCount;
   const isRegistered = data?.data?.isRegYn === "Y";

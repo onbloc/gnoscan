@@ -3,7 +3,7 @@ import { useGetRealmFunctionsQuery, useGetRealmQuery, useGetRealmTransactionsQue
 import { toBech32AddressByPackagePath } from "@/common/utils/bech32.utility";
 import { toNumber, toString } from "@/common/utils/string-util";
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { useServiceProvider } from "../provider/use-service-provider";
 import { RealmSummary, Transaction } from "@/types/data-type";
 
@@ -85,7 +85,7 @@ export const useRealm = (packagePath: string) => {
       );
     },
     enabled: !!transactions,
-    keepPreviousData: true,
+    placeholderData: keepPreviousData,
   });
 
   const transactionEvents = useMemo(() => {

@@ -4,7 +4,7 @@ import { useGetValidatorNames } from "../common/use-get-validator-names";
 import { STAGING_CHAIN_ID } from "@/common/values/constant-value";
 
 export const useUsername = () => {
-  const { data = {}, isFetched, isLoading } = useGetUsername();
+  const { data = {}, isFetched, isPending: isLoading } = useGetUsername();
   const { validatorInfos, isFetched: isFetchedValidatorInfos } = useGetValidatorNames();
 
   const validatorNames = useMemo(() => {

@@ -1,4 +1,4 @@
-import { UseQueryOptions } from "@tanstack/react-query";
+import { ApiQueryOptions } from "@/common/react-query/query-options";
 
 import { QUERY_KEY } from "@/common/react-query/query-keys";
 import { useServiceProvider } from "@/common/hooks/provider/use-service-provider";
@@ -6,10 +6,7 @@ import { GetTokenMetaByPathResponse } from "@/repositories/api/token/response";
 import { useApiRepositoryQuery } from "@/common/react-query/hoc/api";
 import { API_REPOSITORY_KEY, CACHE_POLICY } from "@/common/values/query.constant";
 
-export const useGetTokenMetaByPath = (
-  path: string,
-  options?: UseQueryOptions<GetTokenMetaByPathResponse, Error, GetTokenMetaByPathResponse>,
-) => {
+export const useGetTokenMetaByPath = (path: string, options?: ApiQueryOptions<GetTokenMetaByPathResponse>) => {
   const { apiTokenRepository } = useServiceProvider();
 
   return useApiRepositoryQuery(

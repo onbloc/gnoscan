@@ -22,7 +22,7 @@ jest.mock("@/assets/svgs/icon-close.svg", () => () => null);
 jest.mock("@/assets/svgs/icon-filter.svg", () => () => null);
 jest.mock("@/assets/svgs/icon-nft-search.svg", () => () => null);
 
-const names = (...list: string[]) => ({ data: { items: list.map(name => ({ name })) }, isLoading: false });
+const names = (...list: string[]) => ({ data: { items: list.map(name => ({ name })) }, isPending: false });
 
 let container: HTMLDivElement;
 let modalRoot: HTMLDivElement;
@@ -287,7 +287,7 @@ describe("FunctionFilter", () => {
   });
 
   it("tells a failed label request apart from an empty search", () => {
-    mockUseGetNames.mockReturnValue({ data: undefined, isLoading: false, isError: true });
+    mockUseGetNames.mockReturnValue({ data: undefined, isPending: false, isError: true });
     render(ALL_FUNCTIONS);
     openModal();
 

@@ -54,7 +54,7 @@ beforeEach(() => {
   query.mockReset().mockReturnValue({
     data: { items: [], page: { totalCount: 400, hasNext: true } },
     isFetched: true,
-    isPreviousData: false,
+    isPlaceholderData: false,
   });
   root = createRoot(document.createElement("div"));
 });

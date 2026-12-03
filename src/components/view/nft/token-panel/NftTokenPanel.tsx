@@ -72,17 +72,17 @@ const NftTokenPanel = ({
   const title = `Token #${nftId}`;
   const staked = !!item && isStakedNft(item);
   const { getUrlWithNetwork } = useNetwork();
-  const { data: detail, isLoading, isArtworkLoading } = useGetNftTokenDetail(packagePath, nftId);
-  const indexedQuery = useGetNftItemDetail(tokenKey, nftId, { keepPreviousData: false });
+  const { data: detail, isPending: isLoading, isArtworkLoading } = useGetNftTokenDetail(packagePath, nftId);
+  const indexedQuery = useGetNftItemDetail(tokenKey, nftId, { placeholderData: undefined });
   const [transferPage, setTransferPage] = useHistoryEntryState(`nft-token:${tokenKey}:${nftId}:transfer-page`, 1);
   // Keep latest-transfer information independent of the visible history page.
   const firstTransfersQuery = useGetNftItemTransfers(
     { tokenKey, nftId, page: 1, limit: TRANSFERS_PAGE_SIZE },
-    { keepPreviousData: false },
+    { placeholderData: undefined },
   );
   const transfersQuery = useGetNftItemTransfers(
     { tokenKey, nftId, page: transferPage, limit: TRANSFERS_PAGE_SIZE },
-    { keepPreviousData: false },
+    { placeholderData: undefined },
   );
   const totalTransferPages = Math.max(
     1,
@@ -416,7 +416,7 @@ const NftTokenPanel = ({
         {isGnftPackagePath(tokenKey) ? (
           <NftPositionInfo
             nftId={nftId}
-            position={indexedQuery.isLoading ? undefined : (indexedDetail?.position ?? null)}
+            position={indexedQuery.isPending ? undefined : (indexedDetail?.position ?? null)}
             holderAddress={staked ? item?.operatorAddress : item?.ownerAddress}
           />
         ) : (
@@ -439,7 +439,7 @@ const NftTokenPanel = ({
 
         <S.Section $variant="history">
           <S.SectionTitle>Transfer History</S.SectionTitle>
-          {!transfersQuery.isLoading && (
+          {!transfersQuery.isPending && (
             <>
               {transfers.length > 0 ? (
                 <S.TransferList>

@@ -29,7 +29,7 @@ jest.mock("@/common/react-query/validator/api/use-get-validators", () => ({
     return {
       data: { items: mockItems, page: { hasNext: true, totalCount: mockTotalCount } },
       isFetched: true,
-      isPreviousData: mockIsPreviousData,
+      isPlaceholderData: mockIsPreviousData,
     };
   },
 }));

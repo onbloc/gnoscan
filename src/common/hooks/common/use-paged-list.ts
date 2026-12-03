@@ -1,4 +1,5 @@
-import { UseQueryOptions, UseQueryResult } from "@tanstack/react-query";
+import { UseQueryResult } from "@tanstack/react-query";
+import { ApiQueryOptions } from "@/common/react-query/query-options";
 
 import { useListPagination } from "@/common/hooks/common/use-list-pagination";
 import { useShownPage } from "@/common/hooks/common/use-shown-page";
@@ -12,7 +13,7 @@ export interface PagedResponse {
 
 export type PagedQuery<TParams, TResponse> = (
   params: TParams,
-  options?: UseQueryOptions<TResponse, Error, TResponse>,
+  options?: ApiQueryOptions<TResponse>,
 ) => UseQueryResult<TResponse, Error>;
 
 const NO_ITEMS: never[] = [];
@@ -30,12 +31,12 @@ export const usePagedList = <TResponse extends PagedResponse, TParams>(
   useQuery: PagedQuery<TParams, TResponse>,
   // The list hooks default their params, so TParams may include `undefined`.
   params: Omit<NonNullable<TParams>, "page"> & { limit?: number },
-  options?: UseQueryOptions<TResponse, Error, TResponse>,
+  options?: ApiQueryOptions<TResponse>,
 ) => {
   const pageSize = params.limit ?? DEFAULT_LIST_ITEMS_SIZE;
   const [page, setPage] = useListPagination(name, scope);
-  const { data, isFetched, isPreviousData } = useQuery({ ...params, page } as TParams, options);
-  const shownPage = useShownPage(page, isPreviousData);
+  const { data, isFetched, isPlaceholderData } = useQuery({ ...params, page } as TParams, options);
+  const shownPage = useShownPage(page, isPlaceholderData);
 
   const pagination: ListPaginationProps = {
     page,
@@ -43,7 +44,7 @@ export const usePagedList = <TResponse extends PagedResponse, TParams>(
     totalCount: data?.page.totalCount,
     hasNext: data?.page.hasNext,
     // The rows of the previous page are still shown, and the total may not match them.
-    isSettled: !isPreviousData,
+    isSettled: !isPlaceholderData,
     scope,
     onChangePage: setPage,
   };
@@ -52,7 +53,7 @@ export const usePagedList = <TResponse extends PagedResponse, TParams>(
     items: (data?.items ?? NO_ITEMS) as TResponse["items"],
     // Rows of the previous page stay on screen while the next page loads, so only the first load shows a skeleton.
     // (react-query's own `isFetched` is false for a page that was never loaded, even with `keepPreviousData`.)
-    isFetched: isFetched || isPreviousData,
+    isFetched: isFetched || isPlaceholderData,
     /** Position of the first row on screen in the whole list, to number the rows (not the page being loaded). */
     startIndex: (shownPage - 1) * pageSize,
     pagination,

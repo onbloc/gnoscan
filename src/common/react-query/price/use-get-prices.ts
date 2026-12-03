@@ -1,4 +1,4 @@
-import { UseQueryOptions } from "@tanstack/react-query";
+import { ApiQueryOptions } from "@/common/react-query/query-options";
 
 import { QUERY_KEY } from "@/common/react-query/query-keys";
 import { useServiceProvider } from "@/common/hooks/provider/use-service-provider";
@@ -7,7 +7,7 @@ import { buildTokenPriceMap, TokenPriceMap } from "@/common/utils/price.utility"
 import { API_REPOSITORY_KEY, PRICES_REFETCH_INTERVAL } from "@/common/values/query.constant";
 
 // The lookup map is built once per fetch and shared through the query cache, not per subscriber.
-export const useGetPrices = (options?: UseQueryOptions<TokenPriceMap, Error, TokenPriceMap>) => {
+export const useGetPrices = (options?: ApiQueryOptions<TokenPriceMap>) => {
   const { apiPriceRepository } = useServiceProvider();
 
   return useApiRepositoryQuery(

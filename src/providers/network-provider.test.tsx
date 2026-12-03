@@ -157,7 +157,7 @@ function mount({
   document.body.appendChild(container);
   root = createRoot(container);
   queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false, cacheTime: Infinity, staleTime: Infinity } },
+    defaultOptions: { queries: { retry: false, gcTime: Infinity, staleTime: Infinity } },
   });
   let pendingReplacement: { uri: string; resolve: (value: boolean) => void } | undefined;
   const replace = jest.fn((uri: string) => {

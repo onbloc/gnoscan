@@ -1,4 +1,4 @@
-import { UseQueryOptions } from "@tanstack/react-query";
+import { ApiQueryOptions } from "@/common/react-query/query-options";
 
 import { QUERY_KEY } from "@/common/react-query/query-keys";
 import { useServiceProvider } from "@/common/hooks/provider/use-service-provider";
@@ -19,10 +19,7 @@ import { API_REPOSITORY_KEY } from "@/common/values/query.constant";
  * @param options - @tanstack/react-query options
  * @returns Original token data fetched from the API and the status of the query
  */
-export const useGetTokenById = (
-  tokenId: string,
-  options?: UseQueryOptions<GetTokenResponse, Error, GetTokenResponse>,
-) => {
+export const useGetTokenById = (tokenId: string, options?: ApiQueryOptions<GetTokenResponse>) => {
   const { apiTokenRepository } = useServiceProvider();
 
   return useApiRepositoryQuery(

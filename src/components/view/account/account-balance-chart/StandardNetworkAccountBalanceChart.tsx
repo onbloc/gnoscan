@@ -1,3 +1,4 @@
+import { keepPreviousData } from "@tanstack/react-query";
 import React from "react";
 import BigNumber from "bignumber.js";
 import dynamic from "next/dynamic";
@@ -55,7 +56,9 @@ const StandardNetworkAccountBalanceChart = ({ address }: AccountBalanceChartProp
   const request = React.useMemo(() => makeBalanceHistoryRequest(address, selection, now), [address, selection, now]);
 
   // The previous range stays (dimmed) while the next loads, so the cards do not drop out and shift the page.
-  const { data, isError, isPreviousData } = useGetAccountNativeBalanceHistory(request, { keepPreviousData: true });
+  const { data, isError, isPlaceholderData } = useGetAccountNativeBalanceHistory(request, {
+    placeholderData: keepPreviousData,
+  });
   const { getUsdDisplay } = useTokenPrice();
   // Valued at the current GNOT price, like the summary cards; a zero balance shows no value.
   const getUsd = React.useCallback(
@@ -91,7 +94,7 @@ const StandardNetworkAccountBalanceChart = ({ address }: AccountBalanceChartProp
     return (
       <>
         <BalanceChart datas={points} getUsd={getUsd} selectedDate={activeDate} onSelectDate={toggleDate} />
-        {isPreviousData && <Spinner position="center" />}
+        {isPlaceholderData && <Spinner position="center" />}
       </>
     );
   };
@@ -119,13 +122,13 @@ const StandardNetworkAccountBalanceChart = ({ address }: AccountBalanceChartProp
       </S.Header>
 
       {hasBalance && extremes && (
-        <S.SummaryList $loading={isPreviousData}>
+        <S.SummaryList $loading={isPlaceholderData}>
           <Summary title="Highest Balance" extreme={extremes.highest} />
           <Summary title="Lowest Balance" extreme={extremes.lowest} />
         </S.SummaryList>
       )}
 
-      <S.ChartArea $loading={isPreviousData}>{renderChart()}</S.ChartArea>
+      <S.ChartArea $loading={isPlaceholderData}>{renderChart()}</S.ChartArea>
 
       {hasBalance && !activeDate && (
         <Text type="body1" color="tertiary">

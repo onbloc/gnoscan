@@ -50,7 +50,7 @@ it("requests the saved page and exposes the totals for the footer and the tab co
   query.mockReturnValue({
     data: { items: [{ id: 1 }], page: { hasNext: true, totalCount: 130 } },
     isFetched: true,
-    isPreviousData: false,
+    isPlaceholderData: false,
   });
   render();
 
@@ -63,7 +63,7 @@ it("is not settled while the rows of the previous page are shown", () => {
   query.mockReturnValue({
     data: { items: [], page: { hasNext: false, totalCount: 5 } },
     isFetched: true,
-    isPreviousData: true,
+    isPlaceholderData: true,
   });
   render();
 
@@ -72,7 +72,7 @@ it("is not settled while the rows of the previous page are shown", () => {
 
 it("numbers rows and sizes pages from the same limit", () => {
   mockPage = 3;
-  query.mockReturnValue({ data: undefined, isFetched: false, isPreviousData: false });
+  query.mockReturnValue({ data: undefined, isFetched: false, isPlaceholderData: false });
 
   render();
   expect(current.startIndex).toBe(80);
@@ -84,7 +84,7 @@ it("numbers rows and sizes pages from the same limit", () => {
 });
 
 it("has no rows and no totals before the first response", () => {
-  query.mockReturnValue({ data: undefined, isFetched: false, isPreviousData: false });
+  query.mockReturnValue({ data: undefined, isFetched: false, isPlaceholderData: false });
   render();
 
   expect(current.items).toEqual([]);
@@ -96,13 +96,13 @@ it("counts as fetched while the rows of the previous page are shown", () => {
   query.mockReturnValue({
     data: { items: [{ id: 1 }], page: { hasNext: true, totalCount: 80 } },
     isFetched: false,
-    isPreviousData: true,
+    isPlaceholderData: true,
   });
   render();
 
   expect(current.isFetched).toBe(true);
 
-  query.mockReturnValue({ data: undefined, isFetched: false, isPreviousData: false });
+  query.mockReturnValue({ data: undefined, isFetched: false, isPlaceholderData: false });
   render();
 
   expect(current.isFetched).toBe(false);
@@ -113,7 +113,7 @@ it("numbers the rows from the page on screen while the next page loads", () => {
   query.mockReturnValue({
     data: { items: [], page: { hasNext: true, totalCount: 80 } },
     isFetched: true,
-    isPreviousData: false,
+    isPlaceholderData: false,
   });
   const root = mount();
   act(() => root.render(<Probe />));
@@ -123,7 +123,7 @@ it("numbers the rows from the page on screen while the next page loads", () => {
   query.mockReturnValue({
     data: { items: [], page: { hasNext: false, totalCount: 80 } },
     isFetched: false,
-    isPreviousData: true,
+    isPlaceholderData: true,
   });
   act(() => root.render(<Probe />));
   expect(current.startIndex).toBe(0);
@@ -131,7 +131,7 @@ it("numbers the rows from the page on screen while the next page loads", () => {
   query.mockReturnValue({
     data: { items: [], page: { hasNext: false, totalCount: 80 } },
     isFetched: true,
-    isPreviousData: false,
+    isPlaceholderData: false,
   });
   act(() => root.render(<Probe />));
   expect(current.startIndex).toBe(40);

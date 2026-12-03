@@ -89,7 +89,7 @@ const summary: GovernanceSummary = {
   proposals: { total: 45, active: 1, accepted: 40, rejected: 4 },
   members: { total: 41, totalPower: 100, tiers: [] },
 };
-const success = { isSuccess: true, isError: false, isPreviousData: false };
+const success = { isSuccess: true, isError: false, isPlaceholderData: false };
 let container: HTMLDivElement;
 let root: Root;
 

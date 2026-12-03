@@ -3,7 +3,7 @@ import React from "react";
 import BigNumber from "bignumber.js";
 import { RecoilRoot } from "recoil";
 import { GlobalStyle } from "../styles";
-import { Hydrate, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { HydrationBoundary, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Layout } from "@/components/core/layout";
 import { ErrorBoundary } from "@/components/core/error-boundary";
 import "antd/dist/reset.css";
@@ -36,7 +36,7 @@ const App: React.FC = ({ Component, pageProps }: any) => {
       <Meta />
       <GoogleAnalytics />
       <QueryClientProvider client={queryClient}>
-        <Hydrate state={pageProps.dehydratedState}>
+        <HydrationBoundary state={pageProps.dehydratedState}>
           <RecoilRoot>
             <ErrorBoundary fallback={<div>ERROR</div>}>
               <NetworkProvider chains={networks}>
@@ -49,7 +49,7 @@ const App: React.FC = ({ Component, pageProps }: any) => {
               </NetworkProvider>
             </ErrorBoundary>
           </RecoilRoot>
-        </Hydrate>
+        </HydrationBoundary>
       </QueryClientProvider>
     </>
   );

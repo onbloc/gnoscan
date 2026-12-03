@@ -196,7 +196,7 @@ it("lists the newest created tokens without keeping another network's while the 
   renderText(<TokensSummary />);
   expect(mockUseMappedApiTokens).toHaveBeenCalledWith(
     expect.objectContaining({ sort: "createdAt", order: "desc" }),
-    expect.objectContaining({ keepPreviousData: false }),
+    expect.objectContaining({ placeholderData: undefined }),
   );
 });
 

@@ -80,14 +80,14 @@ beforeEach(() => {
   jest.requireMock("@/common/hooks/detail-tabs/use-history-entry-state").__store.clear();
   mockTokenRepository.getTokenMetaByPath.mockReset();
   client = new QueryClient({
-    defaultOptions: { queries: { retry: false, cacheTime: Infinity } },
+    defaultOptions: { queries: { retry: false, gcTime: Infinity } },
   });
   client.setQueryData([META_QUERY_KEY.getTokenMeta, "chain-a"], []);
   mockUseGetTransactions.mockReset().mockReturnValue({
     data: { items: [], page: { totalCount: 400, hasNext: true, snapshotHeight: 200 } },
     isFetched: true,
-    isLoading: false,
-    isPreviousData: false,
+    isPending: false,
+    isPlaceholderData: false,
   });
   root = createRoot(document.createElement("div"));
 });
@@ -186,8 +186,8 @@ describe("StandardNetworkTransactionData", () => {
     mockUseGetTransactions.mockReturnValue({
       data: { items: [tx], page: { totalCount: 400, hasNext: true, snapshotHeight: 200 } },
       isFetched: true,
-      isLoading: false,
-      isPreviousData: false,
+      isPending: false,
+      isPlaceholderData: false,
     });
     const onCsvChange = jest.fn();
     render(exclude("Mint"), onCsvChange);
@@ -209,8 +209,8 @@ describe("StandardNetworkTransactionData", () => {
     mockUseGetTransactions.mockReturnValue({
       data: { items: [tx], page: { totalCount: 400, hasNext: true, snapshotHeight: 200 } },
       isFetched: true,
-      isLoading: false,
-      isPreviousData: true,
+      isPending: false,
+      isPlaceholderData: true,
     });
     render(exclude("Mint"), onCsvChange);
     expect(onCsvChange.mock.calls.at(-1)?.[0].isSettled).toBe(false);
@@ -238,8 +238,8 @@ describe("StandardNetworkTransactionData", () => {
         page: { totalCount: 3, hasNext: false, snapshotHeight: 200 },
       },
       isFetched: true,
-      isLoading: false,
-      isPreviousData: false,
+      isPending: false,
+      isPlaceholderData: false,
     });
     const onCsvChange = jest.fn();
     render(ALL_FUNCTIONS, onCsvChange);

@@ -1,4 +1,4 @@
-import { UseQueryOptions } from "@tanstack/react-query";
+import { ApiQueryOptions } from "@/common/react-query/query-options";
 
 import { QUERY_KEY } from "@/common/react-query/query-keys";
 import { useServiceProvider } from "@/common/hooks/provider/use-service-provider";
@@ -10,10 +10,7 @@ import { GetValidatorsResponse } from "@/repositories/api/validator/response";
 /**
  * One page of the validators (and valopers) list; the previous page stays while the next one loads.
  */
-export const useGetValidators = (
-  params: GetValidatorsRequest,
-  options?: UseQueryOptions<GetValidatorsResponse, Error, GetValidatorsResponse>,
-) => {
+export const useGetValidators = (params: GetValidatorsRequest, options?: ApiQueryOptions<GetValidatorsResponse>) => {
   const { apiValidatorRepository } = useServiceProvider();
 
   return useApiRepositoryPageQuery(

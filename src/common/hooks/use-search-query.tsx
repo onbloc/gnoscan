@@ -19,9 +19,9 @@ const useSearchQuery = (keyword: string) => {
   const { data: realms } = useGetRealmsQuery();
   const { usernames } = useUsername();
 
-  const { data }: UseQueryResult<keyOfSearch> = useQuery(
-    ["info/search/keyword", keyword, tokens?.length, realms?.length, Object.values(usernames || {}).length],
-    async () => {
+  const { data }: UseQueryResult<keyOfSearch> = useQuery({
+    queryKey: ["info/search/keyword", keyword, tokens?.length, realms?.length, Object.values(usernames || {}).length],
+    queryFn: async () => {
       const users = Object.entries(usernames || {})
         .filter(entry => entry[0].includes(keyword) || entry[1].includes(keyword))
         .map(entry => ({
@@ -69,10 +69,8 @@ const useSearchQuery = (keyword: string) => {
 
       return searchResult;
     },
-    {
-      enabled: keyword.length > 1,
-    },
-  );
+    enabled: keyword.length > 1,
+  });
   return {
     result: data,
   };

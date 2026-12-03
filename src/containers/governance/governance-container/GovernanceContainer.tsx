@@ -43,12 +43,12 @@ interface GovernanceTableProps<Field extends string> extends Pick<
 }
 
 // A pending scope must not claim data retained from the previous query.
-const useScopedData = <Data,>(scope: string, data: Data | undefined, isPreviousData: boolean) => {
+const useScopedData = <Data,>(scope: string, data: Data | undefined, isPlaceholderData: boolean) => {
   const [dataScope, setDataScope] = React.useState(scope);
-  if (data !== undefined && !isPreviousData && dataScope !== scope) {
+  if (data !== undefined && !isPlaceholderData && dataScope !== scope) {
     setDataScope(scope);
   }
-  return isPreviousData && dataScope !== scope ? undefined : data;
+  return isPlaceholderData && dataScope !== scope ? undefined : data;
 };
 
 const GovernanceProposals = ({
@@ -65,7 +65,7 @@ const GovernanceProposals = ({
     ...(sort ? { sort: sort.field, order: sort.order } : {}),
     ...(keyword ? { q: keyword } : {}),
   });
-  const data = useScopedData(scope, proposals.data, proposals.isPreviousData);
+  const data = useScopedData(scope, proposals.data, proposals.isPlaceholderData);
 
   return (
     <>
@@ -87,9 +87,9 @@ const GovernanceProposals = ({
       <ListPagination
         page={page}
         pageSize={DEFAULT_LIST_ITEMS_SIZE}
-        totalCount={proposals.isPreviousData ? undefined : proposals.data?.page.totalCount}
-        hasNext={proposals.isPreviousData ? undefined : proposals.data?.page.hasNext}
-        isSettled={proposals.isSuccess && !proposals.isPreviousData}
+        totalCount={proposals.isPlaceholderData ? undefined : proposals.data?.page.totalCount}
+        hasNext={proposals.isPlaceholderData ? undefined : proposals.data?.page.hasNext}
+        isSettled={proposals.isSuccess && !proposals.isPlaceholderData}
         scope={scope}
         onChangePage={onChangePage}
       />
@@ -103,7 +103,7 @@ const GovernanceMembers = ({ page, scope, sort, onSort, onChangePage }: Governan
     limit: DEFAULT_LIST_ITEMS_SIZE,
     ...(sort ? { sort: sort.field, order: sort.order } : {}),
   });
-  const data = useScopedData(scope, members.data, members.isPreviousData);
+  const data = useScopedData(scope, members.data, members.isPlaceholderData);
 
   return (
     <>
@@ -125,9 +125,9 @@ const GovernanceMembers = ({ page, scope, sort, onSort, onChangePage }: Governan
       <ListPagination
         page={page}
         pageSize={DEFAULT_LIST_ITEMS_SIZE}
-        totalCount={members.isPreviousData ? undefined : members.data?.page.totalCount}
-        hasNext={members.isPreviousData ? undefined : members.data?.page.hasNext}
-        isSettled={members.isSuccess && !members.isPreviousData}
+        totalCount={members.isPlaceholderData ? undefined : members.data?.page.totalCount}
+        hasNext={members.isPlaceholderData ? undefined : members.data?.page.hasNext}
+        isSettled={members.isSuccess && !members.isPlaceholderData}
         scope={scope}
         onChangePage={onChangePage}
       />

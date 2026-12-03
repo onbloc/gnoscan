@@ -1,4 +1,4 @@
-import { UseQueryOptions } from "@tanstack/react-query";
+import { ApiQueryOptions } from "@/common/react-query/query-options";
 
 import { QUERY_KEY } from "@/common/react-query/query-keys";
 import { useServiceProvider } from "@/common/hooks/provider/use-service-provider";
@@ -7,9 +7,7 @@ import { useApiRepositoryQuery } from "@/common/react-query/hoc/api";
 import { API_REPOSITORY_KEY } from "@/common/values/query.constant";
 import { retryStatisticsQuery } from "./statistics-query-policy";
 
-export const useGetNewestRealms = (
-  options?: UseQueryOptions<GetNewestRealmsResponse, Error, GetNewestRealmsResponse>,
-) => {
+export const useGetNewestRealms = (options?: ApiQueryOptions<GetNewestRealmsResponse>) => {
   const { apiStatisticsRepository } = useServiceProvider();
 
   return useApiRepositoryQuery(

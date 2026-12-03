@@ -1,4 +1,5 @@
-import { UseQueryOptions, UseQueryResult } from "@tanstack/react-query";
+import { UseQueryResult } from "@tanstack/react-query";
+import { ApiQueryOptions } from "@/common/react-query/query-options";
 
 import { QUERY_KEY } from "@/common/react-query/query-keys";
 import { useServiceProvider } from "@/common/hooks/provider/use-service-provider";
@@ -11,7 +12,7 @@ import { API_REPOSITORY_KEY } from "@/common/values/query.constant";
 // collection's tokenId or realm path).
 export const useGetRealmHoldersByPath = (
   params: GetRealmHoldersRequest,
-  options?: UseQueryOptions<GetRealmHoldersResponse, Error, GetRealmHoldersResponse>,
+  options?: ApiQueryOptions<GetRealmHoldersResponse>,
 ): UseQueryResult<GetRealmHoldersResponse, Error> => {
   const { apiRealmRepository } = useServiceProvider();
 

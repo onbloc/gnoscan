@@ -1,3 +1,4 @@
+import { keepPreviousData } from "@tanstack/react-query";
 import React from "react";
 
 import { NftCollectionListSortOption } from "@/common/types/token";
@@ -27,13 +28,20 @@ const StandardNetworkNftCollectionsData = ({
     [sortOption.field, sortOption.order, keyword, page],
   );
 
-  const { data, isFetched, isLoading, isPreviousData } = useGetNftCollections(apiParams, { keepPreviousData: true });
+  const {
+    data,
+    isFetched,
+    isPending: isLoading,
+    isPlaceholderData,
+  } = useGetNftCollections(apiParams, {
+    placeholderData: keepPreviousData,
+  });
 
   return (
     <StandardNetworkNftCollectionListTable
       data={data?.items ?? []}
       // Rows of the previous sort stay on screen until the new sort loads.
-      isFetched={isFetched || isPreviousData}
+      isFetched={isFetched || isPlaceholderData}
       isLoading={isLoading}
       sortOption={sortOption}
       setSortOption={setSortOption}
@@ -43,7 +51,7 @@ const StandardNetworkNftCollectionsData = ({
           pageSize={DEFAULT_LIST_ITEMS_SIZE}
           totalCount={data?.page.totalCount}
           hasNext={data?.page.hasNext}
-          isSettled={!isPreviousData}
+          isSettled={!isPlaceholderData}
           scope={scope}
           onChangePage={setPage}
         />

@@ -24,7 +24,7 @@ interface AccountAssetsProps {
 }
 
 const StandardNetworkAccountAssets = ({ address, breakpoint }: AccountAssetsProps) => {
-  const { data, isLoading, isFetched } = useGetAccountByAddress(address);
+  const { data, isPending: isLoading, isFetched } = useGetAccountByAddress(address);
   const { data: nativeBalance, isFetched: isFetchedNativeBalance } = useGetNativeTokenBalance(address);
   const { getTokenMeta } = useTokenResourceMeta();
 

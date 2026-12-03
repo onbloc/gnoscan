@@ -1,3 +1,4 @@
+import { keepPreviousData } from "@tanstack/react-query";
 import React, { useRef, useState } from "react";
 
 import IconClose from "@/assets/svgs/icon-close.svg";
@@ -38,7 +39,11 @@ const FilterDialog = ({ filter, onApply, onClose }: FunctionFilterModalProps) =>
   const searchRef = useRef<HTMLInputElement>(null);
 
   // Without a keyword the API lists the most used labels. The previous list stays while a new search loads.
-  const { data, isLoading, isError } = useGetTransactionFunctionNames({ keyword }, { keepPreviousData: true });
+  const {
+    data,
+    isPending: isLoading,
+    isError,
+  } = useGetTransactionFunctionNames({ keyword }, { placeholderData: keepPreviousData });
   const names = data?.items.map(item => item.name) ?? [];
 
   const isExclude = draft.mode === "exclude";

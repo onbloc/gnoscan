@@ -20,7 +20,7 @@ jest.mock("@/common/react-query/account/api/use-get-accounts", () => ({
     return {
       data: { items: [{ address: "g1a" }, { address: "g1b" }], page: { hasNext: true, totalCount: mockTotalCount } },
       isFetched: true,
-      isPreviousData: false,
+      isPlaceholderData: false,
     };
   },
 }));

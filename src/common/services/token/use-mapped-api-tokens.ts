@@ -29,9 +29,9 @@ export const useMappedApiTokens = (
   const {
     data: apiData,
     isFetched: isApiFetched,
-    isLoading: isApiLoading,
+    isPending: isApiLoading,
     isError: isApiError,
-    isPreviousData,
+    isPlaceholderData,
   } = useGetTokens(params, options);
 
   const { getTokenMeta } = useTokenResourceMeta();
@@ -62,8 +62,8 @@ export const useMappedApiTokens = (
   return {
     data: tokens,
     // Rows of the previous sort stay on screen until the new sort loads.
-    isFetched: isApiFetched || isPreviousData,
-    isPreviousData,
+    isFetched: isApiFetched || isPlaceholderData,
+    isPlaceholderData,
     isLoading: isApiLoading,
     isError: isApiError,
     hasNext: apiData?.page.hasNext,

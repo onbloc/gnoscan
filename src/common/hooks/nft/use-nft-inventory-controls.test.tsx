@@ -50,7 +50,7 @@ const cleanups: (() => void)[] = [];
 function createView() {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   const client = new QueryClient({
-    defaultOptions: { queries: { retry: false, staleTime: Infinity, cacheTime: Infinity } },
+    defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
   });
   const container = document.createElement("div");
   const root = createRoot(container);
@@ -152,7 +152,7 @@ it("resumes remaining pages and search results after a failed next page is succe
   await settleUntil(() => !!view.container.querySelector('[role="alert"]'));
   failing = false;
   await act(async () => {
-    await view.client.refetchQueries(["test-chain", QUERY_KEY.getNftCollectionItems, "all"]);
+    await view.client.refetchQueries({ queryKey: ["test-chain", QUERY_KEY.getNftCollectionItems, "all"] });
   });
   await settleUntil(() => view.container.querySelector("article")?.textContent === "28");
   expect(view.container.querySelector('[role="alert"]')).toBeNull();
@@ -335,7 +335,7 @@ it("resumes a failed linked-token lookup after refetch rather than leaving its o
   await settleUntil(() => !!view.container.querySelector('[role="alert"]'));
   failing = false;
   await act(async () => {
-    await view.client.refetchQueries(["test-chain", QUERY_KEY.getNftCollectionItems, "all"]);
+    await view.client.refetchQueries({ queryKey: ["test-chain", QUERY_KEY.getNftCollectionItems, "all"] });
   });
   await settleUntil(() => view.value("[data-page]") === "2" && view.value("[data-next]") === "29");
   expect(view.value("[data-owner]")).toBe("owner-28");

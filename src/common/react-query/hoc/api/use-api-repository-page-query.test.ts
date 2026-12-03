@@ -1,3 +1,4 @@
+import { keepPreviousData } from "@tanstack/react-query";
 import { useApiRepositoryPageQuery } from "./use-api-repository-page-query";
 import { useApiRepositoryQuery } from "./use-api-repository-query";
 import { API_REPOSITORY_KEY, DEFAULT_LIST_ITEMS_SIZE } from "@/common/values/query.constant";
@@ -32,11 +33,11 @@ it("keys each page apart", () => {
 });
 
 it("keeps the previous page by default, which the caller can turn off", () => {
-  expect(usePageQuery({ page: 1 }).queryOptions.keepPreviousData).toBe(true);
+  expect(usePageQuery({ page: 1 }).queryOptions.placeholderData).toBe(keepPreviousData);
 
   mockQuery.mockReset();
-  expect(usePageQuery({ page: 1 }, { keepPreviousData: false, staleTime: 5 }).queryOptions).toEqual({
-    keepPreviousData: false,
+  expect(usePageQuery({ page: 1 }, { placeholderData: undefined, staleTime: 5 }).queryOptions).toEqual({
+    placeholderData: undefined,
     staleTime: 5,
   });
 });

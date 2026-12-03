@@ -1,4 +1,5 @@
 /** @jest-environment jsdom */
+import { keepPreviousData } from "@tanstack/react-query";
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { act } from "react-dom/test-utils";
@@ -86,7 +87,7 @@ const rangeButton = (name: string) =>
 const lastRequest = () => mockUseHistory.mock.calls[mockUseHistory.mock.calls.length - 1][0];
 
 const render = (query: object, account = address) => {
-  mockUseHistory.mockReturnValue({ data: undefined, isError: false, isPreviousData: false, ...query });
+  mockUseHistory.mockReturnValue({ data: undefined, isError: false, isPlaceholderData: false, ...query });
   act(() =>
     root.render(
       <ThemeProvider theme={{ colors: theme.lightTheme, fonts: theme.fonts, device: theme.device }}>
@@ -287,10 +288,10 @@ describe("StandardNetworkAccountBalanceChart", () => {
   });
 
   it("keeps the previous range on screen while the next one loads", () => {
-    render({ data: { items }, isPreviousData: true });
+    render({ data: { items }, isPlaceholderData: true });
 
     expect(chart()).not.toBeNull();
     expect(text()).toContain("Highest Balance");
-    expect(mockUseHistory.mock.calls[0][1]).toEqual({ keepPreviousData: true });
+    expect(mockUseHistory.mock.calls[0][1]).toEqual({ placeholderData: keepPreviousData });
   });
 });

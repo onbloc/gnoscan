@@ -1,4 +1,4 @@
-import { UseQueryOptions } from "@tanstack/react-query";
+import { ApiQueryOptions } from "@/common/react-query/query-options";
 
 import { QUERY_KEY } from "@/common/react-query/query-keys";
 import { useServiceProvider } from "@/common/hooks/provider/use-service-provider";
@@ -6,10 +6,7 @@ import { useApiRepositoryQuery } from "@/common/react-query/hoc/api";
 import { API_REPOSITORY_KEY } from "@/common/values/query.constant";
 import { GetValidatorByAddressResponse } from "@/repositories/api/validator/response";
 
-export const useGetValidatorByAddress = (
-  address: string,
-  options?: UseQueryOptions<GetValidatorByAddressResponse, Error, GetValidatorByAddressResponse>,
-) => {
+export const useGetValidatorByAddress = (address: string, options?: ApiQueryOptions<GetValidatorByAddressResponse>) => {
   const { apiValidatorRepository } = useServiceProvider();
 
   return useApiRepositoryQuery<GetValidatorByAddressResponse, Error, typeof apiValidatorRepository>(

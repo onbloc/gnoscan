@@ -36,7 +36,7 @@ const StandardNetworkSearchResult = ({ inputRef }: { inputRef: RefObject<HTMLInp
   const close = useCallback(() => setOpen(false), []);
   const ref = useOutSideClick(close);
 
-  const { data: searchResult, isLoading: isLoadingSearch } = useGetSearch(debouncedKeyword, {
+  const { data: searchResult, isPending: isLoadingSearch } = useGetSearch(debouncedKeyword, {
     enabled: shouldSearch,
   });
 

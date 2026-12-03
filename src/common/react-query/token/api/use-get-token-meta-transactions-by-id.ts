@@ -1,4 +1,5 @@
-import { UseQueryOptions, UseQueryResult } from "@tanstack/react-query";
+import { UseQueryResult } from "@tanstack/react-query";
+import { ApiQueryOptions } from "@/common/react-query/query-options";
 
 import { QUERY_KEY } from "@/common/react-query/query-keys";
 import { useServiceProvider } from "@/common/hooks/provider/use-service-provider";
@@ -10,7 +11,7 @@ import { GetTokenMetaTransactionsRequest } from "@/repositories/api/token/reques
 /** Token page's own "Transactions" (direct) tab. */
 export const useGetTokenMetaTransactionsById = (
   params: GetTokenMetaTransactionsRequest,
-  options?: UseQueryOptions<GetTokenMetaTransactionsResponse, Error, GetTokenMetaTransactionsResponse>,
+  options?: ApiQueryOptions<GetTokenMetaTransactionsResponse>,
 ): UseQueryResult<GetTokenMetaTransactionsResponse, Error> => {
   const { apiTokenRepository } = useServiceProvider();
 
