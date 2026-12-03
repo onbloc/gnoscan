@@ -2,7 +2,8 @@
 import React, { act } from "react";
 import { createRoot, Root } from "react-dom/client";
 import { MutableSnapshot, RecoilRoot, useRecoilValue } from "recoil";
-import { ApolloClient, useApolloClient } from "@apollo/client";
+import { ApolloClient } from "@apollo/client";
+import { useApolloClient } from "@apollo/client/react";
 import axios, { AxiosAdapter } from "axios";
 import { NextRouter, useRouter } from "next/router";
 import { RouterContext } from "next/dist/shared/lib/router-context.shared-runtime";
@@ -99,7 +100,7 @@ let latest: {
   network: NetworkControls;
   context: NetworkContextProps;
   atom: NetworkInfo | null;
-  apollo: ApolloClient<object>;
+  apollo: ApolloClient;
 };
 let root: Root | null;
 let queryClient: QueryClient | null;
