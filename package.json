@@ -30,7 +30,7 @@
     "antd": "^5.0.5",
     "axios": "^1.18.0",
     "bech32": "^2.0.0",
-    "bignumber.js": "^9.1.1",
+    "bignumber.js": "^11.0.0",
     "chart.js": "^4.0.1",
     "dayjs": "^1.11.6",
     "echarts": "^6.0.0",
@@ -63,9 +63,9 @@
     "@typescript-eslint/eslint-plugin": "^8.70.0",
     "@typescript-eslint/parser": "^8.70.0",
     "babel-jest": "^30.0.5",
-    "babel-loader": "^9.1.0",
+    "babel-loader": "^10.0.0",
     "babel-plugin-styled-components": "^2.0.7",
-    "eslint": "^9.39.5",
+    "eslint": "^10.0.0",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-storybook": "^11.0.1",
     "globals": "^17.0.0",
@@ -74,7 +74,7 @@
     "lint-staged": "13.3.0",
     "prettier": "3.10.1",
     "storybook": "^11.0.1",
-    "uuid": "^11.1.0"
+    "uuid": "^14.0.0"
   },
   "resolutions": {
     "@types/react": "18.3.32",
