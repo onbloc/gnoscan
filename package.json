@@ -50,7 +50,7 @@
     "rehype-sanitize": "^6.0.0",
     "styled-components": "^5.3.6",
     "styled-reset": "^4.4.2",
-    "typescript": "5.9.3",
+    "typescript": "7.0.2",
     "utility-types": "^3.10.0"
   },
   "devDependencies": {
