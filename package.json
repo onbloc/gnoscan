@@ -22,7 +22,7 @@
     "@gnolang/tm2-js-client": "4.0.0",
     "@noble/hashes": "^2.4.0",
     "@popperjs/core": "^2.11.6",
-    "@tanstack/react-query": "^4.0.5",
+    "@tanstack/react-query": "^5.0.0",
     "@types/jest": "^30.0.0",
     "@types/node": "18.19.130",
     "@types/react": "18.3.32",
