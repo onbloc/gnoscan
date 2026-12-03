@@ -5,10 +5,9 @@ import { queryTokenAmount } from "@/common/clients/node-client/utility";
 import { Transaction } from "@/types/data-type";
 import { parseABCI } from "@gnolang/tm2-js-client";
 
-import { PageQueryResponse } from "@/common/clients/indexer-client/types";
+import { IndexerQueryResult, PageQueryResponse } from "@/common/clients/indexer-client/types";
 import { ZERO_NUMBER } from "@/common/values/number.constant";
 import { MAX_QUERY_SIZE } from "@/common/values/query.constant";
-import { ApolloQueryResult } from "@apollo/client";
 import { isBankSendMessageValue, isMsgCallMessageValue } from "../realm-repository.ts/mapper";
 import {
   mapReceivedTransactionByBankMsgSend,
@@ -145,7 +144,7 @@ export class OnblocAccountRepository implements IAccountRepository {
     let hasNext = true;
     let cursor: string | null = null;
     while (hasNext) {
-      const response: ApolloQueryResult<PageQueryResponse<any>> = await this.indexerClient.pageQuery(
+      const response: IndexerQueryResult<PageQueryResponse<any>> = await this.indexerClient.pageQuery(
         makeGRC20ReceivedEvents(address, cursor),
       );
 
