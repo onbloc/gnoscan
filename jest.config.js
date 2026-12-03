@@ -10,6 +10,7 @@ const ESM_DEPS = [
 
 /** @type {import('jest').Config} */
 module.exports = {
+  setupFiles: ["<rootDir>/jest.setup.js"],
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/src/$1",
     "^public/(.*)$": "<rootDir>/public/$1",
