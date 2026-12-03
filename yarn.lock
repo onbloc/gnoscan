@@ -11029,10 +11029,10 @@ styled-jsx@^5.1.6:
   dependencies:
     client-only "0.0.1"
 
-styled-reset@^4.4.2:
-  version "4.4.4"
-  resolved "https://registry.npmjs.org/styled-reset/-/styled-reset-4.4.4.tgz"
-  integrity sha512-XCLRYMLejZ/JHCpfgU0Kj71gAbar5TkTxu3VioVL90lzp0OsemAwLu9EQd665RFBCFzuLKUsdJfQCS0ZJkzfJQ==
+styled-reset@^5.0.0:
+  version "5.0.0"
+  resolved "https://registry.yarnpkg.com/styled-reset/-/styled-reset-5.0.0.tgz#3ad042dee3e50118e432321edb1ddab72ed55254"
+  integrity sha512-2mP0xpRzFMXlh64g2L7D2akcL48kEZwjohZuf/I81bF6XerBXvdnYD5ea7efeeUrfRBQ5t3CwdJHKpofFiDBsg==
 
 stylis@4.3.6:
   version "4.3.6"
