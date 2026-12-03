@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@apollo/client": "^3.10.6",
+    "@emotion/is-prop-valid": "1.4.0",
     "@floating-ui/react": "0.27.20",
     "@gnolang/amino-ts": "0.3.0",
     "@gnolang/gno-js-client": "4.0.0",
@@ -59,7 +60,6 @@
     "@storybook/react": "^9.1.20",
     "@svgr/webpack": "^8.0.0",
     "@types/lodash": "^4.17.25",
-    "@types/styled-components": "^5.1.26",
     "@typescript-eslint/eslint-plugin": "^8.70.0",
     "@typescript-eslint/parser": "^8.70.0",
     "babel-loader": "^9.1.0",

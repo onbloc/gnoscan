@@ -1,5 +1,5 @@
 import Link from "next/link";
-import styled, { keyframes } from "styled-components";
+import styled, { css, keyframes } from "styled-components";
 
 import { media } from "@/common/values/ui.constant";
 import { SearchBox as InventorySearchBox } from "@/components/view/nft/collection-inventory/NftInventoryToolbar.styles";
@@ -169,7 +169,7 @@ export const Rows = styled.div`
   min-width: 0;
 `;
 
-export const Row = styled(Link)`
+const rowStyles = css`
   display: flex;
   align-items: center;
   gap: 10px;
@@ -184,6 +184,14 @@ export const Row = styled(Link)`
     flex-shrink: 0;
     margin-left: auto;
   }
+`;
+
+export const Row = styled(Link)`
+  ${rowStyles}
+`;
+
+export const StaticRow = styled.div`
+  ${rowStyles}
 `;
 
 export const RowMain = styled(Link)`

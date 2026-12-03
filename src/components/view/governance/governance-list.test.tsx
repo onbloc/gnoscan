@@ -52,7 +52,11 @@ let container: HTMLDivElement;
 let root: Root;
 const renderContent = (children: React.ReactNode) =>
   act(() =>
-    root.render(<ThemeProvider theme={{ colors: theme.lightTheme, fonts: theme.fonts }}>{children}</ThemeProvider>),
+    root.render(
+      <ThemeProvider theme={{ colors: theme.lightTheme, fonts: theme.fonts, device: theme.device }}>
+        {children}
+      </ThemeProvider>,
+    ),
   );
 const render = (props: Partial<React.ComponentProps<typeof GovernanceSummaryCards>> = {}) =>
   renderContent(

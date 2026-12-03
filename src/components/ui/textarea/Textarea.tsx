@@ -45,7 +45,7 @@ const Wrapper = styled.textarea<TextareaProps>`
       ${props.theme.fonts[props.type]};
       text-align: ${props.textAlign};
       display: ${props.display};
-      color: ${props.theme.colors[props.color ?? props.theme.colors.black]};
+      color: ${(props.theme.colors as Record<string, string>)[props.color ?? "black"]};
       white-space: pre-wrap;
       margin: ${props.margin};
     `;

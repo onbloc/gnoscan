@@ -2,7 +2,7 @@ import { media } from "@/common/values/ui.constant";
 import { PaletteKeyType } from "@/styles";
 import mixins from "@/styles/mixins";
 import React, { CSSProperties } from "react";
-import styled, { css, FlattenSimpleInterpolation } from "styled-components";
+import styled, { css, RuleSet } from "styled-components";
 
 type BadgeProps = {
   type?: PaletteKeyType;
