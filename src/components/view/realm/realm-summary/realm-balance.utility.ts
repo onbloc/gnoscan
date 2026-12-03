@@ -16,7 +16,7 @@ export type TokenAmount = Amount & { tokenKey: string };
 // Highest amount first, across denoms - purely by numeric value, since each Amount's value is
 // already in its own display units (decimal-shifted).
 export function sortAmountsByValueDesc<T extends Amount>(amounts: T[]): T[] {
-  return [...amounts].sort((a, b) => new BigNumber(b.value).comparedTo(new BigNumber(a.value)));
+  return [...amounts].sort((a, b) => new BigNumber(b.value).comparedTo(new BigNumber(a.value)) ?? 0);
 }
 
 type TokenMetaResolver = (tokenKey: string, fallback: TokenMetaFallback) => ResolvedTokenMeta;
