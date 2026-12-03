@@ -30,7 +30,7 @@
     "antd": "^5.0.5",
     "axios": "^1.18.0",
     "bech32": "^2.0.0",
-    "bignumber.js": "^9.1.1",
+    "bignumber.js": "^11.0.0",
     "chart.js": "^4.0.1",
     "dayjs": "^1.11.6",
     "echarts": "^6.0.0",
@@ -48,6 +48,7 @@
     "react-twitter-embed": "^4.0.4",
     "recoil": "^0.7.6",
     "rehype-sanitize": "^6.0.0",
+    "rxjs": "^7.8.1",
     "styled-components": "^5.3.6",
     "styled-reset": "^4.4.2",
     "typescript": "5.9.3",
@@ -62,9 +63,9 @@
     "@types/styled-components": "^5.1.26",
     "@typescript-eslint/eslint-plugin": "^8.70.0",
     "@typescript-eslint/parser": "^8.70.0",
-    "babel-loader": "^9.1.0",
+    "babel-loader": "^10.0.0",
     "babel-plugin-styled-components": "^2.0.7",
-    "eslint": "^9.39.5",
+    "eslint": "^10.0.0",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-storybook": "^9.1.20",
     "globals": "^17.0.0",
@@ -73,7 +74,7 @@
     "lint-staged": "13.3.0",
     "prettier": "3.10.1",
     "storybook": "^9.1.20",
-    "uuid": "^11.1.0"
+    "uuid": "^14.0.0"
   },
   "resolutions": {
     "@types/react": "18.3.32",
