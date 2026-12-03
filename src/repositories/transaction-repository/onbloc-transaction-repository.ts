@@ -1,11 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { IndexerClient } from "@/common/clients/indexer-client/indexer-client";
-import { PageInfo, PageOption, PageQueryResponse } from "@/common/clients/indexer-client/types";
+import { IndexerQueryResult, PageInfo, PageOption, PageQueryResponse } from "@/common/clients/indexer-client/types";
 import { NodeRPCClient } from "@/common/clients/node-client";
 import { makeRPCRequest, RPCClient } from "@/common/clients/rpc-client";
 import { parseTokenAmount } from "@/common/utils/token.utility";
 import { MonthlyTransactionStatInfo, TotalTransactionStatInfo, Transaction } from "@/types/data-type";
-import { ApolloQueryResult } from "@apollo/client";
 import { mapTransactionByRealm, mapTransactionTypeNameByMessage } from "../realm-repository.ts/mapper";
 import { getDefaultMessage } from "../utility";
 import {
@@ -59,7 +58,7 @@ export class OnblocTransactionRepository implements ITransactionRepository {
     let hasNext = true;
     try {
       while (hasNext) {
-        const response: ApolloQueryResult<PageQueryResponse<any>> = await this.indexerClient.pageQuery(
+        const response: IndexerQueryResult<PageQueryResponse<any>> = await this.indexerClient.pageQuery(
           makeTransactionsQuery(cursor),
         );
 

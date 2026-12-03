@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
+import BigNumber from "bignumber.js";
 import isPropValid from "@emotion/is-prop-valid";
 import { StyleSheetManager } from "styled-components";
 import { RecoilRoot } from "recoil";
@@ -15,6 +16,9 @@ import NetworkProvider from "@/providers/network-provider";
 import ServiceProvider from "@/providers/service-provider";
 import { getNetworkConfig } from "@/common/config/network.config";
 import { CACHE_POLICY } from "@/common/values/query.constant";
+
+// v11 throws on invalid input by default; keep the previous NaN behavior the code relies on.
+BigNumber.config({ STRICT: false });
 
 const App: React.FC = ({ Component, pageProps }: any) => {
   const [networks] = React.useState(() => getNetworkConfig(DefaultChainData));

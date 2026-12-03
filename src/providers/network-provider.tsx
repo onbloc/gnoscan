@@ -1,6 +1,7 @@
 import { useRecoilState } from "recoil";
 import { useRouter } from "next/router";
-import { ApolloClient, ApolloProvider, InMemoryCache } from "@apollo/client";
+import { ApolloClient, ApolloLink, InMemoryCache } from "@apollo/client";
+import { ApolloProvider } from "@apollo/client/react";
 import { createContext, useEffect, useMemo } from "react";
 
 import { IndexerClient } from "@/common/clients/indexer-client/indexer-client";
@@ -204,7 +205,7 @@ const NetworkProvider: React.FC<React.PropsWithChildren<NetworkProviderPros>> = 
 
   const apolloClient = useMemo(() => {
     if (!indexerQueryClient) {
-      return new ApolloClient({ cache: new InMemoryCache() });
+      return new ApolloClient({ link: ApolloLink.empty(), cache: new InMemoryCache() });
     }
 
     return indexerQueryClient.apolloClient;
