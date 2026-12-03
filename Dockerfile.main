@@ -4,6 +4,9 @@ LABEL description="gnoscan-front server with nextjs"
 
 WORKDIR /usr/app
 
+# node:26 images no longer ship Yarn Classic
+RUN npm install -g yarn@1.22.22
+
 COPY ./package*.json .
 COPY ./yarn* .
 COPY .env.main .env
