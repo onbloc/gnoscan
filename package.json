@@ -25,8 +25,8 @@
     "@tanstack/react-query": "^4.0.5",
     "@types/jest": "^30.0.0",
     "@types/node": "18.19.130",
-    "@types/react": "18.3.32",
-    "@types/react-dom": "18.3.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
     "antd": "^5.0.5",
     "axios": "^1.18.0",
     "bech32": "^2.0.0",
@@ -40,9 +40,9 @@
     "jest": "^30.0.5",
     "lodash": "^4.18.0",
     "next": "^16.4.6",
-    "react": "18.3.1",
+    "react": "19.3.1",
     "react-chartjs-2": "^5.0.1",
-    "react-dom": "18.3.1",
+    "react-dom": "19.3.1",
     "react-markdown": "^10.1.0",
     "react-responsive": "^9.0.0",
     "react-twitter-embed": "^4.0.4",
@@ -76,7 +76,7 @@
     "uuid": "^11.1.0"
   },
   "resolutions": {
-    "@types/react": "18.3.32",
+    "@types/react": "19.3.3",
     "graphql": "^16.9.0"
   },
   "lint-staged": {
