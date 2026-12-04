@@ -25,7 +25,7 @@ const Wrapper = styled.header<{ isMain: boolean }>`
   width: 100%;
   position: relative;
   background: ${({ isMain, theme }) =>
-    isMain ? "url('/bg-header.svg') no-repeat center center" : theme.colors.surface};
+    isMain ? "#141427 url('/bg-header.svg') no-repeat center center" : theme.colors.surface};
   box-shadow: ${({ isMain }) => isMain && "0px 4px 4px rgba(0, 0, 0, 0.25)"};
   background-size: cover;
 `;
