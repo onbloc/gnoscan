@@ -1,29 +1,15 @@
-import { Codec, t, type AminoType, type InterfaceType } from "@gnolang/amino-ts";
-import { registerGnoTypes, std, vm } from "@gnolang/amino-ts/gno";
+import { Codec } from "@gnolang/amino-ts";
+import { registerGnoTypes, std } from "@gnolang/amino-ts/gno";
 import { base64ToUint8Array, uint8ArrayToBase64 } from "@gnolang/tm2-js-client";
 import { tryOrDefault } from "./common.utility";
 import type { DecodedTransaction } from "./transaction.utility";
-
-const MSG_RUN_TYPE_URL = "/vm.m_run";
-
-// amino-ts 0.3.0 predates vm.MsgRun.max_send (wire field 5); decoding a MsgRun that carries it would throw.
-const msgRun = t.struct("vm.MsgRun", {
-  ...vm.MsgRun.spec,
-  maxSend: t.field(vm.MsgRun.spec.send, { json: "max_send" }),
-});
-
-class GnoCodec extends Codec {
-  override register(typeUrl: string, type: AminoType, implementsInterfaces?: readonly InterfaceType[]) {
-    return super.register(typeUrl, typeUrl === MSG_RUN_TYPE_URL ? msgRun : type, implementsInterfaces);
-  }
-}
 
 // Kept out of transaction.utility so pages that only need hash helpers don't bundle amino-ts.
 let aminoCodec: Codec | undefined;
 
 function toAminoJSON(rawTx: string): string | undefined {
   return tryOrDefault(() => {
-    aminoCodec ??= registerGnoTypes(new GnoCodec());
+    aminoCodec ??= registerGnoTypes(new Codec());
     const json = aminoCodec.marshalJSON(std.Tx, aminoCodec.unmarshal(std.Tx, base64ToUint8Array(rawTx)));
     return JSON.stringify(JSON.parse(json), null, 2);
   }, undefined);

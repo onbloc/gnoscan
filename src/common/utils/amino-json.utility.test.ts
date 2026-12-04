@@ -79,9 +79,11 @@ describe("makeTransactionRawContent", () => {
       "@type": "/vm.m_run",
       caller,
       max_deposit: "10ugnot",
-      max_send: maxSend,
+      ...(maxSend ? { max_send: maxSend } : {}),
       package: { name: "main", path: "gno.land/e/run" },
     });
+    // max_send is omitted when empty, as in Go.
+    if (!maxSend) expect(parsed.msg[0]).not.toHaveProperty("max_send");
     expect(parsed.signatures[0].pub_key).toEqual(GNOLAND1_TX_PUB_KEY);
   });
 
