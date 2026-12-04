@@ -2507,10 +2507,10 @@
   resolved "https://registry.npmjs.org/@floating-ui/utils/-/utils-0.2.12.tgz"
   integrity sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==
 
-"@gnolang/amino-ts@0.3.0":
-  version "0.3.0"
-  resolved "https://registry.yarnpkg.com/@gnolang/amino-ts/-/amino-ts-0.3.0.tgz#3739b7bfca9355c56f6e5ffc05cd74521c106784"
-  integrity sha512-gd/im1cG1Ugtlgtn9aC0oBS05Qhs6JsUFMUJGmgNSAAfJfetVnpVeuzA9uCr7R4AkdMqSpAo9CeWmRIbVDW//w==
+"@gnolang/amino-ts@0.4.0":
+  version "0.4.0"
+  resolved "https://registry.yarnpkg.com/@gnolang/amino-ts/-/amino-ts-0.4.0.tgz#e40600e088332a9bda553100f7b100889eb2ade3"
+  integrity sha512-4dePvv+E0Uw9oE4cl0KlS7CP6ISRg/A0yOnpwCT7VG5m8r0M6N5DFgEHhtRHn6oOwqMOLjISXREvvAKtz59xLA==
 
 "@gnolang/gno-js-client@4.0.0":
   version "4.0.0"
