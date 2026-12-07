@@ -4,6 +4,7 @@ import styled from "styled-components";
 import { media } from "@/common/values/ui.constant";
 import { mobileTableHeaderFontCss } from "@/styles/css/table-header";
 
+import { findTabByHash, holdElementInView, markHoldHandled, writeTabHash } from "@/common/hooks/detail-tabs/tab-hash";
 import { formatGovernanceNumber } from "@/common/utils/governance-util";
 import { GovernanceVote } from "@/models/api/governance";
 import { DetailsContainer } from "@/components/ui/detail-page-common-styles";
@@ -12,7 +13,6 @@ import { TxHashCopy } from "@/components/view/datatable/item/tx-hash-copy";
 import TableSkeleton from "@/components/view/common/table-skeleton/TableSkeleton";
 import { ListPagination, ListPaginationProps } from "@/components/view/common/list-pagination/ListPagination";
 import { GovernanceAccountView, TierBadge, TxHashCell, VoteChoiceBadge } from "./governance-common";
-import { findTabByHash, holdElementInView, markHoldHandled, writeTabHash } from "@/common/hooks/detail-tabs/tab-hash";
 
 interface ProposalVotesProps {
   votes: GovernanceVote[];

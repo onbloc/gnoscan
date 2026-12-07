@@ -43,6 +43,8 @@ const vote: GovernanceVote = {
 };
 
 beforeEach(() => {
+  window.sessionStorage.clear();
+  window.history.replaceState({ key: "proposal-entry" }, "", "/governance/20");
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -51,6 +53,9 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   container.remove();
+  jest.restoreAllMocks();
+  Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+  Reflect.deleteProperty(globalThis, "ResizeObserver");
 });
 
 const render = (votes: GovernanceVote[], isError = false) => {
@@ -92,13 +97,11 @@ it("scrolls to the Votes tab for a #votes deep link", () => {
   Object.assign(globalThis, {
     ResizeObserver: jest.fn(() => ({ observe: jest.fn(), disconnect: jest.fn() })),
   });
-  window.sessionStorage.clear();
   window.history.replaceState({ key: "deep-link-entry" }, "", "/governance/20#votes");
   // Element has no layout in jsdom: report it away from the viewport top.
   jest.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({ top: 500 } as DOMRect);
   render([vote]);
   expect(scrollIntoView).toHaveBeenCalledWith({ block: "start" });
-  jest.restoreAllMocks();
 });
 
 it("keeps an unresolved voter unlinked and suppresses both transaction and time when no transaction was found", () => {
