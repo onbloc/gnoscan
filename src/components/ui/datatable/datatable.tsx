@@ -128,12 +128,6 @@ const Container = styled.div<{ maxWidth?: number }>`
       .no-content-wrapper {
         grid-column: 1 / -1;
       }
-
-      // The first column starts at the left edge of the card, in line with the title.
-      .scroll-wrapper > div:first-child > div:first-child,
-      .row > div:first-child {
-        padding-left: 0;
-      }
     }
 
     @keyframes rotating {

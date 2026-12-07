@@ -64,10 +64,6 @@ export const TabCount = styled(Count)`
   background-color: ${({ theme }) => theme.colors.surface};
   ${({ theme }) => theme.fonts.p4};
 
-  // The tab sits on the card itself below desktop, so the count needs the panel color to stand out.
-  ${media.NOT_DESKTOP} {
-    background-color: ${({ theme }) => theme.colors.base};
-  }
   ${media.DESKTOP} {
     min-width: 28px;
     height: 28px;
@@ -228,12 +224,6 @@ export const Panel = styled.section`
   border-radius: 10px;
   overflow: hidden;
   background-color: ${({ theme }) => theme.colors.base};
-
-  // Below desktop the tabs, the search and the table sit on the card itself, without a panel of their own.
-  ${media.NOT_DESKTOP} {
-    background-color: transparent;
-    border-radius: 0;
-  }
 `;
 
 export const Toolbar = styled.div`
@@ -241,7 +231,7 @@ export const Toolbar = styled.div`
   flex-wrap: wrap;
   align-items: center;
   gap: 16px 24px;
-  padding: 0;
+  padding: 24px var(--card-x) 0;
 
   ${media.DESKTOP} {
     gap: 12px 24px;
@@ -277,7 +267,6 @@ export const Search = styled.div`
   ${media.NOT_DESKTOP} {
     > label {
       border: 0;
-      background-color: ${({ theme }) => theme.colors.base};
     }
   }
 
@@ -307,7 +296,7 @@ export const Search = styled.div`
 export const Scroll = styled.div`
   width: 100%;
   overflow-x: auto;
-  padding: 8px 0 0;
+  padding: 16px var(--card-x) 20px;
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
@@ -366,12 +355,6 @@ export const Table = styled.table<{ $members?: boolean }>`
     td {
       max-width: 240px;
       white-space: nowrap;
-    }
-
-    // The first column starts at the left edge of the card, in line with the title.
-    th:first-child,
-    td:first-child {
-      padding-left: 0;
     }
   }
 `;

@@ -11,12 +11,6 @@ export const Card = styled.div`
   background-color: ${({ theme }) => theme.colors.base};
   border-radius: 10px;
   overflow: hidden;
-
-  // Below desktop the table sits on the card itself, without a panel of its own.
-  ${media.NOT_DESKTOP} {
-    background-color: transparent;
-    border-radius: 0;
-  }
 `;
 
 export const Container = styled.div`
@@ -46,11 +40,6 @@ const fitContent = css`
     width: auto;
     min-width: 0;
     max-width: none;
-
-    // The first column starts at the left edge of the card, in line with the title.
-    &:first-child {
-      padding-left: 0;
-    }
   }
 `;
 
