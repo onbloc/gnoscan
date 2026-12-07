@@ -14,11 +14,12 @@ export const GlobalStyle = createGlobalStyle`
     line-gap-override: 0%;
     size-adjust: 99.78%;
   }
-  // Side spacing of the page, the card and the table inside the card, and the padding of the table cells. Narrower below desktop.
+  // Side spacing of the page, the card and the table inside the card, the top and bottom padding of the table, and the padding of the table cells. Narrower below desktop.
   :root {
     --page-x: 18px;
     --card-x: 24px;
     --table-x: 24px;
+    --table-y: 20px;
     --cell-x: 16px;
     --cell-y: 16px;
   }
@@ -27,6 +28,7 @@ export const GlobalStyle = createGlobalStyle`
       --page-x: 12px;
       --card-x: 16px;
       --table-x: 0px;
+      --table-y: 0px;
       --cell-x: 8px;
       --cell-y: 10px;
     }
@@ -36,6 +38,7 @@ export const GlobalStyle = createGlobalStyle`
       --page-x: 6px;
       --card-x: 10px;
       --table-x: 0px;
+      --table-y: 0px;
       --cell-x: 8px;
       --cell-y: 10px;
     }

@@ -18,7 +18,7 @@ export const Container = styled.div`
   flex-direction: column;
   width: 100%;
   overflow-x: auto;
-  padding: 20px var(--table-x);
+  padding: var(--table-y) var(--table-x);
 
   ::-webkit-scrollbar {
     width: 0;

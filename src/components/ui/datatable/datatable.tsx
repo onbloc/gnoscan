@@ -94,7 +94,7 @@ const Container = styled.div<{ maxWidth?: number }>`
     flex-direction: column;
     width: 100%;
     height: auto;
-    padding: 20px var(--table-x);
+    padding: var(--table-y) var(--table-x);
     background-color: ${({ theme }) => theme.colors.base};
     border-radius: 10px;
     overflow-x: auto;

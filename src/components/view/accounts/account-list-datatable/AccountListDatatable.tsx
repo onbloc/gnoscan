@@ -176,7 +176,7 @@ const Container = styled.div`
   background-color: ${({ theme }) => theme.colors.base};
 
   & > div:first-child {
-    padding: 20px var(--table-x) 0;
+    padding: var(--table-y) var(--table-x) 0;
   }
 `;
 
