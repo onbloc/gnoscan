@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useCallback, useEffect, useRef } from "react";
 import styled, { css } from "styled-components";
 import Text from "@/components/ui/text";
 import mixins from "@/styles/mixins";
@@ -40,6 +40,16 @@ const Tooltip = ({
   zIndex = zindex.tooltip,
 }: TooltipProps) => {
   const [isClicked, setIsClicked] = useState<boolean>(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const [isHovered, setIsHovered] = useState<boolean>(false);
+
+  // On a touch screen a hover tooltip over a link would open on the first tap, and the link would need a second one.
+  // Buttons are left alone: the ones in a tooltip only show it, and a tap on them has nothing else to do.
+  const handleHoverChange = (open: boolean) => {
+    const canHover = window.matchMedia?.("(hover: hover)").matches ?? true;
+    if (open && !canHover && wrapperRef.current?.querySelector("a[href]")) return;
+    setIsHovered(open);
+  };
   const themeMode = useRecoilValue(themeState);
 
   // useEffect(() => {
@@ -79,7 +89,7 @@ const Tooltip = ({
   }
 
   return (
-    <Wrapper className={className}>
+    <Wrapper className={className} ref={wrapperRef}>
       {trigger === "click" ? (
         <>
           <AntdTooltip
@@ -101,6 +111,8 @@ const Tooltip = ({
           zIndex={zIndex}
           overlayClassName={overlayClassName}
           trigger={openOnFocus ? ["hover", "focus"] : "hover"}
+          open={isHovered}
+          onOpenChange={handleHoverChange}
           styles={{ container: getTooltipStyle(width, 16) }}
           color={getCurrentTheme().base}
           title={<TooltipWrapper>{content}</TooltipWrapper>}
