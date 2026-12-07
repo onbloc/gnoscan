@@ -55,6 +55,7 @@ export const RealmDetailDatatable = ({ pkgPath, data, isFetched, hasNextPage, ne
       .key("type")
       .name("Function")
       .width(200)
+      .mobileWidth(150)
       .colorName("blue")
       .tooltip(TOOLTIP_TYPE)
       .renderOption((_, data) => (

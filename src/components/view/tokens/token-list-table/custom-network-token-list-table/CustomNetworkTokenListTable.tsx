@@ -43,6 +43,7 @@ export const CustomNetworkTokenListTable = ({ tokens, hasNextPage, isFetched, ne
       .key("token")
       .name("Token")
       .width(220)
+      .mobileWidth(180)
       .renderOption((_, data: any) => (
         <DatatableItem.TokenTitle
           token={data.symbol}

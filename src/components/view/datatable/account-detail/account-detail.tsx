@@ -55,6 +55,7 @@ export const AccountDetailDatatable = ({ address, data, isFetched, hasNextPage, 
       .key("type")
       .name("Function")
       .width(200)
+      .mobileWidth(150)
       .colorName("blue")
       .tooltip(TOOLTIP_TYPE)
       .renderOption((_, data) => (

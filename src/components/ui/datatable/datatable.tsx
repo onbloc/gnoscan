@@ -45,8 +45,9 @@ export const Datatable = <T extends { [key in string]: any }>({
     window?.dispatchEvent(new Event("resize"));
   };
 
-  // Column tracks of the grid the table turns into on mobile: as wide as the content, up to the width of the column.
-  const columns = headers.map(header => `fit-content(${header.width ?? "100%"})`).join(" ");
+  // Column tracks of the grid the table turns into on mobile: as wide as the content, up to the width of the column,
+  // or the fixed width of a column that sets one.
+  const columns = headers.map(header => header.mobileWidth ?? `fit-content(${header.width ?? "100%"})`).join(" ");
 
   return (
     <Container maxWidth={maxWidth} ref={datatableRef}>

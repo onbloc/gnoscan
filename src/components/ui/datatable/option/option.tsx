@@ -8,6 +8,8 @@ export interface Option<T> {
   themeMode?: string | any;
   colorName?: PaletteKeyType;
   width?: string;
+  // Fixed width below desktop for a column whose content varies a lot, instead of fitting the widest row.
+  mobileWidth?: string;
   headerAlign?: "left" | "center" | "right";
   align?: "left" | "center" | "right";
   flex?: boolean;

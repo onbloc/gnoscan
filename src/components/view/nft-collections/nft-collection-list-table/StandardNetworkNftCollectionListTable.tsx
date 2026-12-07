@@ -36,6 +36,7 @@ export const StandardNetworkNftCollectionListTable = ({
       .key("name")
       .name("Collection Name")
       .width(229)
+      .mobileWidth(120)
       .renderOption((_, data) => (
         <DatatableItem.NftCollectionTitle tokenId={data.tokenId} name={data.name} packagePath={data.path} />
       ))
