@@ -1,6 +1,7 @@
 import React from "react";
 import dayjs from "dayjs";
 import styled from "styled-components";
+import { media } from "@/common/values/ui.constant";
 
 import { formatGovernanceNumber } from "@/common/utils/governance-util";
 import { GovernanceVote } from "@/models/api/governance";
@@ -151,7 +152,7 @@ const VotesTable = styled.table`
 
   th,
   td {
-    padding: 16px;
+    padding: var(--cell-y) var(--cell-x);
     text-align: left;
     vertical-align: middle;
     overflow-wrap: anywhere;
@@ -164,6 +165,22 @@ const VotesTable = styled.table`
   th:last-child,
   td:last-child {
     white-space: nowrap;
+  }
+
+  // Below tablet the columns fit their content instead of the fixed layout, and long cells are cut short.
+  ${media.MOBILE} {
+    min-width: 0;
+    table-layout: auto;
+
+    col {
+      width: auto !important;
+    }
+
+    th,
+    td {
+      max-width: 240px;
+      white-space: nowrap;
+    }
   }
 `;
 

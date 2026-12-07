@@ -30,10 +30,34 @@ export const Container = styled.div`
   }
 `;
 
+// Below tablet the columns fit their content, so the table becomes a grid whose rows share the column tracks.
+const subgridRow = css`
+  ${media.MOBILE} {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+`;
+
+const fitContent = css`
+  ${media.MOBILE} {
+    width: auto;
+    min-width: 0;
+    max-width: none;
+  }
+`;
+
 export const Table = styled.div`
   display: flex;
   flex-direction: column;
   min-width: 1146px;
+
+  ${media.MOBILE} {
+    display: grid;
+    grid-template-columns: var(--cols);
+    width: max-content;
+    min-width: 100%;
+  }
 `;
 
 export const HeaderRow = styled.div`
@@ -42,12 +66,13 @@ export const HeaderRow = styled.div`
   height: auto;
   border-bottom: 1px solid ${({ theme }) => theme.colors.dimmed50};
   align-items: center;
+  ${subgridRow};
 `;
 
 export const HeaderCell = styled.div<{ width?: string; flex?: boolean; align?: string }>`
   display: flex;
   align-items: center;
-  padding: 16px;
+  padding: var(--cell-y) var(--cell-x);
   ${theme.fonts.p4};
   font-weight: 400;
   color: ${({ theme }) => theme.colors.tertiary};
@@ -73,6 +98,8 @@ export const HeaderCell = styled.div<{ width?: string; flex?: boolean; align?: s
     css`
       justify-content: flex-end;
     `}
+
+  ${fitContent};
 `;
 
 export const DataRow = styled.div`
@@ -81,12 +108,13 @@ export const DataRow = styled.div`
   height: auto;
   border-bottom: 1px solid ${({ theme }) => theme.colors.dimmed50};
   align-items: center;
+  ${subgridRow};
 `;
 
 export const DataCell = styled.div<{ width?: string; flex?: boolean; align?: string }>`
   display: flex;
   align-items: center;
-  padding: 16px;
+  padding: var(--cell-y) var(--cell-x);
   ${theme.fonts.p4};
   color: ${({ theme }) => theme.colors.primary};
   white-space: nowrap;
@@ -111,6 +139,8 @@ export const DataCell = styled.div<{ width?: string; flex?: boolean; align?: str
     css`
       justify-content: flex-end;
     `}
+
+  ${fitContent};
 `;
 
 export const LinkText = styled.a`

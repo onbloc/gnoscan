@@ -45,9 +45,12 @@ export const Datatable = <T extends { [key in string]: any }>({
     window?.dispatchEvent(new Event("resize"));
   };
 
+  // Column tracks of the grid the table turns into on mobile: as wide as the content, up to the width of the column.
+  const columns = headers.map(header => `fit-content(${header.width ?? "100%"})`).join(" ");
+
   return (
     <Container maxWidth={maxWidth} ref={datatableRef}>
-      <div className="scroll-wrapper">
+      <div className="scroll-wrapper" style={{ "--cols": columns } as React.CSSProperties}>
         <DatatableHeader.HeaderRow headers={themedHeaders} sortOption={sortOption} setSortOption={setSortOption} />
         {loading && (
           <div className="loading-wrapper">
@@ -109,6 +112,21 @@ const Container = styled.div<{ maxWidth?: number }>`
       z-index: ${zindex.scrollbar};
     }
 
+    // Below tablet the columns fit their content instead of keeping their fixed widths, like a plain table.
+    ${media.MOBILE} {
+      .scroll-wrapper {
+        display: grid;
+        grid-template-columns: var(--cols);
+        width: max-content;
+        min-width: 100%;
+      }
+
+      .loading-wrapper,
+      .no-content-wrapper {
+        grid-column: 1 / -1;
+      }
+    }
+
     @keyframes rotating {
       from {
         -webkit-transform: rotate(0deg);
@@ -153,11 +171,11 @@ const Container = styled.div<{ maxWidth?: number }>`
 
     .time,
     .fee {
-      padding: 16px 0 16px 8px;
+      padding: var(--cell-y) 0 var(--cell-y) 8px;
     }
 
     .functions {
-      padding: 16px 0 16px 16px;
+      padding: var(--cell-y) 0 var(--cell-y) var(--cell-x);
     }
   }
 `;

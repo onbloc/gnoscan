@@ -19,6 +19,8 @@ export const GlobalStyle = createGlobalStyle`
     --page-x: 18px;
     --card-x: 24px;
     --table-x: 24px;
+    --cell-x: 16px;
+    --cell-y: 16px;
   }
   ${media.TABLET} {
     :root {
@@ -32,6 +34,8 @@ export const GlobalStyle = createGlobalStyle`
       --page-x: 6px;
       --card-x: 10px;
       --table-x: 0px;
+      --cell-x: 8px;
+      --cell-y: 10px;
     }
   }
   html, body {

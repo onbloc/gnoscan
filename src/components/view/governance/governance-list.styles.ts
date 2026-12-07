@@ -320,7 +320,7 @@ export const Table = styled.table<{ $members?: boolean }>`
 
   th,
   td {
-    padding: 16px;
+    padding: var(--cell-y) var(--cell-x);
     text-align: left;
     vertical-align: middle;
     border-bottom: 1px solid ${({ theme }) => theme.colors.dimmed50};
@@ -338,6 +338,22 @@ export const Table = styled.table<{ $members?: boolean }>`
 
   .right {
     text-align: right;
+  }
+
+  // Below tablet the columns fit their content instead of the fixed layout, and long cells are cut short.
+  ${media.MOBILE} {
+    min-width: 0;
+    table-layout: auto;
+
+    col {
+      width: auto !important;
+    }
+
+    th,
+    td {
+      max-width: 240px;
+      white-space: nowrap;
+    }
   }
 `;
 

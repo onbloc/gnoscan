@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import theme, { PaletteKeyType } from "@/styles/theme";
-import styled from "styled-components";
+import styled, { css } from "styled-components";
+import { media } from "@/common/values/ui.constant";
 import { Header } from "../header";
 
 export interface Option<T> {
@@ -46,7 +47,7 @@ export const ColumnOption = styled.div<{ options: Option<any> }>`
     flex-grow: 1;
     flex-basis: auto;
     height: 100%;
-    padding: 16px;
+    padding: var(--cell-y) var(--cell-x);
     align-items: center;
     min-width: ${({ options }) => options.width};
     ${({ options }) => optionColor(options.themeMode, options.colorName)};
@@ -59,6 +60,24 @@ export const ColumnOption = styled.div<{ options: Option<any> }>`
       overflow: hidden;
       white-space: nowrap;
     }
+
+    ${media.MOBILE} {
+      // The grid sizes the columns on mobile; the three ampersands beat the width rules of the cells that extend this.
+      &&& {
+        width: auto;
+        min-width: 0;
+        max-width: none;
+      }
+    }
+  }
+`;
+
+// The rows of the datatable join the column tracks of the table on mobile.
+export const subgridRow = css`
+  ${media.MOBILE} {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
   }
 `;
 

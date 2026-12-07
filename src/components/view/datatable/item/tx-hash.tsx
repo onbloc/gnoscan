@@ -4,6 +4,7 @@ import styled from "styled-components";
 import IconSuccess from "@/assets/svgs/icon-status-success.svg";
 import IconFail from "@/assets/svgs/icon-status-fail.svg";
 import { StatusKeyType } from "@/common/utils";
+import { media } from "@/common/values/ui.constant";
 import { textEllipsis } from "@/common/utils/string-util";
 import { toDisplayHash } from "@/common/utils/transaction.utility";
 import { useNetwork } from "@/common/hooks/use-network";
@@ -34,6 +35,11 @@ const TxHashWrapper = styled.div`
     height: auto;
     justify-content: center;
     align-items: center;
+
+    // Below tablet the column is as wide as its content, so the icon needs its own space.
+    ${media.MOBILE} {
+      gap: 6px;
+    }
 
     a {
       width: 100%;
