@@ -1,6 +1,5 @@
 import React from "react";
 import styled from "styled-components";
-import { media } from "@/common/values/ui.constant";
 
 import Datatable, { DatatableOption } from "@/components/ui/datatable";
 import { DatatableItem } from "@/components/view/datatable";
@@ -175,11 +174,6 @@ const Container = styled.div`
   overflow: hidden;
   border-radius: 10px;
   background-color: ${({ theme }) => theme.colors.base};
-
-  ${media.NOT_DESKTOP} {
-    background-color: transparent;
-    border-radius: 0;
-  }
 
   & > div:first-child {
     padding: 20px var(--table-x) 0;

@@ -11,11 +11,6 @@ export const Card = styled.div`
   background-color: ${({ theme }) => theme.colors.base};
   border-radius: 10px;
   overflow: hidden;
-
-  ${media.NOT_DESKTOP} {
-    background-color: transparent;
-    border-radius: 0;
-  }
 `;
 
 export const Container = styled.div`
