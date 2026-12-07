@@ -33,7 +33,7 @@ export const StandardNetworkTokenTitle = ({ name, symbol, pkgPath, imagePath }: 
           </div>
         )}
 
-        <Text className="token-name" type="p4">
+        <Text className="token-name" type="p4" title={`${name} (${symbol})`}>
           <span className="name">{name}</span> <span className="symbol">({displaySymbol})</span>
         </Text>
       </TokenTitleWrapper>

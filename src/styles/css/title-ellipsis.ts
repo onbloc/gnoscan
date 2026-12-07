@@ -18,7 +18,7 @@ export const mobileEllipsisCss = css`
   }
 `;
 
-// "Name (SYMBOL)": the name is cut short below desktop and the symbol always stays visible.
+// "Name (SYMBOL)": below desktop both are cut short, and a wide symbol is capped at 6em so the name keeps room.
 export const tokenNameCss = css`
   .name {
     ${mobileEllipsisCss};
@@ -31,7 +31,8 @@ export const tokenNameCss = css`
 
     .symbol {
       flex-shrink: 0;
-      white-space: nowrap;
+      max-width: 6em;
+      ${mobileEllipsisCss};
     }
   }
 `;

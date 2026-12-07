@@ -39,7 +39,7 @@ export const TokenTitle = ({ name, symbol, pkgPath, imagePath }: Props) => {
           </div>
         )}
 
-        <Text className="token-name" type="p4">
+        <Text className="token-name" type="p4" title={`${name} (${symbol})`}>
           <span className="name">{name}</span> <span className="symbol">({symbol})</span>
         </Text>
       </TokenTitleWrapper>
