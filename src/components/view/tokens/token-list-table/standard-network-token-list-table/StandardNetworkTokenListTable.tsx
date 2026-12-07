@@ -55,7 +55,7 @@ export const StandardNetworkTokenListTable = ({
       .key("token")
       .name("Token")
       .width(219)
-      .mobileWidth(180)
+      .mobileWidth(150)
       .renderOption((_, data) => (
         <DatatableItem.StandardNetworkTokenTitle
           token={data.symbol}
