@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect, useRef } from "react";
 import styled from "styled-components";
+import { media } from "@/common/values/ui.constant";
 import { useRecoilValue } from "recoil";
 import { themeState } from "@/states/theme";
 import { DatatableData, DatatableHeader } from ".";
@@ -89,10 +90,16 @@ const Container = styled.div<{ maxWidth?: number }>`
     flex-direction: column;
     width: 100%;
     height: auto;
-    padding: 20px 24px;
+    padding: 20px var(--table-x);
     background-color: ${({ theme }) => theme.colors.base};
     border-radius: 10px;
     overflow-x: auto;
+
+    // The table sits on the card itself below desktop, so it needs no panel of its own.
+    ${media.NOT_DESKTOP} {
+      background-color: transparent;
+      border-radius: 0;
+    }
 
     .scroll-wrapper {
       display: flex;

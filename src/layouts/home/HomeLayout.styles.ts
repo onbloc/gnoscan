@@ -19,6 +19,8 @@ export const Wrapper = styled.div`
   gap: 16px;
 
   ${innerLayoutCss};
+  // The home page keeps its own side padding on every width.
+  padding: 0px 18px;
 
   ${media.DESKTOP} {
     gap: 32px;

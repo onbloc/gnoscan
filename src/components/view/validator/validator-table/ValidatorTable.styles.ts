@@ -1,4 +1,5 @@
 import { ValidatorStatus } from "@/models/api/validator/validator-model";
+import { media } from "@/common/values/ui.constant";
 import theme from "@/styles/theme";
 import styled, { css } from "styled-components";
 
@@ -9,6 +10,11 @@ export const Card = styled.div`
   background-color: ${({ theme }) => theme.colors.base};
   border-radius: 10px;
   overflow: hidden;
+
+  ${media.NOT_DESKTOP} {
+    background-color: transparent;
+    border-radius: 0;
+  }
 `;
 
 export const Container = styled.div`
@@ -16,7 +22,7 @@ export const Container = styled.div`
   flex-direction: column;
   width: 100%;
   overflow-x: auto;
-  padding: 20px 24px;
+  padding: 20px var(--table-x);
 
   ::-webkit-scrollbar {
     width: 0;

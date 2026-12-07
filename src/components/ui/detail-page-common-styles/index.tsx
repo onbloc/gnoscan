@@ -9,7 +9,7 @@ interface StyleProps {
 export const DetailsContainer = styled.div<StyleProps>`
   ${mixins.flexbox("column", "flex-start", "space-between")};
   background-color: ${({ theme }) => theme.colors.base};
-  padding: 16px;
+  padding: 16px var(--card-x);
   border-radius: 10px;
   width: 100%;
 

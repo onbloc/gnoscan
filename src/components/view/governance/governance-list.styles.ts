@@ -230,7 +230,7 @@ export const Toolbar = styled.div`
   flex-wrap: wrap;
   align-items: center;
   gap: 16px 24px;
-  padding: 24px 16px 0;
+  padding: 24px var(--card-x) 0;
 
   ${media.DESKTOP} {
     gap: 12px 24px;
@@ -295,7 +295,7 @@ export const Search = styled.div`
 export const Scroll = styled.div`
   width: 100%;
   overflow-x: auto;
-  padding: 16px 16px 20px;
+  padding: 16px var(--card-x) 20px;
   scrollbar-width: none;
 
   &::-webkit-scrollbar {

@@ -5,6 +5,6 @@ export const innerLayoutCss = css`
   height: 100%;
   max-width: 1280px;
   min-width: 360px;
-  padding: 0px 18px;
+  padding: 0px var(--page-x);
   margin: 0 auto;
 `;
