@@ -169,7 +169,7 @@ const VotesTable = styled.table`
     white-space: nowrap;
   }
 
-  // Below desktop the columns fit their content instead of the fixed layout, and long cells are cut short.
+  // Below desktop the columns fit their content instead of the fixed layout, and a table wider than its card cuts long cells at 240px.
   ${media.NOT_DESKTOP} {
     min-width: 0;
     table-layout: auto;

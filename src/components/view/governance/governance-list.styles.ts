@@ -344,7 +344,7 @@ export const Table = styled.table<{ $members?: boolean }>`
     text-align: right;
   }
 
-  // Below desktop the columns fit their content instead of the fixed layout, and long cells are cut short.
+  // Below desktop the columns fit their content instead of the fixed layout, and a table wider than its card cuts long cells at 240px.
   ${media.NOT_DESKTOP} {
     min-width: 0;
     table-layout: auto;
