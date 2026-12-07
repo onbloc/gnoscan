@@ -69,7 +69,7 @@ export const StandardNetworkBlockDatatable = ({ data, isError, footer }: BlockDa
       .key("proposer")
       .name("Proposer")
       .width(226)
-      .mobileWidth(110)
+      .mobileWidth("fit-content(150px)")
       .colorName("blue")
       .renderOption((_, data) => <DatatableItem.Publisher address={data.proposer} username={data.proposerRaw} />)
       .build();
