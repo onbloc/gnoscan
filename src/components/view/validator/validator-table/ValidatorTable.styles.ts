@@ -1,6 +1,7 @@
 import { ValidatorStatus } from "@/models/api/validator/validator-model";
 import { media } from "@/common/values/ui.constant";
 import theme from "@/styles/theme";
+import { mobileTableHeaderFontCss } from "@/styles/css/table-header";
 import styled, { css } from "styled-components";
 
 export const Card = styled.div`
@@ -30,9 +31,9 @@ export const Container = styled.div`
   }
 `;
 
-// Below tablet the columns fit their content, so the table becomes a grid whose rows share the column tracks.
+// Below desktop the columns fit their content, so the table becomes a grid whose rows share the column tracks.
 const subgridRow = css`
-  ${media.MOBILE} {
+  ${media.NOT_DESKTOP} {
     display: grid;
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
@@ -40,7 +41,7 @@ const subgridRow = css`
 `;
 
 const fitContent = css`
-  ${media.MOBILE} {
+  ${media.NOT_DESKTOP} {
     width: auto;
     min-width: 0;
     max-width: none;
@@ -52,11 +53,12 @@ export const Table = styled.div`
   flex-direction: column;
   min-width: 1146px;
 
-  ${media.MOBILE} {
+  ${media.NOT_DESKTOP} {
     display: grid;
     grid-template-columns: var(--cols);
     width: max-content;
     min-width: 100%;
+    justify-content: space-between;
   }
 `;
 
@@ -75,6 +77,7 @@ export const HeaderCell = styled.div<{ width?: string; flex?: boolean; align?: s
   padding: var(--cell-y) var(--cell-x);
   ${theme.fonts.p4};
   font-weight: 400;
+  ${mobileTableHeaderFontCss};
   color: ${({ theme }) => theme.colors.tertiary};
   white-space: nowrap;
 

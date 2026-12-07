@@ -2,6 +2,7 @@ import React from "react";
 import dayjs from "dayjs";
 import styled from "styled-components";
 import { media } from "@/common/values/ui.constant";
+import { mobileTableHeaderFontCss } from "@/styles/css/table-header";
 
 import { formatGovernanceNumber } from "@/common/utils/governance-util";
 import { GovernanceVote } from "@/models/api/governance";
@@ -161,14 +162,15 @@ const VotesTable = styled.table`
   th {
     color: ${({ theme }) => theme.colors.tertiary};
     font-weight: 400;
+    ${mobileTableHeaderFontCss};
   }
   th:last-child,
   td:last-child {
     white-space: nowrap;
   }
 
-  // Below tablet the columns fit their content instead of the fixed layout, and long cells are cut short.
-  ${media.MOBILE} {
+  // Below desktop the columns fit their content instead of the fixed layout, and long cells are cut short.
+  ${media.NOT_DESKTOP} {
     min-width: 0;
     table-layout: auto;
 

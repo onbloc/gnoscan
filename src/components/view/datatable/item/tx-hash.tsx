@@ -36,8 +36,8 @@ const TxHashWrapper = styled.div`
     justify-content: center;
     align-items: center;
 
-    // Below tablet the column is as wide as its content, so the icon needs its own space.
-    ${media.MOBILE} {
+    // Below desktop the column is as wide as its content, so the icon needs its own space.
+    ${media.NOT_DESKTOP} {
       gap: 6px;
     }
 

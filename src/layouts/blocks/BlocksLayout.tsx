@@ -20,7 +20,7 @@ const BlocksLayout = ({ standardNetworkBlocks, customNetworkBlocks, blockActions
       <S.InnerLayout>
         <S.Wrapper>
           <S.TitleRow>
-            <PageTitle title="Blocks" type="h2" />
+            <PageTitle title="Blocks" type="p2" desktopType="h2" />
             {!isCustomNetwork && blockActions}
           </S.TitleRow>
           {isCustomNetwork ? customNetworkBlocks : standardNetworkBlocks}

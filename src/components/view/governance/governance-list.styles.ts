@@ -3,6 +3,7 @@ import styled from "styled-components";
 
 import { media } from "@/common/values/ui.constant";
 import { Card as ListSummaryCard } from "@/components/view/list-summary/ListSummary.styles";
+import { mobileTableHeaderFontCss } from "@/styles/css/table-header";
 
 export const Subtitle = styled.p`
   margin-top: 4px;
@@ -328,6 +329,7 @@ export const Table = styled.table<{ $members?: boolean }>`
 
   th {
     font-weight: 400;
+    ${mobileTableHeaderFontCss};
     color: ${({ theme }) => theme.colors.tertiary};
     white-space: nowrap;
   }
@@ -340,8 +342,8 @@ export const Table = styled.table<{ $members?: boolean }>`
     text-align: right;
   }
 
-  // Below tablet the columns fit their content instead of the fixed layout, and long cells are cut short.
-  ${media.MOBILE} {
+  // Below desktop the columns fit their content instead of the fixed layout, and long cells are cut short.
+  ${media.NOT_DESKTOP} {
     min-width: 0;
     table-layout: auto;
 

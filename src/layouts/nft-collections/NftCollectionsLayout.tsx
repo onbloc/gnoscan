@@ -21,7 +21,8 @@ const NftCollectionsLayout = ({ nftCollectionList }: NftCollectionsLayoutProps) 
           <S.TitleWrap>
             <PageTitle
               title="NFTs"
-              type="h2"
+              type="p2"
+              desktopType="h2"
               description="GRC721 collections on Gno.land — fresh mints, rising collections, and who's collecting."
             />
             <TokenResourceLink label="Gno.land Token Resources" />

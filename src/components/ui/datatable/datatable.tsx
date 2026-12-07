@@ -112,13 +112,15 @@ const Container = styled.div<{ maxWidth?: number }>`
       z-index: ${zindex.scrollbar};
     }
 
-    // Below tablet the columns fit their content instead of keeping their fixed widths, like a plain table.
-    ${media.MOBILE} {
+    // Below desktop the columns fit their content instead of keeping their fixed widths, like a plain table.
+    ${media.NOT_DESKTOP} {
       .scroll-wrapper {
         display: grid;
         grid-template-columns: var(--cols);
         width: max-content;
         min-width: 100%;
+        // A table narrower than its card spreads its columns over the card.
+        justify-content: space-between;
       }
 
       .loading-wrapper,

@@ -61,7 +61,7 @@ export const ColumnOption = styled.div<{ options: Option<any> }>`
       white-space: nowrap;
     }
 
-    ${media.MOBILE} {
+    ${media.NOT_DESKTOP} {
       // The grid sizes the columns on mobile; the three ampersands beat the width rules of the cells that extend this.
       &&& {
         width: auto;
@@ -74,7 +74,7 @@ export const ColumnOption = styled.div<{ options: Option<any> }>`
 
 // The rows of the datatable join the column tracks of the table on mobile.
 export const subgridRow = css`
-  ${media.MOBILE} {
+  ${media.NOT_DESKTOP} {
     display: grid;
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
