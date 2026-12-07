@@ -44,9 +44,10 @@ const Tooltip = ({
   const [isHovered, setIsHovered] = useState<boolean>(false);
 
   // On a touch screen a hover tooltip over a link would open on the first tap, and the link would need a second one.
+  // Buttons are left alone: the ones in a tooltip only show it, and a tap on them has nothing else to do.
   const handleHoverChange = (open: boolean) => {
     const canHover = window.matchMedia?.("(hover: hover)").matches ?? true;
-    if (open && !canHover && wrapperRef.current?.querySelector("a[href], button")) return;
+    if (open && !canHover && wrapperRef.current?.querySelector("a[href]")) return;
     setIsHovered(open);
   };
   const themeMode = useRecoilValue(themeState);

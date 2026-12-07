@@ -33,7 +33,7 @@ const isOpenOnFocus = (child: React.ReactNode, canHover: boolean) => {
     ),
   );
   act(() => {
-    (container.querySelector("a, [tabindex]") as HTMLElement).focus();
+    (container.querySelector("a, button, [tabindex]") as HTMLElement).focus();
     jest.runAllTimers();
   });
 
@@ -53,7 +53,12 @@ describe("hover tooltip on a touch screen", () => {
     expect(isOpenOnFocus(<a href="/account/g1abc">g1abc</a>, true)).toBe(true);
   });
 
-  it("still opens over an info icon that has no link to follow", () => {
+  it("still opens over an icon that has no link to follow", () => {
     expect(isOpenOnFocus(<span tabIndex={0}>info</span>, false)).toBe(true);
+  });
+
+  // The vesting lock on the accounts page and the shared info tooltip are buttons that only disclose the tooltip.
+  it("still opens over a button that only shows the tooltip", () => {
+    expect(isOpenOnFocus(<button type="button">lock</button>, false)).toBe(true);
   });
 });
