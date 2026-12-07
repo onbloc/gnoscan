@@ -19,7 +19,8 @@ const RealmsLayout = ({ realmList }: RealmsLayoutProps) => {
         <S.Wrapper>
           <PageTitle
             title="Realms"
-            type="h2"
+            type="p2"
+            desktopType="h2"
             description="Realms deployed on Gno.land — who's building, what's being used, and what lives on-chain."
           />
           {!isCustomNetwork && <RealmsSummary />}

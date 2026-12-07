@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect, useRef } from "react";
 import styled from "styled-components";
+import { media, supports } from "@/common/values/ui.constant";
 import { useRecoilValue } from "recoil";
 import { themeState } from "@/states/theme";
 import { DatatableData, DatatableHeader } from ".";
@@ -44,9 +45,13 @@ export const Datatable = <T extends { [key in string]: any }>({
     window?.dispatchEvent(new Event("resize"));
   };
 
+  // Column tracks of the grid the table turns into on mobile: as wide as the content, up to the width of the column,
+  // or the fixed width of a column that sets one.
+  const columns = headers.map(header => header.mobileWidth ?? `fit-content(${header.width ?? "100%"})`).join(" ");
+
   return (
     <Container maxWidth={maxWidth} ref={datatableRef}>
-      <div className="scroll-wrapper">
+      <div className="scroll-wrapper" style={{ "--cols": columns } as React.CSSProperties}>
         <DatatableHeader.HeaderRow headers={themedHeaders} sortOption={sortOption} setSortOption={setSortOption} />
         {loading && (
           <div className="loading-wrapper">
@@ -89,10 +94,16 @@ const Container = styled.div<{ maxWidth?: number }>`
     flex-direction: column;
     width: 100%;
     height: auto;
-    padding: 20px 24px;
+    padding: var(--table-y) var(--table-x);
     background-color: ${({ theme }) => theme.colors.base};
     border-radius: 10px;
     overflow-x: auto;
+
+    // The table sits on the card itself below desktop, so it needs no panel of its own.
+    ${media.NOT_DESKTOP} {
+      background-color: transparent;
+      border-radius: 0;
+    }
 
     .scroll-wrapper {
       display: flex;
@@ -100,6 +111,25 @@ const Container = styled.div<{ maxWidth?: number }>`
       width: 100%;
       min-width: ${({ maxWidth }) => (maxWidth ? `${maxWidth}px` : "1146px")};
       z-index: ${zindex.scrollbar};
+    }
+
+    // Below desktop the columns fit their content instead of keeping their fixed widths, like a plain table.
+    ${media.NOT_DESKTOP} {
+      ${supports.SUBGRID} {
+        .scroll-wrapper {
+          display: grid;
+          grid-template-columns: var(--cols);
+          width: max-content;
+          min-width: 100%;
+          // A table narrower than its card spreads its columns over the card.
+          justify-content: space-between;
+        }
+
+        .loading-wrapper,
+        .no-content-wrapper {
+          grid-column: 1 / -1;
+        }
+      }
     }
 
     @keyframes rotating {
@@ -146,11 +176,11 @@ const Container = styled.div<{ maxWidth?: number }>`
 
     .time,
     .fee {
-      padding: 16px 0 16px 8px;
+      padding: var(--cell-y) 0 var(--cell-y) 8px;
     }
 
     .functions {
-      padding: 16px 0 16px 16px;
+      padding: var(--cell-y) 0 var(--cell-y) var(--cell-x);
     }
   }
 `;

@@ -248,7 +248,7 @@ const GovernanceContainer = () => {
   if (isCustomNetwork) {
     return (
       <>
-        <PageTitle title="Governance" type="h2" />
+        <PageTitle title="Governance" type="p2" desktopType="h2" />
         <S.Message>Governance is not supported on custom networks.</S.Message>
       </>
     );
@@ -257,7 +257,7 @@ const GovernanceContainer = () => {
   return (
     <>
       <div>
-        <PageTitle title="Governance" type="h2" />
+        <PageTitle title="Governance" type="p2" desktopType="h2" />
         <S.Subtitle>GovDAO proposals and tiered membership</S.Subtitle>
       </div>
       {currentNetwork ? (

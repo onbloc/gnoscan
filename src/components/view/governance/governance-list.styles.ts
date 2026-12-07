@@ -3,6 +3,8 @@ import styled from "styled-components";
 
 import { media } from "@/common/values/ui.constant";
 import { Card as ListSummaryCard } from "@/components/view/list-summary/ListSummary.styles";
+import { mobileTableHeaderFontCss } from "@/styles/css/table-header";
+import { openRightEdgeCss } from "@/styles/css/open-right-edge";
 
 export const Subtitle = styled.p`
   margin-top: 4px;
@@ -223,6 +225,7 @@ export const Panel = styled.section`
   border-radius: 10px;
   overflow: hidden;
   background-color: ${({ theme }) => theme.colors.base};
+  ${openRightEdgeCss};
 `;
 
 export const Toolbar = styled.div`
@@ -230,7 +233,7 @@ export const Toolbar = styled.div`
   flex-wrap: wrap;
   align-items: center;
   gap: 16px 24px;
-  padding: 24px 16px 0;
+  padding: 24px calc(2 * var(--card-x)) 0 var(--card-x);
 
   ${media.DESKTOP} {
     gap: 12px 24px;
@@ -295,7 +298,7 @@ export const Search = styled.div`
 export const Scroll = styled.div`
   width: 100%;
   overflow-x: auto;
-  padding: 16px 16px 20px;
+  padding: 16px 0 20px var(--card-x);
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
@@ -320,7 +323,7 @@ export const Table = styled.table<{ $members?: boolean }>`
 
   th,
   td {
-    padding: 16px;
+    padding: var(--cell-y) var(--cell-x);
     text-align: left;
     vertical-align: middle;
     border-bottom: 1px solid ${({ theme }) => theme.colors.dimmed50};
@@ -328,6 +331,7 @@ export const Table = styled.table<{ $members?: boolean }>`
 
   th {
     font-weight: 400;
+    ${mobileTableHeaderFontCss};
     color: ${({ theme }) => theme.colors.tertiary};
     white-space: nowrap;
   }
@@ -338,6 +342,22 @@ export const Table = styled.table<{ $members?: boolean }>`
 
   .right {
     text-align: right;
+  }
+
+  // Below desktop the columns fit their content instead of the fixed layout, and a table wider than its card cuts long cells at 240px.
+  ${media.NOT_DESKTOP} {
+    min-width: 0;
+    table-layout: auto;
+
+    col {
+      width: auto !important;
+    }
+
+    th,
+    td {
+      max-width: 240px;
+      white-space: nowrap;
+    }
   }
 `;
 

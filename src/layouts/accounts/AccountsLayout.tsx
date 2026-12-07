@@ -12,7 +12,7 @@ const AccountsLayout = ({ accountList }: AccountsLayoutProps) => {
     <S.Container>
       <S.InnerLayout>
         <S.Wrapper>
-          <PageTitle title="Accounts" type="h2" />
+          <PageTitle title="Accounts" type="p2" desktopType="h2" />
           {accountList}
         </S.Wrapper>
       </S.InnerLayout>

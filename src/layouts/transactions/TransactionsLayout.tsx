@@ -21,7 +21,7 @@ const TransactionsLayout = ({ transactionList, transactionSearch, transactionAct
       <S.InnerLayout>
         <S.Wrapper>
           <S.TitleRow>
-            <PageTitle title="Transactions" type="h2" />
+            <PageTitle title="Transactions" type="p2" desktopType="h2" />
             {hasIndexerClient && !isCustomNetwork && <S.Actions>{transactionActions}</S.Actions>}
           </S.TitleRow>
           {hasIndexerClient ? transactionList : transactionSearch}

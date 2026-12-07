@@ -49,6 +49,7 @@ export const AccountBalanceChangeDatatable = ({ data, isFetched, footer }: Props
         .key("func")
         .name("Function")
         .width(210)
+        .mobileWidth(150)
         .colorName("blue")
         .tooltip(TOOLTIP_TYPE)
         .renderOption((_, row) => {

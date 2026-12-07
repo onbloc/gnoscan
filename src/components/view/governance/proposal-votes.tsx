@@ -1,6 +1,8 @@
 import React from "react";
 import dayjs from "dayjs";
 import styled from "styled-components";
+import { media } from "@/common/values/ui.constant";
+import { mobileTableHeaderFontCss } from "@/styles/css/table-header";
 
 import { formatGovernanceNumber } from "@/common/utils/governance-util";
 import { GovernanceVote } from "@/models/api/governance";
@@ -151,7 +153,7 @@ const VotesTable = styled.table`
 
   th,
   td {
-    padding: 16px;
+    padding: var(--cell-y) var(--cell-x);
     text-align: left;
     vertical-align: middle;
     overflow-wrap: anywhere;
@@ -160,10 +162,27 @@ const VotesTable = styled.table`
   th {
     color: ${({ theme }) => theme.colors.tertiary};
     font-weight: 400;
+    ${mobileTableHeaderFontCss};
   }
   th:last-child,
   td:last-child {
     white-space: nowrap;
+  }
+
+  // Below desktop the columns fit their content instead of the fixed layout, and a table wider than its card cuts long cells at 240px.
+  ${media.NOT_DESKTOP} {
+    min-width: 0;
+    table-layout: auto;
+
+    col {
+      width: auto !important;
+    }
+
+    th,
+    td {
+      max-width: 240px;
+      white-space: nowrap;
+    }
   }
 `;
 

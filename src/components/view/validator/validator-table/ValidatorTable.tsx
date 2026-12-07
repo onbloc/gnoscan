@@ -32,6 +32,10 @@ const COLUMN_WIDTHS = {
   profile: "160px",
 };
 
+// Column tracks of the grid the table turns into on mobile: as wide as the content, up to the width of the column.
+// The last track holds the commit bar, which keeps its own width. The widths follow the order of the cells.
+const MOBILE_COLUMNS = [...Object.values(COLUMN_WIDTHS).map(width => `fit-content(${width})`), "max-content"].join(" ");
+
 const STATUS_DISPLAY_MAP: Record<ValidatorStatus, string> = {
   ACTIVE: "Active",
   INACTIVE: "Inactive",
@@ -84,7 +88,7 @@ const ValidatorTable = ({ validators, commits, fromHeight, toHeight, commitSize,
   return (
     <S.Card>
       <S.Container>
-        <S.Table>
+        <S.Table style={{ "--cols": MOBILE_COLUMNS } as React.CSSProperties}>
           <S.HeaderRow>
             <S.HeaderCell width={COLUMN_WIDTHS.name}>Validator Name</S.HeaderCell>
             <S.HeaderCell width={COLUMN_WIDTHS.status}>Status</S.HeaderCell>

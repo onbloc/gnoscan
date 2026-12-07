@@ -25,3 +25,8 @@ export const media = {
   NOT_DESKTOP: `@media (max-width: ${DEVICE_SIZE_THRESHOLDS.DESKTOP - 1}px)`,
   NOT_MOBILE: `@media (min-width: ${DEVICE_SIZE_THRESHOLDS.TABLET}px)`,
 };
+
+// A grid whose rows share the column tracks of the table needs subgrid; other browsers keep the fixed width layout.
+export const supports = {
+  SUBGRID: "@supports (grid-template-columns: subgrid)",
+};

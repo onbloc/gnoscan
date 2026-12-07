@@ -75,6 +75,7 @@ export const BlockDatatable = ({ data, isError, hasNextPage, fetchNextPage }: Bl
       .key("proposer")
       .name("Proposer")
       .width(226)
+      .mobileWidth("fit-content(150px)")
       .colorName("blue")
       .renderOption((_, data) => (
         <DatatableItem.Publisher address={data.proposer} username={getNameWithMoniker(data.proposerRaw)} />
