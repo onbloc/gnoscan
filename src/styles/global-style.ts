@@ -27,8 +27,8 @@ export const GlobalStyle = createGlobalStyle`
     :root {
       --page-x: 12px;
       --card-x: 16px;
-      --table-x: 0px;
-      --table-y: 0px;
+      --table-x: 8px;
+      --table-y: 8px;
       --cell-x: 8px;
       --cell-y: 10px;
     }
@@ -37,8 +37,8 @@ export const GlobalStyle = createGlobalStyle`
     :root {
       --page-x: 6px;
       --card-x: 10px;
-      --table-x: 0px;
-      --table-y: 0px;
+      --table-x: 8px;
+      --table-y: 8px;
       --cell-x: 8px;
       --cell-y: 10px;
     }
