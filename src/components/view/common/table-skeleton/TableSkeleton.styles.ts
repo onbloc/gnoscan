@@ -1,5 +1,7 @@
 import styled from "styled-components";
 
+import { media } from "@/common/values/ui.constant";
+
 import mixins from "@/styles/mixins";
 import { SkeletonBoxStyle } from "@/components/ui/loading";
 
@@ -14,6 +16,13 @@ export const Card = styled.div`
   border-radius: 10px;
   width: 100%;
   padding: 24px;
+
+  // Below desktop the table sits on the card itself, without a panel of its own.
+  ${media.NOT_DESKTOP} {
+    background-color: transparent;
+    border-radius: 0;
+    padding: 24px 0;
+  }
 `;
 
 export const SkeletonBox = styled(SkeletonBoxStyle)<{
