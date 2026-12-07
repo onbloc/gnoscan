@@ -4,6 +4,7 @@ import styled from "styled-components";
 
 import { useNetwork } from "@/common/hooks/use-network";
 import { media } from "@/common/values/ui.constant";
+import { mobileEllipsisCss, titleLinkCss } from "@/styles/css/title-ellipsis";
 import { useNftCollectionName } from "@/common/hooks/nft/use-nft-collection-name";
 import { useGetNftCollectionMetaQuery } from "@/common/react-query/meta";
 import { GNO_TOKEN_RESOURCE_BASE_URI } from "@/common/values/constant-value";
@@ -49,8 +50,7 @@ export const NftCollectionTitle = ({ tokenId, name, packagePath }: Props) => {
 };
 
 const TitleLink = styled(Link)`
-  min-width: 0;
-  max-width: 100%;
+  ${titleLinkCss};
 `;
 
 const Wrapper = styled.div`
@@ -70,16 +70,12 @@ const Wrapper = styled.div`
       object-fit: contain;
     }
 
-    // The column has a fixed width below desktop, so a long name is cut short instead of wrapping.
     ${media.NOT_DESKTOP} {
       max-width: 100%;
+    }
 
-      .collection-name {
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
+    .collection-name {
+      ${mobileEllipsisCss};
     }
   }
 `;

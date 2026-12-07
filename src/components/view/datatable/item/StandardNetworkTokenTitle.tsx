@@ -3,7 +3,9 @@ import styled from "styled-components";
 
 import UnknownToken from "@/assets/svgs/icon-unknown-token.svg";
 import { useNetwork } from "@/common/hooks/use-network";
+import { media } from "@/common/values/ui.constant";
 import Text from "@/components/ui/text";
+import { titleLinkCss, tokenNameCss } from "@/styles/css/title-ellipsis";
 import { useMemo } from "react";
 
 interface Props {
@@ -18,13 +20,10 @@ export const StandardNetworkTokenTitle = ({ name, symbol, pkgPath, imagePath }: 
   const { getUrlWithNetwork } = useNetwork();
   const tokenKey = pkgPath && symbol ? `${pkgPath}.${symbol}` : pkgPath;
 
-  const displayTokenName = useMemo(() => {
-    const displaySymbol = symbol.length > 9 ? `${symbol.slice(0, 9)}...` : symbol;
-    return `${name} (${displaySymbol})`;
-  }, [name, symbol]);
+  const displaySymbol = useMemo(() => (symbol.length > 9 ? `${symbol.slice(0, 9)}...` : symbol), [symbol]);
 
   return (
-    <Link href={getUrlWithNetwork(`/tokens/${tokenKey}`)}>
+    <TitleLink href={getUrlWithNetwork(`/tokens/${tokenKey}`)}>
       <TokenTitleWrapper>
         {imagePath ? (
           <img className="token" src={imagePath} alt="token logo" />
@@ -34,11 +33,17 @@ export const StandardNetworkTokenTitle = ({ name, symbol, pkgPath, imagePath }: 
           </div>
         )}
 
-        <Text type="p4">{displayTokenName}</Text>
+        <Text className="token-name" type="p4">
+          <span className="name">{name}</span> <span className="symbol">({displaySymbol})</span>
+        </Text>
       </TokenTitleWrapper>
-    </Link>
+    </TitleLink>
   );
 };
+
+const TitleLink = styled(Link)`
+  ${titleLinkCss};
+`;
 
 const TokenTitleWrapper = styled.div`
   & {
@@ -55,6 +60,15 @@ const TokenTitleWrapper = styled.div`
       width: 20px;
       height: 20px;
       margin-right: 10px;
+      flex-shrink: 0;
+    }
+
+    .token-name {
+      ${tokenNameCss};
+    }
+
+    ${media.NOT_DESKTOP} {
+      max-width: 100%;
     }
   }
 `;
