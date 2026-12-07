@@ -2,6 +2,7 @@ import React from "react";
 
 import { useListPagination } from "@/common/hooks/common/use-list-pagination";
 import { useHistoryEntryState } from "@/common/hooks/detail-tabs/use-history-entry-state";
+import { useHashTab } from "@/common/hooks/detail-tabs/use-hash-tab";
 import { useNetworkProvider } from "@/common/hooks/provider/use-network-provider";
 import { useDebounce } from "@/common/hooks/use-debounce";
 import {
@@ -24,6 +25,8 @@ import {
 import * as S from "@/components/view/governance/governance-list.styles";
 import { ListSearch } from "@/components/view/list-summary/ListSearch";
 import { Message as ErrorMessage } from "@/layouts/governance/ProposalLayout.styles";
+
+const GOVERNANCE_TABS = ["proposals", "members"] as const;
 
 interface GovernanceListState {
   network: string | undefined;
@@ -143,6 +146,11 @@ const GovernanceList = () => {
     [network],
   );
   const [listState, setListState] = useHistoryEntryState("governance:list", initialState);
+  const setTab = React.useCallback(
+    (next: GovernanceListState["tab"]) => setListState(previous => ({ ...previous, tab: next })),
+    [setListState],
+  );
+  const selectTab = useHashTab(GOVERNANCE_TABS, setTab);
   const networkChanged = network !== undefined && listState.network !== network;
   const { tab, proposalsSort, membersSort, searchValue = "", keyword = "" } = networkChanged ? initialState : listState;
   // Seed the restored query while a pending search resumes its debounce.
@@ -189,7 +197,7 @@ const GovernanceList = () => {
               type="button"
               $active={tab === "proposals"}
               aria-pressed={tab === "proposals"}
-              onClick={() => setListState(previous => ({ ...previous, tab: "proposals" }))}
+              onClick={() => selectTab("proposals")}
             >
               Proposals{" "}
               <S.TabCount>{summary.data ? formatGovernanceNumber(summary.data.proposals.total) : "-"}</S.TabCount>
@@ -198,7 +206,7 @@ const GovernanceList = () => {
               type="button"
               $active={tab === "members"}
               aria-pressed={tab === "members"}
-              onClick={() => setListState(previous => ({ ...previous, tab: "members" }))}
+              onClick={() => selectTab("members")}
             >
               Members <S.TabCount>{summary.data ? formatGovernanceNumber(summary.data.members.total) : "-"}</S.TabCount>
             </S.Tab>

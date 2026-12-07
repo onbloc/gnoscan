@@ -144,6 +144,26 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
+it("writes the selected tab to the URL hash and keeps the query", () => {
+  window.history.replaceState({ key: "governance-entry" }, "", "/governance?chainId=mainnet");
+  render();
+  selectMembers();
+  expect(window.location.search + window.location.hash).toBe("?chainId=mainnet#members");
+  click("button[aria-pressed='false']");
+  expect(window.location.hash).toBe("#proposals");
+});
+
+it("opens the tab named in the URL hash over the saved tab and follows hash changes", () => {
+  window.history.replaceState({ key: "governance-entry" }, "", "/governance#members");
+  render();
+  expect(container.querySelector("table[aria-label='Governance members']")).not.toBeNull();
+  act(() => {
+    window.history.replaceState({ key: "governance-entry" }, "", "/governance#proposals");
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+  });
+  expect(container.querySelector("table[aria-label='Governance proposals']")).not.toBeNull();
+});
+
 it("cycles proposal sort descending, ascending, then omitted and starts another column descending", () => {
   render();
   expect(lastProposalRequest()).not.toHaveProperty("sort");
@@ -408,9 +428,12 @@ it("supports mainnet and testnet, remounts the network's sort and page, and make
 
   mockNetwork = { currentNetwork: { chainId: "mainnet" }, isCustomNetwork: false };
   render();
+  // The URL hash keeps the tab across a network switch; sort and page reset.
+  expect(container.querySelector("table[aria-label='Governance members']")).not.toBeNull();
+  expect(container.querySelector("th[aria-sort='descending']")).toBeNull();
+  click("button[aria-pressed='false']");
   expect(container.querySelector("table[aria-label='Governance proposals']")).not.toBeNull();
   expect(lastProposalRequest()).toEqual({ page: 1, limit: 40 });
-  expect(container.querySelector("th[aria-sort='descending']")).toBeNull();
   expect(container.querySelector<HTMLInputElement>("input[type=search]")?.value).toBe("");
   act(() => void jest.advanceTimersByTime(300));
   expect(lastProposalRequest()).toEqual({ page: 1, limit: 40 });

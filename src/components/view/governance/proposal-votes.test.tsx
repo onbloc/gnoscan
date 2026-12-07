@@ -77,6 +77,30 @@ const render = (votes: GovernanceVote[], isError = false) => {
   );
 };
 
+it("writes #votes to the URL when the Votes tab is clicked", () => {
+  window.history.replaceState({ key: "proposal-entry" }, "", "/governance/20?chainId=mainnet");
+  render([vote]);
+  act(() => container.querySelector<HTMLElement>("#proposal-votes-tab")!.click());
+  expect(window.location.pathname + window.location.search + window.location.hash).toBe(
+    "/governance/20?chainId=mainnet#votes",
+  );
+});
+
+it("scrolls to the Votes tab for a #votes deep link", () => {
+  const scrollIntoView = jest.fn();
+  Object.assign(Element.prototype, { scrollIntoView });
+  Object.assign(globalThis, {
+    ResizeObserver: jest.fn(() => ({ observe: jest.fn(), disconnect: jest.fn() })),
+  });
+  window.sessionStorage.clear();
+  window.history.replaceState({ key: "deep-link-entry" }, "", "/governance/20#votes");
+  // Element has no layout in jsdom: report it away from the viewport top.
+  jest.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({ top: 500 } as DOMRect);
+  render([vote]);
+  expect(scrollIntoView).toHaveBeenCalledWith({ block: "start" });
+  jest.restoreAllMocks();
+});
+
 it("keeps an unresolved voter unlinked and suppresses both transaction and time when no transaction was found", () => {
   render([vote]);
   const cells = container.querySelectorAll("tbody td");
