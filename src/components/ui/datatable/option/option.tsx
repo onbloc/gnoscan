@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import theme, { PaletteKeyType } from "@/styles/theme";
 import styled, { css } from "styled-components";
-import { media } from "@/common/values/ui.constant";
+import { media, supports } from "@/common/values/ui.constant";
 import { Header } from "../header";
 
 export interface Option<T> {
@@ -64,11 +64,13 @@ export const ColumnOption = styled.div<{ options: Option<any> }>`
     }
 
     ${media.NOT_DESKTOP} {
-      // The grid sizes the columns on mobile; the three ampersands beat the width rules of the cells that extend this.
-      &&& {
-        width: auto;
-        min-width: 0;
-        max-width: none;
+      ${supports.SUBGRID} {
+        // The grid sizes the columns on mobile; the three ampersands beat the width rules of the cells that extend this.
+        &&& {
+          width: auto;
+          min-width: 0;
+          max-width: none;
+        }
       }
     }
   }
@@ -77,9 +79,11 @@ export const ColumnOption = styled.div<{ options: Option<any> }>`
 // The rows of the datatable join the column tracks of the table on mobile.
 export const subgridRow = css`
   ${media.NOT_DESKTOP} {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
+    ${supports.SUBGRID} {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+    }
   }
 `;
 

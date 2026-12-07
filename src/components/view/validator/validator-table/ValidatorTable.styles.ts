@@ -1,5 +1,5 @@
 import { ValidatorStatus } from "@/models/api/validator/validator-model";
-import { media } from "@/common/values/ui.constant";
+import { media, supports } from "@/common/values/ui.constant";
 import theme from "@/styles/theme";
 import { mobileTableHeaderFontCss } from "@/styles/css/table-header";
 import styled, { css } from "styled-components";
@@ -31,17 +31,21 @@ export const Container = styled.div`
 // Below desktop the columns fit their content, so the table becomes a grid whose rows share the column tracks.
 const subgridRow = css`
   ${media.NOT_DESKTOP} {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
+    ${supports.SUBGRID} {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+    }
   }
 `;
 
 const fitContent = css`
   ${media.NOT_DESKTOP} {
-    width: auto;
-    min-width: 0;
-    max-width: none;
+    ${supports.SUBGRID} {
+      width: auto;
+      min-width: 0;
+      max-width: none;
+    }
   }
 `;
 
@@ -51,11 +55,13 @@ export const Table = styled.div`
   min-width: 1146px;
 
   ${media.NOT_DESKTOP} {
-    display: grid;
-    grid-template-columns: var(--cols);
-    width: max-content;
-    min-width: 100%;
-    justify-content: space-between;
+    ${supports.SUBGRID} {
+      display: grid;
+      grid-template-columns: var(--cols);
+      width: max-content;
+      min-width: 100%;
+      justify-content: space-between;
+    }
   }
 `;
 

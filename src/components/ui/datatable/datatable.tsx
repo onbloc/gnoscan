@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect, useRef } from "react";
 import styled from "styled-components";
-import { media } from "@/common/values/ui.constant";
+import { media, supports } from "@/common/values/ui.constant";
 import { useRecoilValue } from "recoil";
 import { themeState } from "@/states/theme";
 import { DatatableData, DatatableHeader } from ".";
@@ -115,18 +115,20 @@ const Container = styled.div<{ maxWidth?: number }>`
 
     // Below desktop the columns fit their content instead of keeping their fixed widths, like a plain table.
     ${media.NOT_DESKTOP} {
-      .scroll-wrapper {
-        display: grid;
-        grid-template-columns: var(--cols);
-        width: max-content;
-        min-width: 100%;
-        // A table narrower than its card spreads its columns over the card.
-        justify-content: space-between;
-      }
+      ${supports.SUBGRID} {
+        .scroll-wrapper {
+          display: grid;
+          grid-template-columns: var(--cols);
+          width: max-content;
+          min-width: 100%;
+          // A table narrower than its card spreads its columns over the card.
+          justify-content: space-between;
+        }
 
-      .loading-wrapper,
-      .no-content-wrapper {
-        grid-column: 1 / -1;
+        .loading-wrapper,
+        .no-content-wrapper {
+          grid-column: 1 / -1;
+        }
       }
     }
 
