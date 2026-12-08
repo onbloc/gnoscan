@@ -3,7 +3,6 @@ import { media, supports } from "@/common/values/ui.constant";
 import theme from "@/styles/theme";
 import { mobileTableHeaderFontCss } from "@/styles/css/table-header";
 import styled, { css } from "styled-components";
-import { openRightEdgeCss } from "@/styles/css/open-right-edge";
 
 export const Card = styled.div`
   display: flex;
@@ -12,7 +11,6 @@ export const Card = styled.div`
   background-color: ${({ theme }) => theme.colors.base};
   border-radius: 10px;
   overflow: hidden;
-  ${openRightEdgeCss};
 `;
 
 export const Container = styled.div`

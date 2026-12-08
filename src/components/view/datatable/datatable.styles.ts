@@ -1,7 +1,5 @@
 import styled from "styled-components";
 
-import { openRightEdgeCss } from "@/styles/css/open-right-edge";
-
 // Table on its own card with the view more button inside the card
 export const CardTableContainer = styled.div`
   & {
@@ -13,7 +11,6 @@ export const CardTableContainer = styled.div`
     background-color: ${({ theme }) => theme.colors.base};
     padding-bottom: 24px;
     border-radius: 10px;
-    ${openRightEdgeCss};
 
     .button-wrapper {
       display: flex;
