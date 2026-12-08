@@ -1,6 +1,5 @@
 import React from "react";
 import styled from "styled-components";
-import { openRightEdgeCss } from "@/styles/css/open-right-edge";
 
 import Datatable, { DatatableOption } from "@/components/ui/datatable";
 import { DatatableItem } from "@/components/view/datatable";
@@ -175,7 +174,6 @@ const Container = styled.div`
   overflow: hidden;
   border-radius: 10px;
   background-color: ${({ theme }) => theme.colors.base};
-  ${openRightEdgeCss};
 
   & > div:first-child {
     padding: var(--table-y) var(--table-x) 0;
