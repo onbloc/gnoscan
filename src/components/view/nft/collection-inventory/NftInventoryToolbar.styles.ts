@@ -31,7 +31,7 @@ export const SearchBox = styled.label`
   background-color: ${({ theme }) => theme.colors.surface};
   border-radius: 8px;
 
-  :focus-within {
+  &:focus-within {
     outline: 2px solid ${({ theme }) => theme.colors.blue};
     outline-offset: 2px;
   }
@@ -167,7 +167,7 @@ export const OwnerButton = styled.button`
   white-space: nowrap;
   text-align: left;
 
-  ::after {
+  &::after {
     content: "▾";
     position: absolute;
     right: 12px;
