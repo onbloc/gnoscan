@@ -125,7 +125,7 @@ export const StandardNetworkTransactionListTable = ({
         return data.messageCount > 1 ? (
           <DatatableItem.HasLink text="More" path={`/transactions/details?txhash=${data?.txHash || ""}`} />
         ) : (
-          <DatatableItem.StandardNetworkAmount data={data?.amount || {}} />
+          <DatatableItem.StandardNetworkAmount data={data.amount} />
         );
       })
       .build();

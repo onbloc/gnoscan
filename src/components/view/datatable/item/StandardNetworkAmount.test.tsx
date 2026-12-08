@@ -1,40 +1,66 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ThemeProvider } from "styled-components";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QUERY_KEY } from "@/common/react-query/query-keys";
 import theme from "@/styles/theme";
-import { useTokenMetaAmount } from "@/common/hooks/tokens/use-token-meta-amount";
+import type { Amount } from "@/types/data-type";
 import { StandardNetworkAmount } from "./StandardNetworkAmount";
 
-jest.mock("@/common/hooks/tokens/use-token-meta-amount", () => ({
-  useTokenMetaAmount: jest.fn(),
+const DENOM = "gno.land/r/demo/token";
+const mockTokenRepository = { getTokenMetaByPath: jest.fn() };
+let mockHasTokenRepository = true;
+
+jest.mock("@/common/hooks/provider/use-service-provider", () => ({
+  useServiceProvider: () => ({ apiTokenRepository: mockHasTokenRepository ? mockTokenRepository : null }),
+}));
+jest.mock("@/common/hooks/provider/use-network-provider", () => ({
+  useNetworkProvider: () => ({ currentNetwork: { chainId: "test-chain" } }),
 }));
 
-const mockUseTokenMetaAmount = jest.mocked(useTokenMetaAmount);
+beforeEach(() => {
+  mockHasTokenRepository = true;
+});
+
+function renderAmount(data?: Amount, client = new QueryClient()) {
+  try {
+    return renderToStaticMarkup(
+      <QueryClientProvider client={client}>
+        <ThemeProvider theme={{ colors: theme.lightTheme, fonts: theme.fonts, device: theme.device }}>
+          <StandardNetworkAmount data={data} />
+        </ThemeProvider>
+      </QueryClientProvider>,
+    ).replace(/<[^>]*>/g, "");
+  } finally {
+    client.clear();
+  }
+}
 
 it("shows a dash for zero transfers even while token metadata is loading", () => {
-  mockUseTokenMetaAmount.mockReturnValue({ amount: null, isLoading: true, isFetched: false });
-
   for (const value of ["0", "0.000000", "0e18"]) {
-    const html = renderToStaticMarkup(
-      <ThemeProvider theme={{ colors: theme.lightTheme, fonts: theme.fonts, device: theme.device }}>
-        <StandardNetworkAmount data={{ value, denom: "gno.land/r/demo/token" }} />
-      </ThemeProvider>,
-    );
-    expect(html.replace(/<[^>]*>/g, "")).toBe("-");
+    expect(renderAmount({ value, denom: DENOM })).toBe("-");
   }
 });
 
+it.each(["", "  "])("shows an unknown amount when the denomination is %j", denom => {
+  expect(renderAmount({ value: "123", denom })).toBe("—");
+});
+
+it("shows an unknown amount when the transaction has no amount", () => {
+  expect(renderAmount()).toBe("—");
+});
+
+it("keeps the known denomination visible when there is no token metadata repository", () => {
+  mockHasTokenRepository = false;
+
+  expect(renderAmount({ value: "123", denom: DENOM })).toBe(`123${DENOM}`);
+});
+
 it("does not hide a nonzero transfer when its display amount rounds to zero", () => {
-  mockUseTokenMetaAmount.mockReturnValue({
-    amount: { value: "0.000000", denom: "TOKEN" },
-    isLoading: false,
-    isFetched: true,
+  const client = new QueryClient();
+  client.setQueryData(["test-chain", QUERY_KEY.getTokenMetaByPath, DENOM], {
+    data: { symbol: "TOKEN", decimals: 7 },
   });
 
-  const html = renderToStaticMarkup(
-    <ThemeProvider theme={{ colors: theme.lightTheme, fonts: theme.fonts, device: theme.device }}>
-      <StandardNetworkAmount data={{ value: "1", denom: "gno.land/r/demo/token" }} />
-    </ThemeProvider>,
-  );
-  expect(html.replace(/<[^>]*>/g, "")).toBe("0.000000TOKEN");
+  expect(renderAmount({ value: "1", denom: DENOM }, client)).toBe("0.000000TOKEN");
 });
