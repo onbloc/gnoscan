@@ -1,12 +1,15 @@
 import { useState } from "react";
 
 /**
- * Page of the rows on screen. `page` moves at once, but the rows of the previous page stay until the next one loads,
- * so anything numbered by page (rank, message number) must use this instead of `page`.
+ * Page of the rows on screen. A request without data must not replace the last page with rows:
+ * TanStack Query can reuse those rows as placeholder data after an intervening failure.
  */
-export const useShownPage = (page: number, isPlaceholderData: boolean) => {
+export const useShownPage = (
+  page: number,
+  { data, isPlaceholderData }: { data: unknown; isPlaceholderData: boolean },
+) => {
   const [shown, setShown] = useState(page);
-  if (!isPlaceholderData && shown !== page) setShown(page);
+  if (data !== undefined && !isPlaceholderData && shown !== page) setShown(page);
 
   return isPlaceholderData ? shown : page;
 };

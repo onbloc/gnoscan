@@ -5,9 +5,10 @@ import { act } from "react-dom/test-utils";
 
 import { useShownPage } from "./use-shown-page";
 
+const data = { items: ["row"] };
 let shown: number;
 const Probe = ({ page, isPlaceholderData }: { page: number; isPlaceholderData: boolean }) => {
-  shown = useShownPage(page, isPlaceholderData);
+  shown = useShownPage(page, { data, isPlaceholderData });
   return null;
 };
 
