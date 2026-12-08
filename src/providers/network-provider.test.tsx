@@ -409,7 +409,9 @@ it.each(["proposals", "members"])("restores A's %s history after detail replace 
   const state = readHistoryEntryState(HISTORY_NAME, null, "list-A");
   const pageName = `governance-${tab}:A:page`;
   const page = readHistoryEntryState(pageName, null, "list-A");
-  expect(state).toMatchObject({ network: "A", tab, searchValue: "halt", keyword: "halt" });
+  expect(state).toMatchObject({ network: "A", searchValue: "halt", keyword: "halt" });
+  // The tab lives in the URL hash, not in the saved entry state.
+  expect(state).not.toHaveProperty("tab");
   expect(page).toMatchObject({ page: 3 });
   const detailUrl = latest.network.getUrlWithNetwork("/governance/20#overview");
   navigation.visit(detailUrl);
@@ -438,6 +440,8 @@ it.each(["proposals", "members"])("restores A's %s history after detail replace 
   expect(writes.mock.calls.some(([key, value]) => key.includes("list-A") && value.includes('"network":"B"'))).toBe(
     false,
   );
+  expect(window.location.hash).toBe(tab === "members" ? "#members" : "");
+  expect(container.querySelector(`table[aria-label='Governance ${tab}']`)).not.toBeNull();
   if (tab === "proposals") {
     expect(container.querySelector<HTMLInputElement>("input[type=search]")?.value).toBe("halt");
     expect(container.querySelector("th[aria-sort=descending]")?.textContent).toContain("ID");
