@@ -31,7 +31,15 @@ jest.mock("@/common/hooks/provider/use-network-provider", () => ({
 jest.mock("@/common/hooks/use-network", () => ({
   useNetwork: () => ({ getUrlWithNetwork: (path: string) => `${path}?chainId=${mockNetwork.currentNetwork?.chainId}` }),
 }));
-jest.mock("next/router", () => ({ useRouter: () => ({ push: mockPush }) }));
+const mockRouterListeners = new Map<string, Set<() => void>>();
+const mockRouterEvents = {
+  on: (event: string, listener: () => void) => {
+    if (!mockRouterListeners.has(event)) mockRouterListeners.set(event, new Set());
+    mockRouterListeners.get(event)!.add(listener);
+  },
+  off: (event: string, listener: () => void) => mockRouterListeners.get(event)?.delete(listener),
+};
+jest.mock("next/router", () => ({ useRouter: () => ({ push: mockPush, events: mockRouterEvents }) }));
 jest.mock("next/link", () => ({
   __esModule: true,
   default: ({ children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => <a {...props}>{children}</a>,
@@ -123,6 +131,7 @@ const changeSearch = (value: string) => {
 beforeAll(() => Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true }));
 beforeEach(() => {
   jest.clearAllMocks();
+  mockRouterListeners.clear();
   jest.useFakeTimers();
   window.sessionStorage.clear();
   window.history.replaceState({ key: "governance-entry" }, "", "/governance");
@@ -159,6 +168,35 @@ it("opens the tab named in the URL hash over the saved tab and follows hash chan
   expect(container.querySelector("table[aria-label='Governance members']")).not.toBeNull();
   act(() => {
     window.history.replaceState({ key: "governance-entry" }, "", "/governance#proposals");
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+  });
+  expect(container.querySelector("table[aria-label='Governance proposals']")).not.toBeNull();
+});
+
+it("follows Next.js hash navigation to a new history entry", () => {
+  render();
+  act(() => {
+    window.history.pushState({ key: "pushed-entry" }, "", "/governance#members");
+    mockRouterListeners.get("hashChangeComplete")?.forEach(listener => listener());
+  });
+  expect(container.querySelector("table[aria-label='Governance members']")).not.toBeNull();
+});
+
+it("restores the earlier entry's tab when Back returns to a URL without a tab hash", () => {
+  window.history.replaceState({ key: "entry-a" }, "", "/governance?chainId=mainnet");
+  render();
+  expect(container.querySelector("table[aria-label='Governance proposals']")).not.toBeNull();
+
+  act(() => {
+    window.history.pushState({ key: "entry-b" }, "", "/governance?chainId=mainnet");
+    mockRouterListeners.get("routeChangeComplete")?.forEach(listener => listener());
+  });
+  selectMembers();
+  expect(window.location.hash).toBe("#members");
+  expect(container.querySelector("table[aria-label='Governance members']")).not.toBeNull();
+
+  act(() => {
+    window.history.replaceState({ key: "entry-a" }, "", "/governance?chainId=mainnet");
     window.dispatchEvent(new HashChangeEvent("hashchange"));
   });
   expect(container.querySelector("table[aria-label='Governance proposals']")).not.toBeNull();

@@ -5,6 +5,16 @@ import { createRoot, Root } from "react-dom/client";
 
 import { useHashTab } from "./use-hash-tab";
 
+const mockListeners = new Map<string, Set<() => void>>();
+const mockEvents = {
+  on: (event: string, listener: () => void) => {
+    if (!mockListeners.has(event)) mockListeners.set(event, new Set());
+    mockListeners.get(event)!.add(listener);
+  },
+  off: (event: string, listener: () => void) => mockListeners.get(event)?.delete(listener),
+};
+jest.mock("next/router", () => ({ useRouter: () => ({ events: mockEvents }) }));
+
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 const TABS = ["proposals", "members"] as const;
@@ -28,6 +38,7 @@ const current = () => container.querySelector("span")!.textContent;
 const mount = () => act(() => root.render(<Probe />));
 
 beforeEach(() => {
+  mockListeners.clear();
   window.history.replaceState(null, "", "/governance?chainId=mainnet");
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -69,4 +80,21 @@ it("follows hash changes after mount", () => {
     window.dispatchEvent(new HashChangeEvent("hashchange"));
   });
   expect(current()).toBe("members");
+});
+
+it.each(["hashChangeComplete", "routeChangeComplete"])("follows Next.js %s without a native hashchange", event => {
+  mount();
+  act(() => {
+    window.history.pushState({}, "", "/governance?chainId=mainnet#members");
+    mockListeners.get(event)?.forEach(listener => listener());
+  });
+  expect(current()).toBe("members");
+});
+
+it("stops listening to router events on unmount", () => {
+  mount();
+  act(() => root.unmount());
+  expect(mockListeners.get("hashChangeComplete")?.size ?? 0).toBe(0);
+  expect(mockListeners.get("routeChangeComplete")?.size ?? 0).toBe(0);
+  root = createRoot(container);
 });
