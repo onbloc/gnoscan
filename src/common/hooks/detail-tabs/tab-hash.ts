@@ -11,7 +11,7 @@ export function toTabHash(tabName: string): string {
  * Only the segment before the first "&" names the tab; the rest carries tab parameters
  * (e.g. "#inventory&tokenId=1011").
  */
-export function findTabByHash(hash: string, tabNames: string[]): string | null {
+export function findTabByHash(hash: string, tabNames: readonly string[]): string | null {
   const target = hash.replace(/^#/, "").split("&")[0].toLowerCase();
   if (!target) return null;
   return tabNames.find(tabName => toTabHash(tabName) === target) ?? null;
