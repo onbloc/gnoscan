@@ -35,8 +35,9 @@ export const usePagedList = <TResponse extends PagedResponse, TParams>(
 ) => {
   const pageSize = params.limit ?? DEFAULT_LIST_ITEMS_SIZE;
   const [page, setPage] = useListPagination(name, scope);
-  const { data, isFetched, isPlaceholderData } = useQuery({ ...params, page } as TParams, options);
-  const shownPage = useShownPage(page, isPlaceholderData);
+  const result = useQuery({ ...params, page } as TParams, options);
+  const { data, isFetched, isPlaceholderData } = result;
+  const shownPage = useShownPage(page, result);
 
   const pagination: ListPaginationProps = {
     page,
