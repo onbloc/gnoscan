@@ -42,12 +42,22 @@ it("shows a dash for zero transfers even while token metadata is loading", () =>
   }
 });
 
-it.each(["", "  "])("shows an unknown amount when the denomination is %j", denom => {
-  expect(renderAmount({ value: "123", denom })).toBe("—");
+it.each(["", "  "])("shows a dash when the denomination is %j", denom => {
+  expect(renderAmount({ value: "123", denom })).toBe("-");
 });
 
-it("shows an unknown amount when the transaction has no amount", () => {
-  expect(renderAmount()).toBe("—");
+it("shows a dash when the transaction has no amount", () => {
+  expect(renderAmount()).toBe("-");
+});
+
+it("shows a dash for a zero amount without a denomination", () => {
+  expect(renderAmount({ value: "0", denom: "" })).toBe("-");
+});
+
+it("shows a skeleton instead of the raw amount while token metadata is loading", () => {
+  mockTokenRepository.getTokenMetaByPath.mockReturnValue(new Promise(() => undefined));
+
+  expect(renderAmount({ value: "123", denom: DENOM })).toBe("");
 });
 
 it("keeps the known denomination visible when there is no token metadata repository", () => {

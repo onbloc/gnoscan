@@ -15,9 +15,8 @@ interface Props {
 export const StandardNetworkAmount = ({ data, maxSize = "p4", minSize = "body1" }: Props) => {
   const { amount, isLoading } = useTokenMetaAmount(data);
 
-  if (!data || !amount) return <span>—</span>;
-
-  if (new BigNumber(data.value).isZero()) {
+  // Zero and unavailable amounts share the placeholder, like AmountBadge on the detail page.
+  if (!data || !amount || new BigNumber(data.value).isZero()) {
     return <span>-</span>;
   }
 
