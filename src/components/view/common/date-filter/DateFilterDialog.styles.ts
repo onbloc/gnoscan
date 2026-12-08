@@ -39,7 +39,7 @@ export const DateInput = styled.input<{ $dark: boolean }>`
     background-color 0.15s ease;
   ${({ theme }) => theme.fonts.p4};
 
-  :focus {
+  &:focus {
     border-color: ${({ theme }) => theme.colors.blue};
     background-color: ${({ theme }) => theme.colors.surface};
   }
