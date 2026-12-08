@@ -44,7 +44,7 @@ export const ExcludeMark = styled.span`
   border-radius: 50%;
   background-color: ${({ theme }) => theme.colors.failed};
 
-  ::after {
+  &::after {
     content: "";
     position: absolute;
     top: 50%;
@@ -91,7 +91,7 @@ export const ChipRemove = styled.button`
   line-height: 1;
   cursor: pointer;
 
-  :hover {
+  &:hover {
     background-color: ${({ theme }) => theme.colors.dimmed100};
     color: ${({ theme }) => theme.colors.primary};
   }
@@ -151,7 +151,7 @@ export const CloseButton = styled.button`
   background: transparent;
   cursor: pointer;
 
-  :hover {
+  &:hover {
     background-color: ${({ theme }) => theme.colors.dimmed50};
   }
 
@@ -195,7 +195,7 @@ export const SearchBox = styled.label`
     border-color 0.15s ease,
     background-color 0.15s ease;
 
-  :focus-within {
+  &:focus-within {
     border-color: ${({ theme }) => theme.colors.blue};
     background-color: ${({ theme }) => theme.colors.surface};
   }
@@ -209,7 +209,7 @@ export const SearchBox = styled.label`
     border: 0;
     outline: none;
 
-    ::placeholder {
+    &::placeholder {
       color: ${({ theme }) => theme.colors.tertiary};
     }
   }
@@ -289,7 +289,7 @@ export const Option = styled.label<{ $disabled?: boolean }>`
   opacity: ${({ $disabled }) => ($disabled ? 0.4 : 1)};
   transition: background-color 0.15s ease;
 
-  :hover {
+  &:hover {
     background-color: ${({ theme, $disabled }) => ($disabled ? "transparent" : theme.colors.dimmed50)};
   }
 
@@ -304,20 +304,20 @@ export const Option = styled.label<{ $disabled?: boolean }>`
     appearance: none;
     cursor: inherit;
 
-    :checked {
+    &:checked {
       border-color: ${({ theme }) => theme.colors.blue};
       background-color: ${({ theme }) => theme.colors.blue};
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 6.5l2.5 2.5 4.5-5' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     }
 
     // Some labels are unchecked.
-    :indeterminate {
+    &:indeterminate {
       border-color: ${({ theme }) => theme.colors.blue};
       background-color: ${({ theme }) => theme.colors.blue};
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 6h6' stroke='white' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
     }
 
-    :focus-visible {
+    &:focus-visible {
       outline: 2px solid ${({ theme }) => theme.colors.blue};
       outline-offset: 2px;
     }
@@ -369,7 +369,7 @@ export const ClearButton = styled.button`
   ${({ theme }) => theme.fonts.p4};
   cursor: pointer;
 
-  :hover {
+  &:hover {
     background-color: ${({ theme }) => theme.colors.dimmed50};
     color: ${({ theme }) => theme.colors.primary};
   }
@@ -387,11 +387,11 @@ export const ApplyButton = styled.button`
   cursor: pointer;
   transition: filter 0.15s ease;
 
-  :hover:enabled {
+  &:hover:enabled {
     filter: brightness(0.92);
   }
 
-  :disabled {
+  &:disabled {
     opacity: 0.4;
     cursor: not-allowed;
   }
