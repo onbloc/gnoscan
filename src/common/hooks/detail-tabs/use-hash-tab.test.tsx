@@ -18,14 +18,12 @@ jest.mock("next/router", () => ({ useRouter: () => ({ events: mockEvents }) }));
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 const TABS = ["proposals", "members"] as const;
-type Tab = (typeof TABS)[number];
 
 let container: HTMLDivElement;
 let root: Root;
 
 const Probe = () => {
-  const [tab, setTab] = React.useState<Tab>("proposals");
-  const select = useHashTab(TABS, setTab);
+  const [tab, select] = useHashTab(TABS, "proposals");
   return (
     <>
       <span>{tab}</span>
@@ -97,4 +95,15 @@ it("stops listening to router events on unmount", () => {
   expect(mockListeners.get("hashChangeComplete")?.size ?? 0).toBe(0);
   expect(mockListeners.get("routeChangeComplete")?.size ?? 0).toBe(0);
   root = createRoot(container);
+});
+
+it("falls back to the default tab when the hash is removed", () => {
+  window.history.replaceState(null, "", "/governance?chainId=mainnet#members");
+  mount();
+  expect(current()).toBe("members");
+  act(() => {
+    window.history.replaceState(null, "", "/governance?chainId=mainnet");
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+  });
+  expect(current()).toBe("proposals");
 });

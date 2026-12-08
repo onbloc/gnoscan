@@ -1,42 +1,43 @@
-import { useCallback, useEffect, useReducer } from "react";
+import { useCallback, useReducer, useSyncExternalStore } from "react";
 import { useRouter } from "next/router";
 
 import { findTabByHash, writeTabHash } from "./tab-hash";
 
+const getHash = () => window.location.hash;
+const getServerHash = () => "";
+
 /**
- * Keeps a tab in sync with the URL hash: the hash tab opens on mount and after any hash or route change
- * (native hashchange, Next.js hash navigation, Back/Forward), and the returned `selectTab` selects a tab
- * and writes its hash. `tabs` must be a stable list of tab names.
- *
- * A change only re-renders; the hash is applied after that render so `setTab` is bound to the current
- * history entry. When the hash names no tab (e.g. Back to an entry without one), the re-render lets
- * history-entry state restore that entry's saved tab.
+ * A tab kept in the URL hash. The hash is the source of truth: the tab it names shows on mount and after
+ * any hash or route change (native hashchange, Next.js hash navigation, Back/Forward), and `defaultTab`
+ * shows when the hash names none. Nothing is saved per history entry, so entries that share a
+ * `history.state.key` (e.g. a typed "#members" next to the hashless URL) still show their own tab.
+ * `selectTab` selects a tab and writes its hash without a new history entry.
+ * `tabs` must be a stable list of tab names.
  */
-export function useHashTab<T extends string>(tabs: readonly T[], setTab: (tab: T) => void) {
+export function useHashTab<T extends string>(tabs: readonly T[], defaultTab: T) {
   const { events } = useRouter();
-  const [syncCount, sync] = useReducer((count: number) => count + 1, 0);
-
-  useEffect(() => {
-    window.addEventListener("hashchange", sync);
-    events.on("routeChangeComplete", sync);
-    events.on("hashChangeComplete", sync);
-    return () => {
-      window.removeEventListener("hashchange", sync);
-      events.off("routeChangeComplete", sync);
-      events.off("hashChangeComplete", sync);
-    };
-  }, [events]);
-
-  useEffect(() => {
-    const hashTab = findTabByHash(window.location.hash, tabs);
-    if (hashTab) setTab(hashTab as T);
-  }, [tabs, setTab, syncCount]);
-
-  return useCallback(
-    (tab: T) => {
-      setTab(tab);
-      writeTabHash(tab);
+  const [, rerender] = useReducer((count: number) => count + 1, 0);
+  const subscribe = useCallback(
+    (notify: () => void) => {
+      window.addEventListener("hashchange", notify);
+      events.on("routeChangeComplete", notify);
+      events.on("hashChangeComplete", notify);
+      return () => {
+        window.removeEventListener("hashchange", notify);
+        events.off("routeChangeComplete", notify);
+        events.off("hashChangeComplete", notify);
+      };
     },
-    [setTab],
+    [events],
   );
+  // The server and hydration render see no hash, so they match the default tab.
+  const hash = useSyncExternalStore(subscribe, getHash, getServerHash);
+
+  // replaceState emits no event, so re-render to read the hash just written.
+  const selectTab = useCallback((tab: T) => {
+    writeTabHash(tab);
+    rerender();
+  }, []);
+
+  return [(findTabByHash(hash, tabs) as T | null) ?? defaultTab, selectTab] as const;
 }

@@ -30,7 +30,6 @@ const GOVERNANCE_TABS = ["proposals", "members"] as const;
 
 interface GovernanceListState {
   network: string | undefined;
-  tab: "proposals" | "members";
   proposalsSort: GovernanceSort<"id" | "status"> | null;
   membersSort: GovernanceSort<"tier" | "power"> | null;
   searchValue: string;
@@ -142,17 +141,13 @@ const GovernanceList = () => {
   const { currentNetwork } = useNetworkProvider();
   const network = currentNetwork?.chainId;
   const initialState = React.useMemo<GovernanceListState>(
-    () => ({ network, tab: "proposals", proposalsSort: null, membersSort: null, searchValue: "", keyword: "" }),
+    () => ({ network, proposalsSort: null, membersSort: null, searchValue: "", keyword: "" }),
     [network],
   );
   const [listState, setListState] = useHistoryEntryState("governance:list", initialState);
-  const setTab = React.useCallback(
-    (next: GovernanceListState["tab"]) => setListState(previous => ({ ...previous, tab: next })),
-    [setListState],
-  );
-  const selectTab = useHashTab(GOVERNANCE_TABS, setTab);
+  const [tab, selectTab] = useHashTab(GOVERNANCE_TABS, "proposals");
   const networkChanged = network !== undefined && listState.network !== network;
-  const { tab, proposalsSort, membersSort, searchValue = "", keyword = "" } = networkChanged ? initialState : listState;
+  const { proposalsSort, membersSort, searchValue = "", keyword = "" } = networkChanged ? initialState : listState;
   // Seed the restored query while a pending search resumes its debounce.
   const debouncedKeyword = useDebounce(searchValue.trim(), 300, keyword);
   const proposalScope = `${proposalsSort?.field ?? "none"}:${proposalsSort?.order ?? "none"}:${keyword}`;
