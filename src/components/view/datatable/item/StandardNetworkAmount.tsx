@@ -7,7 +7,7 @@ import { AmountText } from "@/components/ui/text/amount-text";
 import { SkeletonBar } from "@/components/ui/loading/skeleton-bar";
 
 interface Props {
-  data: Amount;
+  data?: Amount;
   maxSize?: FontsType;
   minSize?: FontsType;
 }
@@ -15,7 +15,8 @@ interface Props {
 export const StandardNetworkAmount = ({ data, maxSize = "p4", minSize = "body1" }: Props) => {
   const { amount, isLoading } = useTokenMetaAmount(data);
 
-  if (new BigNumber(data?.value).isZero()) {
+  // Zero and unavailable amounts share the placeholder, like AmountBadge on the detail page.
+  if (!data || !amount || new BigNumber(data.value).isZero()) {
     return <span>-</span>;
   }
 
@@ -23,5 +24,5 @@ export const StandardNetworkAmount = ({ data, maxSize = "p4", minSize = "body1" 
     return <SkeletonBar width={80} />;
   }
 
-  return <AmountText value={amount?.value || "0"} denom={amount?.denom || ""} maxSize={maxSize} minSize={minSize} />;
+  return <AmountText value={amount.value || "0"} denom={amount.denom} maxSize={maxSize} minSize={minSize} />;
 };

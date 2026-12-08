@@ -39,7 +39,6 @@ const mockBackendMeta = (data?: { symbol?: string; decimals?: number }) =>
   mockUseGetTokenMetaByPath.mockReturnValue({
     data: data ? { data } : undefined,
     isLoading: false,
-    isFetched: true,
   } as never);
 
 const renderAmount = (value = "300000000000") => {
@@ -95,7 +94,7 @@ it("converts a native ugnot amount without calling the token meta API", () => {
   };
   renderToStaticMarkup(<Probe />);
 
-  expect(result).toEqual({ amount: { value: "332000000", denom: "UGNOT" }, isLoading: false, isFetched: true });
+  expect(result).toEqual({ amount: { value: "332000000", denom: "UGNOT" }, isLoading: false });
   expect(mockToGNOTAmount).toHaveBeenCalledWith("332000000", "ugnot");
   expect(mockUseGetTokenMetaByPath).toHaveBeenCalledWith("", { retry: retryTokenMetaRequest });
 });
