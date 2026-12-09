@@ -358,9 +358,7 @@ export const GovernanceMemberTable = ({ members, sort, onSort, error }: MemberTa
           <th scope="col">Member</th>
           <SortHeader label="Voting Power" field="power" sort={sort} onSort={onSort} />
           <th scope="col">Votes Cast</th>
-          <th scope="col" className="right">
-            Proposed
-          </th>
+          <th scope="col">Proposed</th>
         </tr>
       </thead>
       <tbody aria-busy={members === undefined && !error}>
@@ -404,7 +402,7 @@ export const GovernanceMemberTable = ({ members, sort, onSort, error }: MemberTa
                   </small>
                 </S.MemberVotes>
               </td>
-              <td className="right">{formatGovernanceNumber(member.proposalsAuthored)}</td>
+              <td>{formatGovernanceNumber(member.proposalsAuthored)}</td>
             </tr>
           ))
         )}
