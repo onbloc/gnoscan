@@ -4,7 +4,13 @@ import styled from "styled-components";
 import { media } from "@/common/values/ui.constant";
 import { mobileTableHeaderFontCss } from "@/styles/css/table-header";
 
-import { findTabByHash, holdElementInView, markHoldHandled, writeTabHash } from "@/common/hooks/detail-tabs/tab-hash";
+import {
+  findTabByHash,
+  holdElementInView,
+  markHoldHandled,
+  toTabHash,
+  writeTabHash,
+} from "@/common/hooks/detail-tabs/tab-hash";
 import { formatGovernanceNumber } from "@/common/utils/governance-util";
 import { GovernanceVote } from "@/models/api/governance";
 import { DetailsContainer } from "@/components/ui/detail-page-common-styles";
@@ -43,7 +49,8 @@ const ProposalVotes = ({ votes, totalCount, isLoading, isError, onRetry, paginat
 
   return (
     <VotesSection>
-      <div className="tab-area" role="tablist" aria-label="Proposal details" ref={tabAreaRef}>
+      {/* The hash id lets native fragment navigation reach the tab when "#votes" opens on an already-mounted page. */}
+      <div className="tab-area" role="tablist" aria-label="Proposal details" ref={tabAreaRef} id={toTabHash(VOTES_TAB)}>
         <button
           type="button"
           className="tab-item"
