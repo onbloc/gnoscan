@@ -46,6 +46,8 @@ const FilterDialog = ({ filter, onApply, onClose }: FunctionFilterModalProps) =>
     isPlaceholderData,
   } = useGetTransactionFunctionNames({ keyword }, { placeholderData: keepPreviousData });
   const names = data?.items.map(item => item.name) ?? [];
+  // The list still belongs to the previous keyword until the debounced keyword catches up and its response arrives.
+  const isStale = isPlaceholderData || value.trim() !== (keyword ?? "");
 
   const isExclude = draft.mode === "exclude";
   const isAll = isExclude && draft.labels.length === 0;
@@ -137,8 +139,7 @@ const FilterDialog = ({ filter, onApply, onClose }: FunctionFilterModalProps) =>
             ) : (
               names.map(name => {
                 const checked = isFunctionChecked(draft, name);
-                // A retained list belongs to the previous keyword, so it cannot be picked from until the new one loads.
-                const disabled = isPlaceholderData || !canToggleFunction(draft, name);
+                const disabled = isStale || !canToggleFunction(draft, name);
                 return (
                   <li key={name}>
                     <S.Option $disabled={disabled}>

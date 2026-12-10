@@ -298,6 +298,28 @@ describe("FunctionFilter", () => {
     expect(optionBox("Transfer").disabled).toBe(true);
   });
 
+  it("locks the listed labels from the first keystroke until the response for the new keyword arrives", () => {
+    render(ALL_FUNCTIONS);
+    openModal();
+    const input = q<HTMLInputElement>("input[type=search]");
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "bur");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+
+    // Debounce window: the query key is unchanged, so the old labels are still listed.
+    expect(optionBox("Transfer").disabled).toBe(true);
+
+    act(() => void jest.advanceTimersByTime(300));
+    mockUseGetNames.mockReturnValue({ ...names("Burn"), isPlaceholderData: true });
+    render(ALL_FUNCTIONS);
+    expect(optionBox("Burn").disabled).toBe(true);
+
+    mockUseGetNames.mockReturnValue(names("Burn"));
+    render(ALL_FUNCTIONS);
+    expect(optionBox("Burn").disabled).toBe(false);
+  });
+
   it("tells a failed label request apart from an empty search", () => {
     mockUseGetNames.mockReturnValue({ data: undefined, isPending: false, isError: true });
     render(ALL_FUNCTIONS);
