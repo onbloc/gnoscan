@@ -67,7 +67,7 @@ export const TokenPathLink = styled.a`
   color: ${({ theme }) => theme.colors.gray300};
   transition: opacity 0.2s;
 
-  :hover {
+  &:hover {
     opacity: 0.6;
   }
 

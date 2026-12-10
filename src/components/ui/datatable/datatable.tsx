@@ -77,7 +77,7 @@ export const Datatable = <T extends { [key in string]: any }>({
 };
 
 const Container = styled.div<{ maxWidth?: number }>`
-  ::-webkit-scrollbar {
+  &::-webkit-scrollbar {
     width: 0px;
     display: none;
   }
@@ -158,6 +158,19 @@ const Container = styled.div<{ maxWidth?: number }>`
 
       circle {
         fill: ${({ theme }) => theme.colors.surface};
+      }
+    }
+
+    // The panel is transparent below desktop, so the spinner needs a color that contrasts with the card.
+    ${media.NOT_DESKTOP} {
+      .loading-wrapper {
+        stop {
+          stop-color: ${({ theme }) => theme.colors.base};
+        }
+
+        circle {
+          fill: ${({ theme }) => theme.colors.base};
+        }
       }
     }
 

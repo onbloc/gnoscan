@@ -47,7 +47,7 @@ const SkeletonBox = styled.div<ListBoxProps>`
           border-radius: 8px;
           padding: 10px;
           margin-bottom: 16px;
-          :nth-child(odd) {
+          &:nth-child(odd) {
             margin-right: 16px;
           }
         `}

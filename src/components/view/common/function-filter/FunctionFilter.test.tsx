@@ -286,6 +286,18 @@ describe("FunctionFilter", () => {
     expect(document.querySelectorAll("ul label")).toHaveLength(3);
   });
 
+  it("keeps the labels of the previous keyword from being picked while the new search loads", () => {
+    render(ALL_FUNCTIONS);
+    openModal();
+    expect(optionBox("Transfer").disabled).toBe(false);
+
+    mockUseGetNames.mockReturnValue({ ...names("Transfer", "Mint", "Swap"), isPlaceholderData: true });
+    act(() => void jest.advanceTimersByTime(300));
+    render(ALL_FUNCTIONS);
+
+    expect(optionBox("Transfer").disabled).toBe(true);
+  });
+
   it("tells a failed label request apart from an empty search", () => {
     mockUseGetNames.mockReturnValue({ data: undefined, isPending: false, isError: true });
     render(ALL_FUNCTIONS);

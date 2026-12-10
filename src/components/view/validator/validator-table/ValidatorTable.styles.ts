@@ -20,7 +20,7 @@ export const Container = styled.div`
   overflow-x: auto;
   padding: var(--table-y) var(--table-x);
 
-  ::-webkit-scrollbar {
+  &::-webkit-scrollbar {
     width: 0;
     display: none;
   }

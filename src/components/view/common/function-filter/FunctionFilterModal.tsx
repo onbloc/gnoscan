@@ -43,6 +43,7 @@ const FilterDialog = ({ filter, onApply, onClose }: FunctionFilterModalProps) =>
     data,
     isPending: isLoading,
     isError,
+    isPlaceholderData,
   } = useGetTransactionFunctionNames({ keyword }, { placeholderData: keepPreviousData });
   const names = data?.items.map(item => item.name) ?? [];
 
@@ -136,7 +137,8 @@ const FilterDialog = ({ filter, onApply, onClose }: FunctionFilterModalProps) =>
             ) : (
               names.map(name => {
                 const checked = isFunctionChecked(draft, name);
-                const disabled = !canToggleFunction(draft, name);
+                // A retained list belongs to the previous keyword, so it cannot be picked from until the new one loads.
+                const disabled = isPlaceholderData || !canToggleFunction(draft, name);
                 return (
                   <li key={name}>
                     <S.Option $disabled={disabled}>

@@ -86,7 +86,7 @@ const textStyle = css`
   padding: 12px;
   flex: 1;
   ${mixins.flexbox("row", "center", "flex-start")};
-  :first-of-type {
+  &:first-of-type {
     max-width: 52px;
   }
   &.with-link {

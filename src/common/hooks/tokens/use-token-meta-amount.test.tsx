@@ -38,7 +38,8 @@ beforeEach(() => {
 const mockBackendMeta = (data?: { symbol?: string; decimals?: number }) =>
   mockUseGetTokenMetaByPath.mockReturnValue({
     data: data ? { data } : undefined,
-    isLoading: false,
+    isPending: false,
+    fetchStatus: "idle",
   } as never);
 
 const renderAmount = (value = "300000000000") => {
@@ -127,4 +128,34 @@ it("applies shared overrides such as the GNFT symbol on the raw fallback", () =>
   };
   renderToStaticMarkup(<Probe />);
   expect(result?.amount).toEqual({ value: "1", denom: "GNFT" });
+});
+
+describe("loading state", () => {
+  const renderLoading = () => {
+    let result: ReturnType<typeof useTokenMetaAmount> | undefined;
+    const Probe = () => {
+      result = useTokenMetaAmount({ value: "300000000000", denom: DENOM });
+      return null;
+    };
+    renderToStaticMarkup(<Probe />);
+    return result?.isLoading;
+  };
+
+  it.each(["fetching", "paused"])("stays loading while the first lookup is %s", fetchStatus => {
+    mockUseGetTokenMetaByPath.mockReturnValue({ data: undefined, isPending: true, fetchStatus } as never);
+
+    expect(renderLoading()).toBe(true);
+  });
+
+  it("stops loading once the lookup settles with an error", () => {
+    mockUseGetTokenMetaByPath.mockReturnValue({ data: undefined, isPending: false, fetchStatus: "idle" } as never);
+
+    expect(renderLoading()).toBe(false);
+  });
+
+  it("does not load for a lookup that is disabled", () => {
+    mockUseGetTokenMetaByPath.mockReturnValue({ data: undefined, isPending: true, fetchStatus: "idle" } as never);
+
+    expect(renderLoading()).toBe(false);
+  });
 });

@@ -32,7 +32,7 @@ const SpinRing = styled.div<{ position?: CSSProp }>`
   background-image: ${({ theme }) =>
     `linear-gradient(359.87deg, ${theme.colors.select} 8.53%, rgba(0, 0, 0, 0) 69.1%)`};
   animation: ${spinAnimation} 0.9s linear infinite;
-  :before {
+  &:before {
     content: "";
     background-color: ${({ theme }) => theme.colors.surface};
     width: 36px;

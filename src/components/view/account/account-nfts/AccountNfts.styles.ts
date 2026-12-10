@@ -78,7 +78,7 @@ export const ChipLabel = styled.span`
   display: inline-flex;
   flex-direction: column;
 
-  ::after {
+  &::after {
     content: attr(data-label);
     height: 0;
     overflow: hidden;

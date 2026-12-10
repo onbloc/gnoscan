@@ -135,7 +135,7 @@ const FTextWrapper = styled.div`
     ${mixins.flexbox("row", "center", "center", false)};
     flex-wrap: wrap;
     position: relative;
-    :before {
+    &:before {
       ${Hr};
     }
   }
@@ -151,7 +151,7 @@ const CommunityWrapper = styled(FTextWrapper)`
   margin: 0px;
   .f-toggle {
     margin-left: 9px;
-    :before {
+    &:before {
       ${Hr};
     }
   }
@@ -164,7 +164,7 @@ const SNS = styled.a`
   border-radius: 50%;
   background-color: ${({ theme }) => theme.colors.surface};
   margin-right: 9px;
-  :first-of-type {
+  &:first-of-type {
     margin-left: 9px;
   }
 `;
