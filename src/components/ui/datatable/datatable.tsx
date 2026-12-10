@@ -161,15 +161,15 @@ const Container = styled.div<{ maxWidth?: number }>`
       }
     }
 
-    // The panel is transparent below desktop and sits on either a base or a surface card, so the spinner uses a mid tone that contrasts with both.
+    // The panel is transparent below desktop and sits on either a base or a surface card, so the spinner uses a mid tone that reaches 3:1 on both.
     ${media.NOT_DESKTOP} {
       .loading-wrapper {
         stop {
-          stop-color: ${({ theme }) => theme.colors.tertiary};
+          stop-color: ${({ theme }) => theme.colors.gray300};
         }
 
         circle {
-          fill: ${({ theme }) => theme.colors.tertiary};
+          fill: ${({ theme }) => theme.colors.gray300};
         }
       }
     }
