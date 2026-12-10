@@ -28,9 +28,15 @@ export function useTokenMetaAmount(amountInfo?: Amount) {
   const skipTokenMetaFetch = isNativeDenom || hasResourceMeta;
 
   // Query by the full denom: a bare packagePath is ambiguous for multi-token (factory) realms.
-  const { data: response, isLoading } = useGetTokenMetaByPath(skipTokenMetaFetch ? "" : denom || "", {
+  const {
+    data: response,
+    isPending,
+    fetchStatus,
+  } = useGetTokenMetaByPath(skipTokenMetaFetch ? "" : denom || "", {
     retry: retryTokenMetaRequest,
   });
+  // A disabled lookup is idle; a retry paused while offline still counts as loading so the raw amount never flashes.
+  const isLoading = isPending && fetchStatus !== "idle";
   const tokenMeta = response?.data;
 
   const amount: Amount | null = React.useMemo(() => {

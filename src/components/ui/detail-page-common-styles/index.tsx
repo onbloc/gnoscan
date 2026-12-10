@@ -31,7 +31,7 @@ export const DetailsContainer = styled.div<StyleProps>`
       padding: 4px;
       margin: -4px;
 
-      ::-webkit-scrollbar {
+      &::-webkit-scrollbar {
         width: 0px;
         height: 0px;
         display: none;
@@ -214,7 +214,7 @@ export const LinkWrapper = styled.a`
   color: ${({ theme }) => theme.colors.gray300};
   cursor: pointer;
 
-  :hover {
+  &:hover {
     opacity: 0.6;
   }
 

@@ -31,7 +31,7 @@ export const Panel = styled.aside<{ $visible: boolean; $interactive: boolean }>`
   }
 
   // The sheet takes focus only to move it inside; its controls show their own focus rings.
-  :focus {
+  &:focus {
     outline: none;
   }
 
