@@ -104,6 +104,13 @@ it("scrolls to the Votes tab for a #votes deep link", () => {
   expect(scrollIntoView).toHaveBeenCalledWith({ block: "start" });
 });
 
+it("exposes the Votes tab as the #votes fragment target for same-page navigation", () => {
+  render([vote]);
+  const target = document.getElementById("votes");
+  expect(target?.getAttribute("role")).toBe("tablist");
+  expect(target?.querySelector("#proposal-votes-tab")).not.toBeNull();
+});
+
 it("keeps an unresolved voter unlinked and suppresses both transaction and time when no transaction was found", () => {
   render([vote]);
   const cells = container.querySelectorAll("tbody td");
