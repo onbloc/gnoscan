@@ -2,6 +2,7 @@ import React from "react";
 
 import { useListPagination } from "@/common/hooks/common/use-list-pagination";
 import { useHistoryEntryState } from "@/common/hooks/detail-tabs/use-history-entry-state";
+import { useHashTab } from "@/common/hooks/detail-tabs/use-hash-tab";
 import { useNetworkProvider } from "@/common/hooks/provider/use-network-provider";
 import { useDebounce } from "@/common/hooks/use-debounce";
 import {
@@ -25,28 +26,31 @@ import * as S from "@/components/view/governance/governance-list.styles";
 import { ListSearch } from "@/components/view/list-summary/ListSearch";
 import { Message as ErrorMessage } from "@/layouts/governance/ProposalLayout.styles";
 
+const GOVERNANCE_TABS = ["proposals", "members"] as const;
+
 interface GovernanceListState {
   network: string | undefined;
-  tab: "proposals" | "members";
   proposalsSort: GovernanceSort<"id" | "status"> | null;
   membersSort: GovernanceSort<"tier" | "power"> | null;
   searchValue: string;
   keyword: string;
 }
 
-interface GovernanceTableProps<Field extends string>
-  extends Pick<ListPaginationProps, "page" | "scope" | "onChangePage"> {
+interface GovernanceTableProps<Field extends string> extends Pick<
+  ListPaginationProps,
+  "page" | "scope" | "onChangePage"
+> {
   sort: GovernanceSort<Field> | null;
   onSort: (sort: GovernanceSort<Field> | undefined) => void;
 }
 
 // A pending scope must not claim data retained from the previous query.
-const useScopedData = <Data,>(scope: string, data: Data | undefined, isPreviousData: boolean) => {
+const useScopedData = <Data,>(scope: string, data: Data | undefined, isPlaceholderData: boolean) => {
   const [dataScope, setDataScope] = React.useState(scope);
-  if (data !== undefined && !isPreviousData && dataScope !== scope) {
+  if (data !== undefined && !isPlaceholderData && dataScope !== scope) {
     setDataScope(scope);
   }
-  return isPreviousData && dataScope !== scope ? undefined : data;
+  return isPlaceholderData && dataScope !== scope ? undefined : data;
 };
 
 const GovernanceProposals = ({
@@ -63,7 +67,7 @@ const GovernanceProposals = ({
     ...(sort ? { sort: sort.field, order: sort.order } : {}),
     ...(keyword ? { q: keyword } : {}),
   });
-  const data = useScopedData(scope, proposals.data, proposals.isPreviousData);
+  const data = useScopedData(scope, proposals.data, proposals.isPlaceholderData);
 
   return (
     <>
@@ -85,9 +89,9 @@ const GovernanceProposals = ({
       <ListPagination
         page={page}
         pageSize={DEFAULT_LIST_ITEMS_SIZE}
-        totalCount={proposals.isPreviousData ? undefined : proposals.data?.page.totalCount}
-        hasNext={proposals.isPreviousData ? undefined : proposals.data?.page.hasNext}
-        isSettled={proposals.isSuccess && !proposals.isPreviousData}
+        totalCount={proposals.isPlaceholderData ? undefined : proposals.data?.page.totalCount}
+        hasNext={proposals.isPlaceholderData ? undefined : proposals.data?.page.hasNext}
+        isSettled={proposals.isSuccess && !proposals.isPlaceholderData}
         scope={scope}
         onChangePage={onChangePage}
       />
@@ -101,7 +105,7 @@ const GovernanceMembers = ({ page, scope, sort, onSort, onChangePage }: Governan
     limit: DEFAULT_LIST_ITEMS_SIZE,
     ...(sort ? { sort: sort.field, order: sort.order } : {}),
   });
-  const data = useScopedData(scope, members.data, members.isPreviousData);
+  const data = useScopedData(scope, members.data, members.isPlaceholderData);
 
   return (
     <>
@@ -123,9 +127,9 @@ const GovernanceMembers = ({ page, scope, sort, onSort, onChangePage }: Governan
       <ListPagination
         page={page}
         pageSize={DEFAULT_LIST_ITEMS_SIZE}
-        totalCount={members.isPreviousData ? undefined : members.data?.page.totalCount}
-        hasNext={members.isPreviousData ? undefined : members.data?.page.hasNext}
-        isSettled={members.isSuccess && !members.isPreviousData}
+        totalCount={members.isPlaceholderData ? undefined : members.data?.page.totalCount}
+        hasNext={members.isPlaceholderData ? undefined : members.data?.page.hasNext}
+        isSettled={members.isSuccess && !members.isPlaceholderData}
         scope={scope}
         onChangePage={onChangePage}
       />
@@ -137,12 +141,13 @@ const GovernanceList = () => {
   const { currentNetwork } = useNetworkProvider();
   const network = currentNetwork?.chainId;
   const initialState = React.useMemo<GovernanceListState>(
-    () => ({ network, tab: "proposals", proposalsSort: null, membersSort: null, searchValue: "", keyword: "" }),
+    () => ({ network, proposalsSort: null, membersSort: null, searchValue: "", keyword: "" }),
     [network],
   );
   const [listState, setListState] = useHistoryEntryState("governance:list", initialState);
+  const [tab, selectTab] = useHashTab(GOVERNANCE_TABS, "proposals");
   const networkChanged = network !== undefined && listState.network !== network;
-  const { tab, proposalsSort, membersSort, searchValue = "", keyword = "" } = networkChanged ? initialState : listState;
+  const { proposalsSort, membersSort, searchValue = "", keyword = "" } = networkChanged ? initialState : listState;
   // Seed the restored query while a pending search resumes its debounce.
   const debouncedKeyword = useDebounce(searchValue.trim(), 300, keyword);
   const proposalScope = `${proposalsSort?.field ?? "none"}:${proposalsSort?.order ?? "none"}:${keyword}`;
@@ -187,7 +192,7 @@ const GovernanceList = () => {
               type="button"
               $active={tab === "proposals"}
               aria-pressed={tab === "proposals"}
-              onClick={() => setListState(previous => ({ ...previous, tab: "proposals" }))}
+              onClick={() => selectTab("proposals")}
             >
               Proposals{" "}
               <S.TabCount>{summary.data ? formatGovernanceNumber(summary.data.proposals.total) : "-"}</S.TabCount>
@@ -196,7 +201,7 @@ const GovernanceList = () => {
               type="button"
               $active={tab === "members"}
               aria-pressed={tab === "members"}
-              onClick={() => setListState(previous => ({ ...previous, tab: "members" }))}
+              onClick={() => selectTab("members")}
             >
               Members <S.TabCount>{summary.data ? formatGovernanceNumber(summary.data.members.total) : "-"}</S.TabCount>
             </S.Tab>
@@ -246,7 +251,7 @@ const GovernanceContainer = () => {
   if (isCustomNetwork) {
     return (
       <>
-        <PageTitle title="Governance" type="h2" />
+        <PageTitle title="Governance" type="p2" desktopType="h2" />
         <S.Message>Governance is not supported on custom networks.</S.Message>
       </>
     );
@@ -255,7 +260,7 @@ const GovernanceContainer = () => {
   return (
     <>
       <div>
-        <PageTitle title="Governance" type="h2" />
+        <PageTitle title="Governance" type="p2" desktopType="h2" />
         <S.Subtitle>GovDAO proposals and tiered membership</S.Subtitle>
       </div>
       {currentNetwork ? (

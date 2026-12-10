@@ -31,7 +31,7 @@ export const SearchBox = styled.label`
   background-color: ${({ theme }) => theme.colors.surface};
   border-radius: 8px;
 
-  :focus-within {
+  &:focus-within {
     outline: 2px solid ${({ theme }) => theme.colors.blue};
     outline-offset: 2px;
   }
@@ -45,7 +45,7 @@ export const SearchBox = styled.label`
     border: 0;
     outline: none;
 
-    ::placeholder {
+    &::placeholder {
       color: ${({ theme }) => theme.colors.tertiary};
     }
   }
@@ -92,12 +92,12 @@ export const OwnerMenu = styled.div`
   border: 1px solid ${({ theme }) => theme.colors.nftCardBorder};
   border-radius: 8px;
 
-  ::-webkit-scrollbar {
+  &::-webkit-scrollbar {
     width: 8px;
     display: block;
   }
 
-  ::-webkit-scrollbar-thumb {
+  &::-webkit-scrollbar-thumb {
     display: block;
     min-height: 24px;
     background-color: ${({ theme }) => theme.colors.tertiary};
@@ -105,11 +105,11 @@ export const OwnerMenu = styled.div`
     border-radius: 8px;
   }
 
-  ::-webkit-scrollbar-track {
+  &::-webkit-scrollbar-track {
     background-color: ${({ theme }) => theme.colors.surface};
   }
 
-  :focus-visible {
+  &:focus-visible {
     outline: 2px solid ${({ theme }) => theme.colors.blue};
     outline-offset: 2px;
   }
@@ -129,7 +129,7 @@ export const OwnerOption = styled.div<{ $active: boolean }>`
     color: ${({ theme }) => theme.colors.blue};
   }
 
-  :hover {
+  &:hover {
     background-color: ${({ theme }) => theme.colors.select};
   }
 `;
@@ -167,7 +167,7 @@ export const OwnerButton = styled.button`
   white-space: nowrap;
   text-align: left;
 
-  ::after {
+  &::after {
     content: "▾";
     position: absolute;
     right: 12px;

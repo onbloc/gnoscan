@@ -1,8 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
+import BigNumber from "bignumber.js";
+import isPropValid from "@emotion/is-prop-valid";
+import { StyleSheetManager } from "styled-components";
 import { RecoilRoot } from "recoil";
 import { GlobalStyle } from "../styles";
-import { Hydrate, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { HydrationBoundary, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Layout } from "@/components/core/layout";
 import { ErrorBoundary } from "@/components/core/error-boundary";
 import "antd/dist/reset.css";
@@ -13,6 +16,9 @@ import NetworkProvider from "@/providers/network-provider";
 import ServiceProvider from "@/providers/service-provider";
 import { getNetworkConfig } from "@/common/config/network.config";
 import { CACHE_POLICY } from "@/common/values/query.constant";
+
+// v11 throws on invalid input by default; keep the previous NaN behavior the code relies on.
+BigNumber.config({ STRICT: false });
 
 const App: React.FC = ({ Component, pageProps }: any) => {
   const [networks] = React.useState(() => getNetworkConfig(DefaultChainData));
@@ -28,11 +34,11 @@ const App: React.FC = ({ Component, pageProps }: any) => {
   );
 
   return (
-    <>
+    <StyleSheetManager shouldForwardProp={(prop, target) => (typeof target === "string" ? isPropValid(prop) : true)}>
       <Meta />
       <GoogleAnalytics />
       <QueryClientProvider client={queryClient}>
-        <Hydrate state={pageProps.dehydratedState}>
+        <HydrationBoundary state={pageProps.dehydratedState}>
           <RecoilRoot>
             <ErrorBoundary fallback={<div>ERROR</div>}>
               <NetworkProvider chains={networks}>
@@ -45,9 +51,9 @@ const App: React.FC = ({ Component, pageProps }: any) => {
               </NetworkProvider>
             </ErrorBoundary>
           </RecoilRoot>
-        </Hydrate>
+        </HydrationBoundary>
       </QueryClientProvider>
-    </>
+    </StyleSheetManager>
   );
 };
 

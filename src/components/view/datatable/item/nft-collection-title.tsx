@@ -3,6 +3,8 @@ import Link from "next/link";
 import styled from "styled-components";
 
 import { useNetwork } from "@/common/hooks/use-network";
+import { media } from "@/common/values/ui.constant";
+import { mobileEllipsisCss, titleLinkCss } from "@/styles/css/title-ellipsis";
 import { useNftCollectionName } from "@/common/hooks/nft/use-nft-collection-name";
 import { useGetNftCollectionMetaQuery } from "@/common/react-query/meta";
 import { GNO_TOKEN_RESOURCE_BASE_URI } from "@/common/values/constant-value";
@@ -36,16 +38,20 @@ export const NftCollectionTitle = ({ tokenId, name, packagePath }: Props) => {
   const collectionName = useNftCollectionName();
 
   return (
-    <Link href={getUrlWithNetwork(`/tokens/${tokenId}`)}>
+    <TitleLink href={getUrlWithNetwork(`/tokens/${tokenId}`)}>
       <Wrapper>
         <NftCollectionLogo className="collection-icon" packagePath={packagePath} />
-        <Text type="p4" color="blue">
+        <Text className="collection-name" type="p4" color="blue">
           {collectionName(packagePath, name)}
         </Text>
       </Wrapper>
-    </Link>
+    </TitleLink>
   );
 };
+
+const TitleLink = styled(Link)`
+  ${titleLinkCss};
+`;
 
 const Wrapper = styled.div`
   & {
@@ -62,6 +68,14 @@ const Wrapper = styled.div`
       height: 20px;
       flex-shrink: 0;
       object-fit: contain;
+    }
+
+    ${media.NOT_DESKTOP} {
+      max-width: 100%;
+    }
+
+    .collection-name {
+      ${mobileEllipsisCss};
     }
   }
 `;

@@ -72,6 +72,7 @@ export const CustomNetworkTransactionListTable = ({
       .key("type")
       .name("Function")
       .width(200)
+      .mobileWidth(150)
       .colorName("blue")
       .tooltip(<TooltipContainer>{TOOLTIP_TYPE}</TooltipContainer>)
       .renderOption((_, data) => {

@@ -14,7 +14,7 @@ import { BadgeList, PkgPathLink } from "@/components/view/transaction/common";
 import { Amount } from "@/types";
 
 const StandardNetworkMsgCallMessage = ({ message, getUrlWithNetwork }: TransactionContractMessagesProps) => {
-  const { amount, isFetched, isLoading } = useTokenMetaAmount(message?.amount);
+  const { amount, isLoading } = useTokenMetaAmount(message.amount);
 
   const maxDeposit: Amount | null = React.useMemo(() => {
     if (!message?.maxDeposit || !message.maxDeposit.value || message.maxDeposit.value === "0") return null;
@@ -48,10 +48,7 @@ const StandardNetworkMsgCallMessage = ({ message, getUrlWithNetwork }: Transacti
 
   const transferFields = (
     <>
-      <Field label="Amount">
-        {isLoading && <SkeletonBar width={80} />}
-        {!isLoading && isFetched && <AmountBadge amount={amount} />}
-      </Field>
+      <Field label="Amount">{isLoading ? <SkeletonBar width={80} /> : <AmountBadge amount={amount} />}</Field>
 
       <Field label="Caller (From)">
         <AddressLink

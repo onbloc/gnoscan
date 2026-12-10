@@ -21,14 +21,17 @@ export const Panel = styled.aside<{ $visible: boolean; $interactive: boolean }>`
   visibility: ${({ $visible }) => ($visible ? "visible" : "hidden")};
   pointer-events: ${({ $interactive }) => ($interactive ? "auto" : "none")};
   transform: ${({ $visible }) => ($visible ? "translateY(0)" : "translateY(12px)")};
-  transition: opacity 0.4s ease, transform 0.4s ease, visibility 0s ${({ $visible }) => ($visible ? "0s" : "0.4s")};
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease,
+    visibility 0s ${({ $visible }) => ($visible ? "0s" : "0.4s")};
 
   > * {
     flex-shrink: 0;
   }
 
   // The sheet takes focus only to move it inside; its controls show their own focus rings.
-  :focus {
+  &:focus {
     outline: none;
   }
 
@@ -70,7 +73,9 @@ export const Backdrop = styled.div<{ $visible: boolean; $interactive: boolean }>
   opacity: ${({ $visible }) => ($visible ? 1 : 0)};
   visibility: ${({ $visible }) => ($visible ? "visible" : "hidden")};
   pointer-events: ${({ $interactive }) => ($interactive ? "auto" : "none")};
-  transition: opacity 0.4s ease, visibility 0s ${({ $visible }) => ($visible ? "0s" : "0.4s")};
+  transition:
+    opacity 0.4s ease,
+    visibility 0s ${({ $visible }) => ($visible ? "0s" : "0.4s")};
 
   ${media.NOT_DESKTOP} {
     position: fixed;

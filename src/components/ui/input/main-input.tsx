@@ -118,7 +118,7 @@ const Input = styled.input`
   white-space: nowrap;
   text-overflow: ellipsis;
   color: #000000;
-  ::placeholder {
+  &::placeholder {
     color: #c2c2c2;
   }
 `;

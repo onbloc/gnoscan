@@ -1,4 +1,4 @@
-import { UseQueryOptions } from "@tanstack/react-query";
+import { ApiQueryOptions } from "@/common/react-query/query-options";
 
 import { QUERY_KEY } from "@/common/react-query/query-keys";
 import { useServiceProvider } from "@/common/hooks/provider/use-service-provider";
@@ -16,7 +16,7 @@ interface UseGetAccountNftsParams {
 
 export const useGetAccountNfts = (
   { address, collections, page, pageSize }: UseGetAccountNftsParams,
-  options?: UseQueryOptions<AccountNftPage, Error, AccountNftPage>,
+  options?: ApiQueryOptions<AccountNftPage>,
 ) => {
   const { apiAccountRepository } = useServiceProvider();
 

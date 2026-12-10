@@ -25,9 +25,9 @@ const StandardNetworkBlocks = ({ onCsvChange }: StandardNetworkBlocksContainerPr
   const [page, setPage] = useListPagination("blocks", scope);
   useFirstPageOnFilterChange(scope, setPage);
   const snapshot = useSnapshotHeight(page);
-  const { data, items, isFetched, isLoading, isError, isPreviousData, hasNext, totalCount, snapshotHeight } =
+  const { data, items, isFetched, isLoading, isError, isPlaceholderData, hasNext, totalCount, snapshotHeight } =
     useMappedApiBlocks({ page, snapshotHeight: snapshot.height, limit: pageSize });
-  useAdoptSnapshotHeight(snapshot.adopt, snapshotHeight, !isPreviousData);
+  useAdoptSnapshotHeight(snapshot.adopt, snapshotHeight, !isPlaceholderData);
 
   const csv = React.useMemo<ListCsv>(
     () => ({
@@ -35,9 +35,9 @@ const StandardNetworkBlocks = ({ onCsvChange }: StandardNetworkBlocksContainerPr
       header: BLOCK_CSV_HEADER,
       rows: (items ?? []).map(toBlockCsvRow),
       page,
-      isSettled: !isPreviousData,
+      isSettled: !isPlaceholderData,
     }),
-    [items, page, isPreviousData],
+    [items, page, isPlaceholderData],
   );
   usePublishListCsv(csv, onCsvChange);
 
@@ -53,7 +53,7 @@ const StandardNetworkBlocks = ({ onCsvChange }: StandardNetworkBlocksContainerPr
           pageSize={pageSize}
           totalCount={totalCount}
           hasNext={hasNext}
-          isSettled={!isPreviousData}
+          isSettled={!isPlaceholderData}
           scope={scope}
           onChangePage={setPage}
           onChangePageSize={setPageSize}

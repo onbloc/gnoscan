@@ -3,6 +3,7 @@ import React from "react";
 import styled from "styled-components";
 import { Header } from "./header";
 import { HeaderRowItem } from "./header-row-item";
+import { subgridRow } from "../option";
 
 interface Props<T> {
   headers: Array<Header<T>>;
@@ -34,5 +35,6 @@ const HeaderRowContainer = styled.div`
     height: auto;
     border-bottom: 1px solid ${({ theme }) => theme.colors.dimmed50};
     align-items: center;
+    ${subgridRow};
   }
 `;

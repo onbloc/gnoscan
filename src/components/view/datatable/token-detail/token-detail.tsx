@@ -65,6 +65,7 @@ export const TokenDetailDatatable = ({ path }: Props) => {
       .key("type")
       .name("Function")
       .width(200)
+      .mobileWidth(150)
       .colorName("blue")
       .tooltip(TOOLTIP_TYPE)
       .renderOption((_, data) => (

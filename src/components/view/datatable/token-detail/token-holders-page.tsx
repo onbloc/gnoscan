@@ -36,20 +36,18 @@ export const TokenHoldersDatatablePage = ({ path }: Props) => {
 
   const tokenHolders: TokenHolder[] = React.useMemo(
     () =>
-      holders.items.map(
-        (item: TokenHolderModel, index: number): TokenHolder => ({
-          rank: holders.startIndex + index + 1,
-          address: item.address,
-          nameTag: getAddressNameTag(item),
-          label: item.label,
-          labelType: item.labelType,
-          balance: {
-            value: formatTokenDecimal(item.balance, decimals),
-            denom: symbol,
-          },
-          percentage: item.percentage,
-        }),
-      ),
+      holders.items.map((item: TokenHolderModel, index: number): TokenHolder => ({
+        rank: holders.startIndex + index + 1,
+        address: item.address,
+        nameTag: getAddressNameTag(item),
+        label: item.label,
+        labelType: item.labelType,
+        balance: {
+          value: formatTokenDecimal(item.balance, decimals),
+          denom: symbol,
+        },
+        percentage: item.percentage,
+      })),
     [holders.items, holders.startIndex, decimals, symbol],
   );
 

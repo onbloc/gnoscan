@@ -2,7 +2,7 @@ import { AccountAssetModel } from "@/repositories/api/account/response";
 import { ASSET_GRID_GAP, getAssetGridColumn, getAssetGridRowSpan, isDisplayableAsset } from "./account-assets.utility";
 
 const asset = (overrides: Partial<AccountAssetModel>) =>
-  ({ tokenType: "GRC20", amount: "1", name: "Gnoswap", symbol: "GNS", ...overrides } as AccountAssetModel);
+  ({ tokenType: "GRC20", amount: "1", name: "Gnoswap", symbol: "GNS", ...overrides }) as AccountAssetModel;
 
 describe("isDisplayableAsset", () => {
   it("shows named GRC20 tokens", () => {

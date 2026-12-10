@@ -21,7 +21,8 @@ const TokensLayout = ({ tokenList }: TokensLayoutProps) => {
           <S.TitleWrap>
             <PageTitle
               title="Tokens"
-              type="h2"
+              type="p2"
+              desktopType="h2"
               description="GRC20 tokens on Gno.land — what's new, what's moving, and who's holding."
             />
             <TokenResourceLink label="Gno.land Token Resources" />

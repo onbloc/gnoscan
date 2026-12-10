@@ -34,7 +34,7 @@ export const TokensSummary = () => {
   const summary = summaryQuery.data?.data;
   const recent = useMappedApiTokens(RECENT_TOKENS_PARAMS, {
     refetchInterval: LIST_SUMMARY_REFETCH_INTERVAL,
-    keepPreviousData: false,
+    placeholderData: undefined,
   });
 
   const { getTokenMeta } = useTokenResourceMeta();

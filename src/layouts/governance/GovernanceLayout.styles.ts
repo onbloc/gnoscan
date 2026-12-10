@@ -17,7 +17,7 @@ export const Wrapper = styled.div`
   flex-direction: column;
   gap: 24px;
   width: 100%;
-  padding: 24px;
+  padding: 24px var(--card-x);
   border-radius: 10px;
   color: ${({ theme }) => theme.colors.primary};
   background-color: ${({ theme }) => theme.colors.surface};

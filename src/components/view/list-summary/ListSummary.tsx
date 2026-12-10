@@ -169,8 +169,8 @@ export const SummaryBars = ({
             hoveredDay === 0
               ? { left: 0 }
               : hoveredDay === days - 1
-              ? { right: 0 }
-              : { left: `${((hoveredDay + 0.5) / days) * 100}%`, transform: "translateX(-50%)" }
+                ? { right: 0 }
+                : { left: `${((hoveredDay + 0.5) / days) * 100}%`, transform: "translateX(-50%)" }
           }
         >
           <SummaryBarTooltip
@@ -261,7 +261,7 @@ export const SummaryRows = ({
         // Links cannot nest, so a value with its own link sits beside the row's link.
         if (row.valueHref) {
           return (
-            <S.Row as="div" key={row.key}>
+            <S.StaticRow key={row.key}>
               <S.RowMain href={row.href}>{main}</S.RowMain>
               <Link href={row.valueHref} className="row-value">
                 <Text type="p4" color="blue">
@@ -269,7 +269,7 @@ export const SummaryRows = ({
                 </Text>
               </Link>
               <DeltaBadge badge={row.badge} />
-            </S.Row>
+            </S.StaticRow>
           );
         }
 

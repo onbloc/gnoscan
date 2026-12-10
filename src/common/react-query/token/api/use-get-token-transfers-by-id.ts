@@ -1,4 +1,5 @@
-import { UseQueryOptions, UseQueryResult } from "@tanstack/react-query";
+import { UseQueryResult } from "@tanstack/react-query";
+import { ApiQueryOptions } from "@/common/react-query/query-options";
 
 import { QUERY_KEY } from "@/common/react-query/query-keys";
 import { useServiceProvider } from "@/common/hooks/provider/use-service-provider";
@@ -13,7 +14,7 @@ import { GetTokenTransfersRequest } from "@/repositories/api/token/request";
  */
 export const useGetTokenTransfersById = (
   params: GetTokenTransfersRequest,
-  options?: UseQueryOptions<GetTokenTransfersResponse, Error, GetTokenTransfersResponse>,
+  options?: ApiQueryOptions<GetTokenTransfersResponse>,
 ): UseQueryResult<GetTokenTransfersResponse, Error> => {
   const { apiTokenRepository } = useServiceProvider();
 

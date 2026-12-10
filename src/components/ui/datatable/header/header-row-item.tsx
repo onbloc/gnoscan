@@ -8,6 +8,7 @@ import IconSortUp from "@/assets/svgs/icon-sort-up.svg";
 import { DatatableOption } from "..";
 import Tooltip from "../../tooltip";
 import theme from "@/styles/theme";
+import { mobileTableHeaderFontCss } from "@/styles/css/table-header";
 
 interface Props<T> {
   header: Header<T>;
@@ -96,6 +97,7 @@ const ItemContainer = styled(DatatableOption.ColumnOption)`
   & {
     ${theme.fonts.p4};
     font-weight: 400;
+    ${mobileTableHeaderFontCss};
     color: ${({ theme }) => theme.colors.tertiary};
     justify-content: ${({ options }) => options.headerAlign};
     max-width: ${({ options }) => options.width};

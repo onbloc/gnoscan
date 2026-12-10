@@ -1,4 +1,5 @@
-import { UseInfiniteQueryOptions, UseQueryOptions, useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { InfiniteData, QueryKey, useInfiniteQuery, useQuery, keepPreviousData } from "@tanstack/react-query";
+import { ApiInfiniteQueryOptions, ApiQueryOptions } from "@/common/react-query/query-options";
 import { useServiceProvider } from "@/common/hooks/provider/use-service-provider";
 import { QUERY_KEY } from "./types";
 import { TotalTransactionStatInfo, Transaction } from "@/types/data-type";
@@ -9,7 +10,7 @@ import { BlockResults } from "@/common/clients/node-client";
 
 export const useGetTransactionBlockHeightQuery = (
   hash: string,
-  options?: UseQueryOptions<{ block: BlockInfo | null; blockResult: BlockResults | null } | null, Error>,
+  options?: ApiQueryOptions<{ block: BlockInfo | null; blockResult: BlockResults | null } | null>,
 ) => {
   const { currentNetwork } = useNetworkProvider();
   const { blockRepository, transactionRepository } = useServiceProvider();
@@ -45,7 +46,7 @@ export const useGetTransactionBlockHeightQuery = (
 
 export const useGetTransactionStatInfoQuery = (
   totalTx: string | null,
-  options?: UseQueryOptions<TotalTransactionStatInfo | null, Error>,
+  options?: ApiQueryOptions<TotalTransactionStatInfo | null>,
 ) => {
   const { currentNetwork } = useNetworkProvider();
   const { transactionRepository } = useServiceProvider();
@@ -61,14 +62,11 @@ export const useGetTransactionStatInfoQuery = (
     },
     ...options,
     retry: 1,
-    keepPreviousData: true,
+    placeholderData: keepPreviousData,
     enabled: !!transactionRepository && options?.enabled !== false,
   });
 };
-export const useGetTransactionsQuery = (
-  totalTx: string | null,
-  options?: UseQueryOptions<Transaction[] | null, Error>,
-) => {
+export const useGetTransactionsQuery = (totalTx: string | null, options?: ApiQueryOptions<Transaction[] | null>) => {
   const { currentNetwork } = useNetworkProvider();
   const { transactionRepository } = useServiceProvider();
 
@@ -85,19 +83,20 @@ export const useGetTransactionsQuery = (
     },
     ...options,
     retry: 1,
-    keepPreviousData: true,
+    placeholderData: keepPreviousData,
     enabled: !!transactionRepository && options?.enabled !== false,
   });
 };
 
 export const useGetTransactionsInfinityQuery = (
   totalTx: string | null,
-  options?: UseInfiniteQueryOptions<
+  options?: ApiInfiniteQueryOptions<
     {
       pageInfo: PageInfo;
       transactions: Transaction[];
     } | null,
-    Error
+    Error,
+    string | null
   >,
 ) => {
   const { currentNetwork } = useNetworkProvider();
@@ -108,7 +107,10 @@ export const useGetTransactionsInfinityQuery = (
       pageInfo: PageInfo;
       transactions: Transaction[];
     } | null,
-    Error
+    Error,
+    InfiniteData<{ pageInfo: PageInfo; transactions: Transaction[] } | null, string | null>,
+    QueryKey,
+    string | null
   >({
     queryKey: [
       QUERY_KEY.getTransactionInfinity,
@@ -116,6 +118,7 @@ export const useGetTransactionsInfinityQuery = (
       currentNetwork?.indexerUrl || "",
       totalTx || "0",
     ],
+    initialPageParam: null,
     getNextPageParam: lastPage => {
       if (!lastPage) {
         return null;
@@ -127,16 +130,16 @@ export const useGetTransactionsInfinityQuery = (
         return null;
       }
 
-      const cursor = context?.pageParam || null;
+      const cursor = context.pageParam;
       return transactionRepository.getTransactionsPage(cursor);
     },
     enabled: !!transactionRepository && options?.enabled !== false,
-    keepPreviousData: true,
+    placeholderData: keepPreviousData,
     ...options,
   });
 };
 
-export const useGetUsingAccountTransactionCount = (options?: UseQueryOptions<number, Error>) => {
+export const useGetUsingAccountTransactionCount = (options?: ApiQueryOptions<number>) => {
   const { currentNetwork, isCustomNetwork } = useNetworkProvider();
   const { transactionRepository } = useServiceProvider();
 
@@ -162,7 +165,7 @@ export const useGetUsingAccountTransactionCount = (options?: UseQueryOptions<num
       return accounts.length;
     },
     enabled: !!transactionRepository && options?.enabled !== false,
-    keepPreviousData: true,
+    placeholderData: keepPreviousData,
     ...options,
   });
 };

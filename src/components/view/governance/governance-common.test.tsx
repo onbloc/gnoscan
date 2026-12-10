@@ -25,7 +25,11 @@ const votes: GovernanceVotes = {
 };
 const render = (children: React.ReactNode) =>
   act(() =>
-    root.render(<ThemeProvider theme={{ colors: theme.lightTheme, fonts: theme.fonts }}>{children}</ThemeProvider>),
+    root.render(
+      <ThemeProvider theme={{ colors: theme.lightTheme, fonts: theme.fonts, device: theme.device }}>
+        {children}
+      </ThemeProvider>,
+    ),
   );
 
 beforeAll(() => Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true }));

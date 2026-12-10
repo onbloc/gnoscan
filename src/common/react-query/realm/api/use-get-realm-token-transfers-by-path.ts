@@ -1,4 +1,5 @@
-import { UseQueryOptions, UseQueryResult } from "@tanstack/react-query";
+import { UseQueryResult } from "@tanstack/react-query";
+import { ApiQueryOptions } from "@/common/react-query/query-options";
 
 import { QUERY_KEY } from "@/common/react-query/query-keys";
 import { useServiceProvider } from "@/common/hooks/provider/use-service-provider";
@@ -9,7 +10,7 @@ import { API_REPOSITORY_KEY } from "@/common/values/query.constant";
 
 export const useGetRealmTokenTransfersByPath = (
   params: GetRealmTokenTransfersRequest,
-  options?: UseQueryOptions<GetRealmTokenTransfersResponse, Error, GetRealmTokenTransfersResponse>,
+  options?: ApiQueryOptions<GetRealmTokenTransfersResponse>,
 ): UseQueryResult<GetRealmTokenTransfersResponse, Error> => {
   const { apiRealmRepository } = useServiceProvider();
 

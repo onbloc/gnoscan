@@ -52,6 +52,7 @@ export const ActivityDatatable = ({ variant, data, isFetched, footer }: Props) =
         .key("func")
         .name(variant === "internal" ? "Entry Function" : "Function")
         .width(width)
+        .mobileWidth(150)
         .colorName("blue")
         .tooltip(TOOLTIP_TYPE)
         .renderOption((_, row) => {

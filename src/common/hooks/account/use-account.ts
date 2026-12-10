@@ -13,12 +13,12 @@ export const useAccount = (address: string) => {
   const {
     data: grc20Balances,
     isFetched: isFetchedGRC20TokenBalance,
-    isLoading: isLoadingGRC20TokenBalance,
+    isPending: isLoadingGRC20TokenBalance,
   } = useGetGRC20TokenBalances(address);
   const {
     data: transactions,
     isFetched: isFetchedTransactions,
-    isLoading: isLoadingTransactions,
+    isPending: isLoadingTransactions,
   } = useGetAccountTransactions(address);
   const [currentPage, setCurrentPage] = useState(0);
 

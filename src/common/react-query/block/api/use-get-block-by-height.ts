@@ -1,4 +1,4 @@
-import { UseQueryOptions } from "@tanstack/react-query";
+import { ApiQueryOptions } from "@/common/react-query/query-options";
 
 import { QUERY_KEY } from "@/common/react-query/query-keys";
 import { useServiceProvider } from "@/common/hooks/provider/use-service-provider";
@@ -19,10 +19,7 @@ import { isValidBlockHeight } from "@/common/utils/string-util";
  * @param optoins - @tanstack/react-query options
  * @returns The block data for the specified height.
  */
-export const useGetBlockByHeight = (
-  height: string,
-  options?: UseQueryOptions<GetBlockResponse, Error, GetBlockResponse>,
-) => {
+export const useGetBlockByHeight = (height: string, options?: ApiQueryOptions<GetBlockResponse>) => {
   const { apiBlockRepository } = useServiceProvider();
 
   return useApiRepositoryQuery(

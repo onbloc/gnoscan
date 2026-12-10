@@ -53,7 +53,7 @@ export const StandardNetworkRealmListTable = ({
   };
 
   const createHeaderName = () => {
-    return DatatableOption.Builder.builder().key("packageName").name("Name").sort().width(174).build();
+    return DatatableOption.Builder.builder().key("packageName").name("Name").sort().width(174).mobileWidth(120).build();
   };
 
   const createHeaderPath = () => {

@@ -1,4 +1,5 @@
-import { UseQueryOptions, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
+import { ApiQueryOptions } from "@/common/react-query/query-options";
 import { useServiceProvider } from "@/common/hooks/provider/use-service-provider";
 import { QUERY_KEY } from "./types";
 import { NftCollectionResourceMeta, TokenResourceMeta } from "@/types/data-type";
@@ -36,12 +37,12 @@ export async function fetchTokenMeta<T extends { id: string; denom?: string; pkg
         ({
           ...data,
           id: data?.denom || data?.pkg_path || "",
-        } as T),
+        }) as T,
     ) || []
   );
 }
 
-export const useGetTokenMetaQuery = (options?: UseQueryOptions<TokenResourceMeta[], Error>) => {
+export const useGetTokenMetaQuery = (options?: ApiQueryOptions<TokenResourceMeta[]>) => {
   const { currentNetwork } = useNetworkProvider();
   const { blockRepository } = useServiceProvider();
 
@@ -70,7 +71,7 @@ export const useGetTokenMetaQuery = (options?: UseQueryOptions<TokenResourceMeta
  * Merging them into the GRC20 lookup would make token amount displays resolve undefined
  * decimals for these collections.
  */
-export const useGetNftCollectionMetaQuery = (options?: UseQueryOptions<NftCollectionResourceMeta[], Error>) => {
+export const useGetNftCollectionMetaQuery = (options?: ApiQueryOptions<NftCollectionResourceMeta[]>) => {
   const { currentNetwork } = useNetworkProvider();
 
   return useQuery<NftCollectionResourceMeta[], Error>({

@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useGetTransactionsQuery } from "@/common/react-query/transaction";
 import { useGetLatestBlock } from "../common/use-get-latest-block";
 import { useServiceProvider } from "../provider/use-service-provider";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { Transaction } from "@/types/data-type";
 
 export const useAllTransactions = ({ enabled = true }) => {
@@ -39,7 +39,7 @@ export const useAllTransactions = ({ enabled = true }) => {
     data: transactionWithTimes = null,
     isFetched: isFetchedTransactionWithTimes,
     isError: isErrorTransactionWithTimes,
-    isLoading: isLoadingTransactionWithTimes,
+    isPending: isLoadingTransactionWithTimes,
   } = useQuery({
     queryKey: ["transactionsWithTimes/all-transactions", `${transactions.length}`],
     queryFn: () =>
@@ -52,7 +52,7 @@ export const useAllTransactions = ({ enabled = true }) => {
           };
         }),
       ).catch(() => []),
-    keepPreviousData: true,
+    placeholderData: keepPreviousData,
   });
 
   function nextPage() {

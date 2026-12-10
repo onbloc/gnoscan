@@ -43,7 +43,7 @@ const Wrapper = styled(Button)`
   border-radius: 4px;
   background-color: ${({ theme }) => theme.colors.surface};
   margin: 24px auto 0px;
-  :disabled {
+  &:disabled {
     opacity: 0.6;
     color: ${({ theme }) => theme.colors.dimmed200};
   }

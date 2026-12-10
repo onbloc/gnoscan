@@ -36,7 +36,7 @@ const StandardNetworkSearchResult = ({ inputRef }: { inputRef: RefObject<HTMLInp
   const close = useCallback(() => setOpen(false), []);
   const ref = useOutSideClick(close);
 
-  const { data: searchResult, isLoading: isLoadingSearch } = useGetSearch(debouncedKeyword, {
+  const { data: searchResult, isPending: isLoadingSearch } = useGetSearch(debouncedKeyword, {
     enabled: shouldSearch,
   });
 
@@ -44,16 +44,19 @@ const StandardNetworkSearchResult = ({ inputRef }: { inputRef: RefObject<HTMLInp
     if (!searchResult) return [];
 
     return Object.values(
-      searchResult.reduce((acc, item) => {
-        if (!acc[item.type]) {
-          acc[item.type] = {
-            type: item.type,
-            items: [],
-          };
-        }
-        acc[item.type].items.push(item);
-        return acc;
-      }, {} as Record<SEARCH_RESULT_TYPE, { type: SEARCH_RESULT_TYPE; items: SearchResult[] }>),
+      searchResult.reduce(
+        (acc, item) => {
+          if (!acc[item.type]) {
+            acc[item.type] = {
+              type: item.type,
+              items: [],
+            };
+          }
+          acc[item.type].items.push(item);
+          return acc;
+        },
+        {} as Record<SEARCH_RESULT_TYPE, { type: SEARCH_RESULT_TYPE; items: SearchResult[] }>,
+      ),
     );
   }, [searchResult]);
 

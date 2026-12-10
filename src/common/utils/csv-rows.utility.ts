@@ -83,10 +83,10 @@ export const toTransactionCsvRow = (
     tx.messageCount > 1
       ? ["More", ""]
       : tx.amount?.value && BigNumber(tx.amount.value).isZero()
-      ? ["-", ""]
-      : resolvedAmount
-      ? [toCsvAmountValue(resolvedAmount.value), resolvedAmount.denom]
-      : ["", ""];
+        ? ["-", ""]
+        : resolvedAmount
+          ? [toCsvAmountValue(resolvedAmount.value), resolvedAmount.denom]
+          : ["", ""];
 
   return [
     tx.txHash,

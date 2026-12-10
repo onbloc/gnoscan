@@ -22,7 +22,7 @@ jest.mock("./AccountNftCard", () => () => null);
 jest.mock("@/common/hooks/detail-tabs/use-history-entry-state", () => ({
   useHistoryEntryState: (key: string, initial: unknown) => {
     mockStateKeys.push(key);
-    return [key.endsWith(":nft-page") ? mockSavedPage ?? initial : initial, jest.fn()];
+    return [key.endsWith(":nft-page") ? (mockSavedPage ?? initial) : initial, jest.fn()];
   },
 }));
 jest.mock("@/common/hooks/provider/use-network-provider", () => ({

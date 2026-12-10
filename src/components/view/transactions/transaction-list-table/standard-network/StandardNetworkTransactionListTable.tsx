@@ -63,6 +63,7 @@ export const StandardNetworkTransactionListTable = ({
       .key("type")
       .name("Function")
       .width(200)
+      .mobileWidth(150)
       .colorName("blue")
       .tooltip(<TooltipContainer>{TOOLTIP_TYPE}</TooltipContainer>)
       .renderOption((_, data) => {
@@ -124,7 +125,7 @@ export const StandardNetworkTransactionListTable = ({
         return data.messageCount > 1 ? (
           <DatatableItem.HasLink text="More" path={`/transactions/details?txhash=${data?.txHash || ""}`} />
         ) : (
-          <DatatableItem.StandardNetworkAmount data={data?.amount || {}} />
+          <DatatableItem.StandardNetworkAmount data={data.amount} />
         );
       })
       .build();

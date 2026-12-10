@@ -14,6 +14,35 @@ export const GlobalStyle = createGlobalStyle`
     line-gap-override: 0%;
     size-adjust: 99.78%;
   }
+  // Side spacing of the page, the card and the table inside the card, the top and bottom padding of the table, and the padding of the table cells. Narrower below desktop.
+  :root {
+    --page-x: 18px;
+    --card-x: 24px;
+    --table-x: 24px;
+    --table-y: 20px;
+    --cell-x: 16px;
+    --cell-y: 16px;
+  }
+  ${media.TABLET} {
+    :root {
+      --page-x: 12px;
+      --card-x: 16px;
+      --table-x: 8px;
+      --table-y: 8px;
+      --cell-x: 8px;
+      --cell-y: 10px;
+    }
+  }
+  ${media.MOBILE} {
+    :root {
+      --page-x: 6px;
+      --card-x: 10px;
+      --table-x: 8px;
+      --table-y: 8px;
+      --cell-x: 8px;
+      --cell-y: 10px;
+    }
+  }
   html, body {
     width: 100%;
     height: 100%;
@@ -110,7 +139,7 @@ export const GlobalStyle = createGlobalStyle`
   .phishing-warning-overlay {
     max-width: 302px;
 
-    .ant-tooltip-inner {
+    .ant-tooltip-container {
       border-radius: 8px;
       box-shadow: 0 4px 2px rgba(0, 0, 0, 0.25);
     }

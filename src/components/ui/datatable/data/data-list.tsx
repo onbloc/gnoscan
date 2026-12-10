@@ -2,6 +2,7 @@
 import styled from "styled-components";
 import { DatatableHeader } from "..";
 import { DataRow } from "./data-row";
+import { subgridRow } from "../option";
 
 interface Props<T> {
   headers: Array<DatatableHeader.Header<T>>;
@@ -26,5 +27,6 @@ const DataListContainer = styled.div`
     width: 100%;
     height: auto;
     border-bottom: 1px solid ${({ theme }) => theme.colors.dimmed50};
+    ${subgridRow};
   }
 `;

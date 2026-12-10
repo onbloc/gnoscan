@@ -37,7 +37,7 @@ export const useMappedApiBlock = (height: string) => {
   const {
     data: apiData,
     isFetched: isApiFetched,
-    isLoading: isApiLoading,
+    isPending: isApiLoading,
     isError: isApiError,
   } = useGetBlockByHeight(height);
 

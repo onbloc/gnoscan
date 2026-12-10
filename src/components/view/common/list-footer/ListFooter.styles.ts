@@ -102,8 +102,8 @@ export const SizeOption = styled.button<{ $selected: boolean }>`
   transition: background-color 0.2s;
   ${({ theme }) => theme.fonts.p4};
 
-  :hover,
-  :focus-visible {
+  &:hover,
+  &:focus-visible {
     background-color: ${({ theme }) => theme.colors.hover};
   }
 `;

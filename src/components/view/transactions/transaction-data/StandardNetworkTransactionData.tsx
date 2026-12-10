@@ -30,13 +30,18 @@ const StandardNetworkTransactions = ({ filter, onCsvChange }: StandardNetworkTra
 
   useFirstPageOnFilterChange(scope, setPage);
   const snapshot = useSnapshotHeight(page);
-  const { data, isFetched, isLoading, isPreviousData } = useGetTransactions({
+  const {
+    data,
+    isFetched,
+    isPending: isLoading,
+    isPlaceholderData,
+  } = useGetTransactions({
     ...toFunctionFilterApiParams(filter),
     page,
     limit: pageSize,
     snapshotHeight: snapshot.height,
   });
-  useAdoptSnapshotHeight(snapshot.adopt, data?.page.snapshotHeight, !isPreviousData);
+  useAdoptSnapshotHeight(snapshot.adopt, data?.page.snapshotHeight, !isPlaceholderData);
 
   const items = data?.items;
   const amounts = React.useMemo(
@@ -57,9 +62,9 @@ const StandardNetworkTransactions = ({ filter, onCsvChange }: StandardNetworkTra
         toTransactionCsvRow(tx, tx.amount?.value && tx.amount.denom ? resolveAmount(tx.amount) : null),
       ),
       page,
-      isSettled: !isPreviousData && areAmountsSettled,
+      isSettled: !isPlaceholderData && areAmountsSettled,
     }),
-    [items, page, isPreviousData, areAmountsSettled, resolveAmount],
+    [items, page, isPlaceholderData, areAmountsSettled, resolveAmount],
   );
   usePublishListCsv(csv, onCsvChange);
 
@@ -67,7 +72,7 @@ const StandardNetworkTransactions = ({ filter, onCsvChange }: StandardNetworkTra
     <StandardNetworkTransactionListTable
       transactions={items ?? []}
       // Rows of the previous page stay on screen until the next page loads.
-      isFetched={isFetched || isPreviousData}
+      isFetched={isFetched || isPlaceholderData}
       isLoading={isLoading}
       footer={
         <ListFooter
@@ -75,7 +80,7 @@ const StandardNetworkTransactions = ({ filter, onCsvChange }: StandardNetworkTra
           pageSize={pageSize}
           totalCount={data?.page.totalCount}
           hasNext={data?.page.hasNext}
-          isSettled={!isPreviousData}
+          isSettled={!isPlaceholderData}
           scope={scope}
           onChangePage={setPage}
           onChangePageSize={setPageSize}

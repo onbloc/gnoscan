@@ -49,7 +49,7 @@ export function useNftArtwork(nfts: readonly ArtworkToken[]) {
     return Array.from(groups, ([packagePath, tokenIds]) => ({ packagePath, tokenIds }));
   }, [nfts]);
   const cachedArtwork = queryClient
-    .getQueriesData<ArtworkEntry[]>([currentNetwork?.chainId || "", QUERY_KEY.getNftTokenUris])
+    .getQueriesData<ArtworkEntry[]>({ queryKey: [currentNetwork?.chainId || "", QUERY_KEY.getNftTokenUris] })
     .flatMap(([, entries]) => entries ?? [])
     .filter(item =>
       batches.some(batch => batch.packagePath === item.packagePath && batch.tokenIds.includes(item.tokenId)),
@@ -71,15 +71,13 @@ export function useNftArtwork(nfts: readonly ArtworkToken[]) {
       const rpcOnly = batches.flatMap(({ packagePath, tokenIds }) =>
         tokenIds
           .filter(tokenId => !isBatchSafeNftId(tokenId))
-          .map(
-            (tokenId): ArtworkEntry => ({
-              packagePath,
-              tokenId,
-              uri: "",
-              status: "unavailable",
-              needsRefetch: true,
-            }),
-          ),
+          .map((tokenId): ArtworkEntry => ({
+            packagePath,
+            tokenId,
+            uri: "",
+            status: "unavailable",
+            needsRefetch: true,
+          })),
       );
       // A failed realm lookup must not discard other realms or prevent direct RPC lookups.
       return [...responses.flatMap(response => (response.status === "fulfilled" ? response.value : [])), ...rpcOnly];
@@ -111,7 +109,7 @@ export function useNftArtwork(nfts: readonly ArtworkToken[]) {
             // Capture before awaiting: an unavailable completion must retain the prior RPC image.
             const previous = queryClient.getQueryData<RpcArtworkEntry>(queryKey);
             const fallbackImage =
-              (previous?.status === "found" ? nftMediaUrl(previous.image) ?? nftMediaUrl(previous.uri) : undefined) ??
+              (previous?.status === "found" ? (nftMediaUrl(previous.image) ?? nftMediaUrl(previous.uri)) : undefined) ??
               previous?.fallbackImage;
             try {
               const result = await requestNftTokenUri(nodeRPCClient, item.packagePath, item.tokenId);
@@ -171,13 +169,13 @@ export function useNftArtwork(nfts: readonly ArtworkToken[]) {
   return React.useCallback(
     (packagePath: string, nftId: string): { src: string | undefined; isLoading: boolean } => {
       const item = data?.find(item => item.packagePath === packagePath && item.tokenId === nftId);
-      const image = item?.status === "found" ? nftMediaUrl(item.image) ?? nftMediaUrl(item.uri) : undefined;
+      const image = item?.status === "found" ? (nftMediaUrl(item.image) ?? nftMediaUrl(item.uri)) : undefined;
       const index = item?.needsRefetch
         ? flagged.findIndex(entry => entry.packagePath === packagePath && entry.tokenId === nftId)
         : -1;
       const rpcResult = index >= 0 ? rpcResults[index] : undefined;
       const rpc = rpcResult?.data;
-      const rpcImage = rpc?.status === "found" ? nftMediaUrl(rpc.image) ?? nftMediaUrl(rpc.uri) : undefined;
+      const rpcImage = rpc?.status === "found" ? (nftMediaUrl(rpc.image) ?? nftMediaUrl(rpc.uri)) : undefined;
       // A completed lookup without artwork clears stale images; only transient failures retain them.
       const rpcComplete = !!rpc && !rpc.needsRefetch && rpc.status !== "unavailable";
       let src = rpcComplete ? rpcImage : rpcImage || rpc?.fallbackImage || image;
@@ -188,7 +186,7 @@ export function useNftArtwork(nfts: readonly ArtworkToken[]) {
         const cached = cachedArtwork.find(
           entry => entry.packagePath === packagePath && entry.tokenId === nftId && entry.status === "found",
         );
-        src = cached ? nftMediaUrl(cached.image) ?? nftMediaUrl(cached.uri) : undefined;
+        src = cached ? (nftMediaUrl(cached.image) ?? nftMediaUrl(cached.uri)) : undefined;
       }
       const scheduled = data ? attempted.current.get(data) : undefined;
       // Queued tokens are pending before their worker starts; disabled isLoading is not evidence of work.
@@ -200,7 +198,7 @@ export function useNftArtwork(nfts: readonly ArtworkToken[]) {
             !scheduled?.has(`${generation}:${JSON.stringify(rpcQueries[index].queryKey)}`)));
       return {
         src,
-        isLoading: !src && (query.isFetching || (batches.length > 0 && query.isInitialLoading) || rpcPending),
+        isLoading: !src && (query.isFetching || (batches.length > 0 && query.isLoading) || rpcPending),
       };
     },
     [
@@ -213,7 +211,7 @@ export function useNftArtwork(nfts: readonly ArtworkToken[]) {
       nodeRPCClient,
       batches.length,
       query.isFetching,
-      query.isInitialLoading,
+      query.isLoading,
       query.isPlaceholderData,
     ],
   );

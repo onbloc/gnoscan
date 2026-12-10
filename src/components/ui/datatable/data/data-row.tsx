@@ -3,6 +3,7 @@ import React from "react";
 import styled from "styled-components";
 import { DatatableHeader } from "..";
 import { DataRowItem } from "./data-row-item";
+import { subgridRow } from "../option";
 
 interface Props<T> {
   headers: Array<DatatableHeader.Header<T>>;
@@ -32,6 +33,7 @@ const DataRowContainer = styled.div`
     height: auto;
     border-bottom: 1px solid ${({ theme }) => theme.colors.dimmed50};
     align-items: center;
+    ${subgridRow};
 
     .row {
       display: flex;
@@ -39,6 +41,7 @@ const DataRowContainer = styled.div`
       width: 100%;
       height: auto;
       align-items: center;
+      ${subgridRow};
     }
 
     .details {
@@ -47,6 +50,7 @@ const DataRowContainer = styled.div`
       width: 100%;
       height: auto;
       align-items: center;
+      grid-column: 1 / -1;
     }
   }
 `;

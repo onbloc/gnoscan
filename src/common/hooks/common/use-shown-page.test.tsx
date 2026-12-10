@@ -5,15 +5,16 @@ import { act } from "react-dom/test-utils";
 
 import { useShownPage } from "./use-shown-page";
 
+const data = { items: ["row"] };
 let shown: number;
-const Probe = ({ page, isPreviousData }: { page: number; isPreviousData: boolean }) => {
-  shown = useShownPage(page, isPreviousData);
+const Probe = ({ page, isPlaceholderData }: { page: number; isPlaceholderData: boolean }) => {
+  shown = useShownPage(page, { data, isPlaceholderData });
   return null;
 };
 
 let root: ReturnType<typeof createRoot>;
-const render = (page: number, isPreviousData: boolean) =>
-  act(() => root.render(<Probe page={page} isPreviousData={isPreviousData} />));
+const render = (page: number, isPlaceholderData: boolean) =>
+  act(() => root.render(<Probe page={page} isPlaceholderData={isPlaceholderData} />));
 
 beforeAll(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });

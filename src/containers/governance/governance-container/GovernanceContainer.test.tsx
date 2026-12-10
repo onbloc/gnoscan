@@ -31,7 +31,15 @@ jest.mock("@/common/hooks/provider/use-network-provider", () => ({
 jest.mock("@/common/hooks/use-network", () => ({
   useNetwork: () => ({ getUrlWithNetwork: (path: string) => `${path}?chainId=${mockNetwork.currentNetwork?.chainId}` }),
 }));
-jest.mock("next/router", () => ({ useRouter: () => ({ push: mockPush }) }));
+const mockRouterListeners = new Map<string, Set<() => void>>();
+const mockRouterEvents = {
+  on: (event: string, listener: () => void) => {
+    if (!mockRouterListeners.has(event)) mockRouterListeners.set(event, new Set());
+    mockRouterListeners.get(event)!.add(listener);
+  },
+  off: (event: string, listener: () => void) => mockRouterListeners.get(event)?.delete(listener),
+};
+jest.mock("next/router", () => ({ useRouter: () => ({ push: mockPush, events: mockRouterEvents }) }));
 jest.mock("next/link", () => ({
   __esModule: true,
   default: ({ children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => <a {...props}>{children}</a>,
@@ -89,7 +97,7 @@ const summary: GovernanceSummary = {
   proposals: { total: 45, active: 1, accepted: 40, rejected: 4 },
   members: { total: 41, totalPower: 100, tiers: [] },
 };
-const success = { isSuccess: true, isError: false, isPreviousData: false };
+const success = { isSuccess: true, isError: false, isPlaceholderData: false };
 let container: HTMLDivElement;
 let root: Root;
 
@@ -123,6 +131,7 @@ const changeSearch = (value: string) => {
 beforeAll(() => Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true }));
 beforeEach(() => {
   jest.clearAllMocks();
+  mockRouterListeners.clear();
   jest.useFakeTimers();
   window.sessionStorage.clear();
   window.history.replaceState({ key: "governance-entry" }, "", "/governance");
@@ -142,6 +151,55 @@ afterEach(() => {
   act(() => root.unmount());
   container.remove();
   jest.useRealTimers();
+});
+
+it("writes the selected tab to the URL hash and keeps the query", () => {
+  window.history.replaceState({ key: "governance-entry" }, "", "/governance?chainId=mainnet");
+  render();
+  selectMembers();
+  expect(window.location.search + window.location.hash).toBe("?chainId=mainnet#members");
+  click("button[aria-pressed='false']");
+  expect(window.location.hash).toBe("#proposals");
+});
+
+it("opens the tab named in the URL hash over the saved tab and follows hash changes", () => {
+  window.history.replaceState({ key: "governance-entry" }, "", "/governance#members");
+  render();
+  expect(container.querySelector("table[aria-label='Governance members']")).not.toBeNull();
+  act(() => {
+    window.history.replaceState({ key: "governance-entry" }, "", "/governance#proposals");
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+  });
+  expect(container.querySelector("table[aria-label='Governance proposals']")).not.toBeNull();
+});
+
+it("follows Next.js hash navigation to a new history entry", () => {
+  render();
+  act(() => {
+    window.history.pushState({ key: "pushed-entry" }, "", "/governance#members");
+    mockRouterListeners.get("hashChangeComplete")?.forEach(listener => listener());
+  });
+  expect(container.querySelector("table[aria-label='Governance members']")).not.toBeNull();
+});
+
+it("follows Back and Forward between entries that share a history key", () => {
+  window.history.replaceState({ key: "shared-entry" }, "", "/governance?chainId=mainnet");
+  render();
+  const members = () => container.querySelector("table[aria-label='Governance members']") !== null;
+  const go = (url: string) =>
+    act(() => {
+      window.history.replaceState({ key: "shared-entry" }, "", url);
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+
+  // A browser-made "#members" entry carries the same key as the hashless one.
+  go("/governance?chainId=mainnet#members");
+  expect(members()).toBe(true);
+  go("/governance?chainId=mainnet");
+  expect(members()).toBe(false);
+  expect(container.querySelector("table[aria-label='Governance proposals']")).not.toBeNull();
+  go("/governance?chainId=mainnet#members");
+  expect(members()).toBe(true);
 });
 
 it("cycles proposal sort descending, ascending, then omitted and starts another column descending", () => {
@@ -206,7 +264,7 @@ it("restores the search input and effective query with the saved page before req
 
   act(() => root.render(null));
   window.history.replaceState({ key: "proposal-entry" }, "", "/governance/20");
-  window.history.replaceState({ key: "governance-entry" }, "", "/governance");
+  window.history.replaceState({ key: "governance-entry" }, "", "/governance#members");
   mockUseProposals.mockClear();
   render();
   expect(container.querySelector("table[aria-label='Governance members']")).not.toBeNull();
@@ -408,9 +466,12 @@ it("supports mainnet and testnet, remounts the network's sort and page, and make
 
   mockNetwork = { currentNetwork: { chainId: "mainnet" }, isCustomNetwork: false };
   render();
+  // The URL hash keeps the tab across a network switch; sort and page reset.
+  expect(container.querySelector("table[aria-label='Governance members']")).not.toBeNull();
+  expect(container.querySelector("th[aria-sort='descending']")).toBeNull();
+  click("button[aria-pressed='false']");
   expect(container.querySelector("table[aria-label='Governance proposals']")).not.toBeNull();
   expect(lastProposalRequest()).toEqual({ page: 1, limit: 40 });
-  expect(container.querySelector("th[aria-sort='descending']")).toBeNull();
   expect(container.querySelector<HTMLInputElement>("input[type=search]")?.value).toBe("");
   act(() => void jest.advanceTimersByTime(300));
   expect(lastProposalRequest()).toEqual({ page: 1, limit: 40 });
@@ -439,7 +500,7 @@ it("restores both table sorts, pages and the selected tab after returning from a
 
   act(() => root.render(null));
   window.history.replaceState({ key: "account-entry" }, "", "/account/g1member");
-  window.history.replaceState({ key: "governance-entry" }, "", "/governance");
+  window.history.replaceState({ key: "governance-entry" }, "", "/governance#members");
   render();
 
   expect(container.querySelector("table[aria-label='Governance members']")).not.toBeNull();
@@ -467,7 +528,7 @@ it("starts a new history entry fresh without replacing the previous entry's sele
   expect(container.querySelector("th[aria-sort='descending']")).toBeNull();
   act(() => root.render(null));
 
-  window.history.replaceState({ key: "governance-entry" }, "", "/governance");
+  window.history.replaceState({ key: "governance-entry" }, "", "/governance#members");
   render();
   expect(container.querySelector("table[aria-label='Governance members']")).not.toBeNull();
   expect(container.querySelector("th[aria-sort='descending']")?.textContent).toBe("Tier");

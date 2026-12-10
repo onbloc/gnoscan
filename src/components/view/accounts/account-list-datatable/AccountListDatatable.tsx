@@ -35,21 +35,19 @@ export const AccountListDatatable = ({ isCustomNetwork }: AccountListDatatablePr
 
   const accounts: AccountListItem[] = React.useMemo(
     () =>
-      list.items.map(
-        (item: AccountListItemModel, index: number): AccountListItem => ({
-          rank: list.startIndex + index + 1,
-          address: item.address,
-          nameTag: getAddressNameTag(item),
-          label: item.label,
-          labelType: item.labelType,
-          // Keep the raw ugnot denom: StandardNetworkAmount converts it without a token-meta lookup.
-          balance: { value: item.balance, denom: GNOTToken.denom },
-          percentage: item.percentage,
-          txCount: item.txCount,
-          isVesting: item.isVesting === true,
-          vestingEndTime: item.vestingEndTime,
-        }),
-      ),
+      list.items.map((item: AccountListItemModel, index: number): AccountListItem => ({
+        rank: list.startIndex + index + 1,
+        address: item.address,
+        nameTag: getAddressNameTag(item),
+        label: item.label,
+        labelType: item.labelType,
+        // Keep the raw ugnot denom: StandardNetworkAmount converts it without a token-meta lookup.
+        balance: { value: item.balance, denom: GNOTToken.denom },
+        percentage: item.percentage,
+        txCount: item.txCount,
+        isVesting: item.isVesting === true,
+        vestingEndTime: item.vestingEndTime,
+      })),
     [list.items, list.startIndex],
   );
 
@@ -178,7 +176,7 @@ const Container = styled.div`
   background-color: ${({ theme }) => theme.colors.base};
 
   & > div:first-child {
-    padding: 20px 24px 0;
+    padding: var(--table-y) var(--table-x) 0;
   }
 `;
 

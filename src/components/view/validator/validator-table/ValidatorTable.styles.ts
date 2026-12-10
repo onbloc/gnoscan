@@ -1,5 +1,7 @@
 import { ValidatorStatus } from "@/models/api/validator/validator-model";
+import { media, supports } from "@/common/values/ui.constant";
 import theme from "@/styles/theme";
+import { mobileTableHeaderFontCss } from "@/styles/css/table-header";
 import styled, { css } from "styled-components";
 
 export const Card = styled.div`
@@ -16,11 +18,32 @@ export const Container = styled.div`
   flex-direction: column;
   width: 100%;
   overflow-x: auto;
-  padding: 20px 24px;
+  padding: var(--table-y) var(--table-x);
 
-  ::-webkit-scrollbar {
+  &::-webkit-scrollbar {
     width: 0;
     display: none;
+  }
+`;
+
+// Below desktop the columns fit their content, so the table becomes a grid whose rows share the column tracks.
+const subgridRow = css`
+  ${media.NOT_DESKTOP} {
+    ${supports.SUBGRID} {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+    }
+  }
+`;
+
+const fitContent = css`
+  ${media.NOT_DESKTOP} {
+    ${supports.SUBGRID} {
+      width: auto;
+      min-width: 0;
+      max-width: none;
+    }
   }
 `;
 
@@ -28,6 +51,16 @@ export const Table = styled.div`
   display: flex;
   flex-direction: column;
   min-width: 1146px;
+
+  ${media.NOT_DESKTOP} {
+    ${supports.SUBGRID} {
+      display: grid;
+      grid-template-columns: var(--cols);
+      width: max-content;
+      min-width: 100%;
+      justify-content: space-between;
+    }
+  }
 `;
 
 export const HeaderRow = styled.div`
@@ -36,14 +69,16 @@ export const HeaderRow = styled.div`
   height: auto;
   border-bottom: 1px solid ${({ theme }) => theme.colors.dimmed50};
   align-items: center;
+  ${subgridRow};
 `;
 
 export const HeaderCell = styled.div<{ width?: string; flex?: boolean; align?: string }>`
   display: flex;
   align-items: center;
-  padding: 16px;
+  padding: var(--cell-y) var(--cell-x);
   ${theme.fonts.p4};
   font-weight: 400;
+  ${mobileTableHeaderFontCss};
   color: ${({ theme }) => theme.colors.tertiary};
   white-space: nowrap;
 
@@ -67,6 +102,8 @@ export const HeaderCell = styled.div<{ width?: string; flex?: boolean; align?: s
     css`
       justify-content: flex-end;
     `}
+
+  ${fitContent};
 `;
 
 export const DataRow = styled.div`
@@ -75,12 +112,13 @@ export const DataRow = styled.div`
   height: auto;
   border-bottom: 1px solid ${({ theme }) => theme.colors.dimmed50};
   align-items: center;
+  ${subgridRow};
 `;
 
 export const DataCell = styled.div<{ width?: string; flex?: boolean; align?: string }>`
   display: flex;
   align-items: center;
-  padding: 16px;
+  padding: var(--cell-y) var(--cell-x);
   ${theme.fonts.p4};
   color: ${({ theme }) => theme.colors.primary};
   white-space: nowrap;
@@ -105,6 +143,8 @@ export const DataCell = styled.div<{ width?: string; flex?: boolean; align?: str
     css`
       justify-content: flex-end;
     `}
+
+  ${fitContent};
 `;
 
 export const LinkText = styled.a`

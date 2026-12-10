@@ -75,7 +75,10 @@ export const ExpandableContent = styled.div<{ $isExpanded: boolean }>`
   grid-template-rows: ${({ $isExpanded }) => ($isExpanded ? "1fr" : "0fr")};
   margin-top: ${({ $isExpanded }) => ($isExpanded ? "16px" : "0")};
   opacity: ${({ $isExpanded }) => ($isExpanded ? 1 : 0)};
-  transition: grid-template-rows 0.4s ease, margin-top 0.4s ease, opacity 0.4s ease;
+  transition:
+    grid-template-rows 0.4s ease,
+    margin-top 0.4s ease,
+    opacity 0.4s ease;
 `;
 
 export const ExpandableInner = styled.div`

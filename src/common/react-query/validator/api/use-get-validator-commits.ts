@@ -1,4 +1,4 @@
-import { UseQueryOptions } from "@tanstack/react-query";
+import { ApiQueryOptions } from "@/common/react-query/query-options";
 
 import { useServiceProvider } from "@/common/hooks/provider/use-service-provider";
 import { useApiRepositoryQuery } from "@/common/react-query/hoc/api";
@@ -12,7 +12,7 @@ const COMMIT_REFETCH_INTERVAL = 1000;
 
 export const useGetValidatorCommits = (
   params: GetValidatorCommitsRequest,
-  options?: UseQueryOptions<GetValidatorCommitsResponse, Error, GetValidatorCommitsResponse>,
+  options?: ApiQueryOptions<GetValidatorCommitsResponse>,
 ) => {
   const { apiValidatorRepository } = useServiceProvider();
 

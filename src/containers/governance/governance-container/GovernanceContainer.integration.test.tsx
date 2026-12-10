@@ -21,7 +21,7 @@ jest.mock("@/common/hooks/provider/use-service-provider", () => ({
   useServiceProvider: () => ({ apiGovernanceRepository: mockRepository }),
 }));
 jest.mock("@/common/hooks/use-network", () => ({ useNetwork: () => ({ getUrlWithNetwork: (path: string) => path }) }));
-jest.mock("next/router", () => ({ useRouter: () => ({ push: jest.fn() }) }));
+jest.mock("next/router", () => ({ useRouter: () => ({ push: jest.fn(), events: { on: jest.fn(), off: jest.fn() } }) }));
 jest.mock("next/link", () => ({
   __esModule: true,
   default: ({ children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => <a {...props}>{children}</a>,

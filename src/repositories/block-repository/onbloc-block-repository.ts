@@ -6,7 +6,10 @@ import { IndexerClient } from "@/common/clients/indexer-client/indexer-client";
 import { makeBlockTimeQuery } from "./query";
 
 export class OnblocBlockRepository implements IBlockRepository {
-  constructor(private nodeRPCClient: NodeRPCClient | null, private indexerClient: IndexerClient | null) {}
+  constructor(
+    private nodeRPCClient: NodeRPCClient | null,
+    private indexerClient: IndexerClient | null,
+  ) {}
 
   async getLatestBlockHeight(): Promise<number | null> {
     if (!this.nodeRPCClient) {

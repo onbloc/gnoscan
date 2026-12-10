@@ -59,6 +59,15 @@ export class Builder<T> {
     return this;
   }
 
+  public mobileWidth(width: string | number) {
+    const widthValue = typeof width === "number" ? `${width}px` : width;
+    this.options = {
+      ...this.options,
+      mobileWidth: widthValue,
+    };
+    return this;
+  }
+
   public headerAlign(headerAlign: "left" | "center" | "right") {
     this.options = {
       ...this.options,

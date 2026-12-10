@@ -35,7 +35,7 @@ export const Wrapper = styled.div`
   gap: 16px;
 
   width: 100%;
-  padding: 16px;
+  padding: 16px var(--card-x);
   border-radius: 10px;
 
   background-color: ${({ theme }) => theme.colors.surface};

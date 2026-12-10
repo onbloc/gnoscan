@@ -45,7 +45,7 @@ beforeEach(() => {
     isFetched: true,
     isLoading: false,
     isError: false,
-    isPreviousData: false,
+    isPlaceholderData: false,
     hasNext: false,
     totalCount: 0,
   });

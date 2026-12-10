@@ -1,4 +1,4 @@
-import { UseQueryOptions } from "@tanstack/react-query";
+import { ApiQueryOptions } from "@/common/react-query/query-options";
 import { isAxiosError } from "axios";
 import { useServiceProvider } from "@/common/hooks/provider/use-service-provider";
 import { useApiRepositoryPageQuery, useApiRepositoryQuery } from "@/common/react-query/hoc/api";
@@ -18,7 +18,7 @@ import {
   GetGovernanceProposalVotesRequest,
 } from "@/repositories/api/governance/request";
 
-export function useGetGovernanceSummary(options?: UseQueryOptions<GovernanceSummary, Error>) {
+export function useGetGovernanceSummary(options?: ApiQueryOptions<GovernanceSummary>) {
   const { apiGovernanceRepository: repository } = useServiceProvider();
   return useApiRepositoryQuery(
     [QUERY_KEY.getGovernanceSummary],
@@ -31,7 +31,7 @@ export function useGetGovernanceSummary(options?: UseQueryOptions<GovernanceSumm
 
 export function useGetGovernanceProposals(
   params: GetGovernanceProposalsRequest = {},
-  options?: UseQueryOptions<GovernancePage<GovernanceProposal>, Error>,
+  options?: ApiQueryOptions<GovernancePage<GovernanceProposal>>,
 ) {
   const { apiGovernanceRepository: repository } = useServiceProvider();
   const request = { ...params, page: params.page ?? 1 };
@@ -47,7 +47,7 @@ export function useGetGovernanceProposals(
 
 export function useGetGovernanceMembers(
   params: GetGovernanceMembersRequest = {},
-  options?: UseQueryOptions<GovernancePage<GovernanceMember>, Error>,
+  options?: ApiQueryOptions<GovernancePage<GovernanceMember>>,
 ) {
   const { apiGovernanceRepository: repository } = useServiceProvider();
   const request = { ...params, page: params.page ?? 1 };
@@ -61,7 +61,7 @@ export function useGetGovernanceMembers(
   );
 }
 
-export function useGetGovernanceProposal(id: string, options?: UseQueryOptions<GovernanceProposalDetail, Error>) {
+export function useGetGovernanceProposal(id: string, options?: ApiQueryOptions<GovernanceProposalDetail>) {
   const { apiGovernanceRepository: repository } = useServiceProvider();
   return useApiRepositoryQuery(
     [QUERY_KEY.getGovernanceProposal, id],
@@ -81,7 +81,7 @@ export function useGetGovernanceProposal(id: string, options?: UseQueryOptions<G
 
 export function useGetGovernanceProposalVotes(
   params: GetGovernanceProposalVotesRequest,
-  options?: UseQueryOptions<GovernancePage<GovernanceVote>, Error>,
+  options?: ApiQueryOptions<GovernancePage<GovernanceVote>>,
 ) {
   const { apiGovernanceRepository: repository } = useServiceProvider();
   const request = { ...params, page: params.page ?? 1 };
@@ -95,7 +95,7 @@ export function useGetGovernanceProposalVotes(
   );
 }
 
-export function useGetLiveGovernanceProposals(options?: UseQueryOptions<GovernanceProposal[], Error>) {
+export function useGetLiveGovernanceProposals(options?: ApiQueryOptions<GovernanceProposal[]>) {
   const { apiGovernanceRepository: repository } = useServiceProvider();
   return useApiRepositoryQuery(
     [QUERY_KEY.getLiveGovernanceProposals],

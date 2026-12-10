@@ -16,11 +16,10 @@ export const retryTokenMetaRequest = (failureCount: number, error: unknown) =>
   !(axios.isAxiosError(error) && error.response?.status === 404) && failureCount < TOKEN_META_MAX_RETRIES;
 
 export function useTokenMetaAmount(amountInfo?: Amount) {
-  const denom = amountInfo?.denom || null;
+  const denom = amountInfo?.denom?.trim();
   // Native denoms (e.g. ugnot) are not served by the token-meta API; skip the
   // request and resolve them via the native-token utility instead.
   const isNativeDenom = !!denom && isUgnot(denom);
-  const packagePath = denom ? stripTokenKeySymbol(denom) : denom;
 
   const { hasTokenResourceMeta, getTokenMeta } = useTokenResourceMeta();
   const hasResourceMeta = !isNativeDenom && !!denom && hasTokenResourceMeta(denom);
@@ -30,43 +29,41 @@ export function useTokenMetaAmount(amountInfo?: Amount) {
 
   // Query by the full denom: a bare packagePath is ambiguous for multi-token (factory) realms.
   const {
-    data: tokenMeta,
-    isLoading,
-    isFetched,
+    data: response,
+    isPending,
+    fetchStatus,
   } = useGetTokenMetaByPath(skipTokenMetaFetch ? "" : denom || "", {
     retry: retryTokenMetaRequest,
   });
+  // A disabled lookup is idle; a retry paused while offline still counts as loading so the raw amount never flashes.
+  const isLoading = isPending && fetchStatus !== "idle";
+  const tokenMeta = response?.data;
 
   const amount: Amount | null = React.useMemo(() => {
-    if (!amountInfo) return null;
-    if (isNativeDenom) return toGNOTAmount(amountInfo.value, packagePath || amountInfo.denom);
+    if (!amountInfo || !denom) return null;
+    if (isNativeDenom) return toGNOTAmount(amountInfo.value, denom);
 
     const backendMeta =
-      tokenMeta?.data && tokenMeta.data.decimals !== undefined
-        ? { name: "", symbol: tokenMeta.data.symbol || amountInfo.denom, decimals: tokenMeta.data.decimals }
+      tokenMeta && tokenMeta.decimals !== undefined
+        ? { name: "", symbol: tokenMeta.symbol || denom, decimals: tokenMeta.decimals }
         : undefined;
 
-    if (denom && (hasResourceMeta || backendMeta)) {
-      const resolved = getTokenMeta(denom, backendMeta || { name: "", symbol: amountInfo.denom, decimals: 0 });
+    if (hasResourceMeta || backendMeta) {
+      const resolved = getTokenMeta(denom, backendMeta || { name: "", symbol: denom, decimals: 0 });
       return {
-        denom: resolved.symbol || amountInfo.denom,
+        denom: resolved.symbol || denom,
         value: makeDisplayTokenAmount(amountInfo.value, resolved.decimals),
       };
     }
 
     // Raw fallback still goes through getTokenMeta so shared overrides (GNFT symbol, wugnot decimals) apply.
-    const raw = toGNOTAmount(amountInfo.value, packagePath || amountInfo.denom);
-    if (!denom) return raw;
+    const raw = toGNOTAmount(amountInfo.value, stripTokenKeySymbol(denom) || denom);
     const resolved = getTokenMeta(denom, { name: "", symbol: raw.denom, decimals: 0 });
     return {
       denom: resolved.symbol || raw.denom,
       value: resolved.decimals ? makeDisplayTokenAmount(amountInfo.value, resolved.decimals) : raw.value,
     };
-  }, [amountInfo, denom, hasResourceMeta, tokenMeta?.data, isNativeDenom, packagePath, getTokenMeta]);
+  }, [amountInfo, denom, hasResourceMeta, tokenMeta, isNativeDenom, getTokenMeta]);
 
-  return {
-    amount,
-    isLoading: skipTokenMetaFetch ? false : isLoading,
-    isFetched: skipTokenMetaFetch ? true : isFetched,
-  };
+  return { amount, isLoading };
 }

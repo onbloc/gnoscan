@@ -1,3 +1,4 @@
+import { keepPreviousData } from "@tanstack/react-query";
 import React, { useRef, useState } from "react";
 
 import IconClose from "@/assets/svgs/icon-close.svg";
@@ -38,8 +39,15 @@ const FilterDialog = ({ filter, onApply, onClose }: FunctionFilterModalProps) =>
   const searchRef = useRef<HTMLInputElement>(null);
 
   // Without a keyword the API lists the most used labels. The previous list stays while a new search loads.
-  const { data, isLoading, isError } = useGetTransactionFunctionNames({ keyword }, { keepPreviousData: true });
+  const {
+    data,
+    isPending: isLoading,
+    isError,
+    isPlaceholderData,
+  } = useGetTransactionFunctionNames({ keyword }, { placeholderData: keepPreviousData });
   const names = data?.items.map(item => item.name) ?? [];
+  // The list still belongs to the previous keyword until the debounced keyword catches up and its response arrives.
+  const isStale = isPlaceholderData || value.trim() !== (keyword ?? "");
 
   const isExclude = draft.mode === "exclude";
   const isAll = isExclude && draft.labels.length === 0;
@@ -131,7 +139,7 @@ const FilterDialog = ({ filter, onApply, onClose }: FunctionFilterModalProps) =>
             ) : (
               names.map(name => {
                 const checked = isFunctionChecked(draft, name);
-                const disabled = !canToggleFunction(draft, name);
+                const disabled = isStale || !canToggleFunction(draft, name);
                 return (
                   <li key={name}>
                     <S.Option $disabled={disabled}>

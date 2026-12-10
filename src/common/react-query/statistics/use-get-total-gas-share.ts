@@ -1,4 +1,4 @@
-import { UseQueryOptions } from "@tanstack/react-query";
+import { ApiQueryOptions } from "@/common/react-query/query-options";
 
 import { QUERY_KEY } from "@/common/react-query/query-keys";
 import { useServiceProvider } from "@/common/hooks/provider/use-service-provider";
@@ -10,7 +10,7 @@ import { retryStatisticsQuery } from "./statistics-query-policy";
 
 export const useGetTotalGasShare = (
   request: GetTotalFeeShareRequest,
-  options?: UseQueryOptions<GetTotalFeeShareResponse, Error, GetTotalFeeShareResponse>,
+  options?: ApiQueryOptions<GetTotalFeeShareResponse>,
 ) => {
   const { apiStatisticsRepository } = useServiceProvider();
 

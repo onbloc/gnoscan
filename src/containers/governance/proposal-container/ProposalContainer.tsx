@@ -78,7 +78,7 @@ const StandardProposalContainer = ({ id, isReady = true }: ProposalContainerProp
         <ProposalVotes
           votes={votesQuery.data?.items ?? []}
           totalCount={votesQuery.data?.page.totalCount}
-          isLoading={votesQuery.isLoading}
+          isLoading={votesQuery.isPending}
           isError={votesQuery.isError}
           onRetry={() => {
             void votesQuery.refetch();
@@ -88,7 +88,7 @@ const StandardProposalContainer = ({ id, isReady = true }: ProposalContainerProp
             pageSize: PAGE_SIZE,
             totalCount: votesQuery.data?.page.totalCount,
             hasNext: votesQuery.data?.page.hasNext,
-            isSettled: votesQuery.isSuccess && !votesQuery.isPreviousData,
+            isSettled: votesQuery.isSuccess && !votesQuery.isPlaceholderData,
             scope: id,
             onChangePage: setPage,
           }}

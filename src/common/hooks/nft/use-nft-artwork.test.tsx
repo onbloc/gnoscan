@@ -86,7 +86,7 @@ const cleanups: (() => void)[] = [];
 function createView() {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   const client = new QueryClient({
-    defaultOptions: { queries: { retry: false, staleTime: Infinity, cacheTime: Infinity } },
+    defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
   });
   const container = document.createElement("div");
   const root = createRoot(container);
@@ -679,7 +679,7 @@ it("preserves cached backend artwork without loading while its batch refreshes",
   view.render(nfts);
   const originalImage = view.image("1");
   await settle(() => {
-    void view.client.invalidateQueries(apiKey(nfts));
+    void view.client.invalidateQueries({ queryKey: apiKey(nfts) });
   });
   expect(mockRepository.getNftTokenUris).toHaveBeenCalledTimes(1);
   expect(view.artwork("1")).toBe("https://images.example/cached.png");

@@ -1,4 +1,4 @@
-import baseStyled, { css, FlattenSimpleInterpolation, ThemedStyledInterface } from "styled-components";
+import baseStyled, { css, RuleSet } from "styled-components";
 
 const lightTheme: Palette = {
   main: "#FFF000",
@@ -171,21 +171,7 @@ const fonts: FontsKeyType = {
 } as const;
 
 export type FontsType =
-  | "h1"
-  | "h2"
-  | "h3"
-  | "h4"
-  | "h5"
-  | "h6"
-  | "h7"
-  | "h8"
-  | "p1"
-  | "p2"
-  | "p3"
-  | "p4"
-  | "body1"
-  | "body2"
-  | "body3";
+  "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "h7" | "h8" | "p1" | "p2" | "p3" | "p4" | "body1" | "body2" | "body3";
 
 export type PaletteKeyType =
   | "main"
@@ -238,7 +224,7 @@ const device: DeviceValueType = {
   mobile: "(maxWidth: 767)",
 } as const;
 
-type FontsKeyType = { [key in FontsType]: FlattenSimpleInterpolation };
+type FontsKeyType = { [key in FontsType]: RuleSet<object> };
 type PaletteLightType = typeof lightTheme;
 type PaletteDarkType = typeof darkTheme;
 type DeviceType = "desktop" | "tablet" | "mobile";
@@ -261,6 +247,15 @@ const theme: ThemeType = {
   device,
 } as const;
 
-export const styled = baseStyled as ThemedStyledInterface<ThemeType>;
+declare module "styled-components" {
+  export interface DefaultTheme {
+    colors: Palette;
+    fonts: FontsKeyType;
+    device: DeviceValueType;
+    themeKey?: string;
+  }
+}
+
+export const styled = baseStyled;
 
 export default theme;

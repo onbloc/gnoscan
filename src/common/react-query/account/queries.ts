@@ -4,10 +4,11 @@ import { useServiceProvider } from "@/common/hooks/provider/use-service-provider
 import { parseTokenAmount } from "@/common/utils/token.utility";
 import { AccountTransactionResponse, IAccountRepository } from "@/repositories/account-repository";
 import { Amount, Transaction } from "@/types/data-type";
-import { UseQueryOptions, useQuery } from "@tanstack/react-query";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import { ApiQueryOptions } from "@/common/react-query/query-options";
 import { QUERY_KEY } from "./types";
 
-export const useGetNativeTokenBalance = (address: string, options?: UseQueryOptions<Amount, Error>) => {
+export const useGetNativeTokenBalance = (address: string, options?: ApiQueryOptions<Amount>) => {
   const { currentNetwork } = useNetworkProvider();
   const { accountRepository } = useServiceProvider();
 
@@ -40,7 +41,7 @@ export const useGetNativeTokenBalance = (address: string, options?: UseQueryOpti
   });
 };
 
-export const useGetGRC20TokenBalances = (address: string, options?: UseQueryOptions<Amount[], Error>) => {
+export const useGetGRC20TokenBalances = (address: string, options?: ApiQueryOptions<Amount[]>) => {
   const { currentNetwork } = useNetworkProvider();
   const { accountRepository } = useServiceProvider();
 
@@ -108,7 +109,7 @@ export const fetchIndexerTransactions = async (
   return transactions;
 };
 
-export const useGetAccountTransactions = (address: string, options?: UseQueryOptions<Transaction[], Error>) => {
+export const useGetAccountTransactions = (address: string, options?: ApiQueryOptions<Transaction[]>) => {
   const { currentNetwork, isCustomNetwork } = useNetworkProvider();
   const { accountRepository } = useServiceProvider();
 
@@ -129,7 +130,7 @@ export const useGetAccountTransactions = (address: string, options?: UseQueryOpt
         : fetchIndexerTransactions(accountRepository, address);
     },
     enabled: !!accountRepository && !!address,
-    keepPreviousData: true,
+    placeholderData: keepPreviousData,
     ...options,
   });
 };

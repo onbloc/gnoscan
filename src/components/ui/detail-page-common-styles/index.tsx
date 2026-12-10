@@ -9,7 +9,7 @@ interface StyleProps {
 export const DetailsContainer = styled.div<StyleProps>`
   ${mixins.flexbox("column", "flex-start", "space-between")};
   background-color: ${({ theme }) => theme.colors.base};
-  padding: 16px;
+  padding: 16px var(--card-x);
   border-radius: 10px;
   width: 100%;
 
@@ -31,7 +31,7 @@ export const DetailsContainer = styled.div<StyleProps>`
       padding: 4px;
       margin: -4px;
 
-      ::-webkit-scrollbar {
+      &::-webkit-scrollbar {
         width: 0px;
         height: 0px;
         display: none;
@@ -214,7 +214,7 @@ export const LinkWrapper = styled.a`
   color: ${({ theme }) => theme.colors.gray300};
   cursor: pointer;
 
-  :hover {
+  &:hover {
     opacity: 0.6;
   }
 

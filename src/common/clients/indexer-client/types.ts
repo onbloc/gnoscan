@@ -1,3 +1,10 @@
+import { GraphQLFormattedError } from "graphql";
+
+export interface IndexerQueryResult<T> {
+  data: T;
+  errors?: GraphQLFormattedError[];
+}
+
 export interface PageOption {
   page: number;
   pageSize: number;
@@ -46,11 +53,7 @@ export interface Message {
   typeUrl: string;
   route: string;
   value:
-    | MessageOfBankMsgSend
-    | MessageOfMsgCall
-    | MessageOfMsgAddPackage
-    | MessageOfMsgRun
-    | MessageOfUnexpectedMessage;
+    MessageOfBankMsgSend | MessageOfMsgCall | MessageOfMsgAddPackage | MessageOfMsgRun | MessageOfUnexpectedMessage;
 }
 
 export interface MessageOfBankMsgSend {

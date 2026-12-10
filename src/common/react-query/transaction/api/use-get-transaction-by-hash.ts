@@ -1,4 +1,4 @@
-import { UseQueryOptions } from "@tanstack/react-query";
+import { ApiQueryOptions } from "@/common/react-query/query-options";
 
 import { QUERY_KEY } from "@/common/react-query/query-keys";
 import { useServiceProvider } from "@/common/hooks/provider/use-service-provider";
@@ -20,10 +20,7 @@ import { API_REPOSITORY_KEY, CACHE_POLICY } from "@/common/values/query.constant
  * @param options - @tanstack/react-query options
  * @returns Original transaction data for the specified hash and the status of the query
  */
-export const useGetTransactionByHash = (
-  hash: string,
-  options?: UseQueryOptions<GetTransactionResponse, Error, GetTransactionResponse>,
-) => {
+export const useGetTransactionByHash = (hash: string, options?: ApiQueryOptions<GetTransactionResponse>) => {
   const { apiTransactionRepository } = useServiceProvider();
 
   return useApiRepositoryQuery(

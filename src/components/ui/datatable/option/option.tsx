@@ -1,12 +1,15 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import theme, { PaletteKeyType } from "@/styles/theme";
-import styled from "styled-components";
+import styled, { css } from "styled-components";
+import { media, supports } from "@/common/values/ui.constant";
 import { Header } from "../header";
 
 export interface Option<T> {
   themeMode?: string | any;
   colorName?: PaletteKeyType;
   width?: string;
+  // Fixed width below desktop for a column whose content varies a lot, instead of fitting the widest row.
+  mobileWidth?: string;
   headerAlign?: "left" | "center" | "right";
   align?: "left" | "center" | "right";
   flex?: boolean;
@@ -46,7 +49,7 @@ export const ColumnOption = styled.div<{ options: Option<any> }>`
     flex-grow: 1;
     flex-basis: auto;
     height: 100%;
-    padding: 16px;
+    padding: var(--cell-y) var(--cell-x);
     align-items: center;
     min-width: ${({ options }) => options.width};
     ${({ options }) => optionColor(options.themeMode, options.colorName)};
@@ -58,6 +61,28 @@ export const ColumnOption = styled.div<{ options: Option<any> }>`
       text-overflow: ellipsis;
       overflow: hidden;
       white-space: nowrap;
+    }
+
+    ${media.NOT_DESKTOP} {
+      ${supports.SUBGRID} {
+        // The grid sizes the columns on mobile; the three ampersands beat the width rules of the cells that extend this.
+        &&& {
+          width: auto;
+          min-width: 0;
+          max-width: none;
+        }
+      }
+    }
+  }
+`;
+
+// The rows of the datatable join the column tracks of the table on mobile.
+export const subgridRow = css`
+  ${media.NOT_DESKTOP} {
+    ${supports.SUBGRID} {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
     }
   }
 `;

@@ -12,7 +12,7 @@ const ValidatorsLayout = ({ validators }: ValidatorsLayoutProps) => {
     <S.Container>
       <S.InnerLayout>
         <S.Wrapper>
-          <PageTitle title="Validators" type="h2" />
+          <PageTitle title="Validators" type="p2" desktopType="h2" />
           {validators}
         </S.Wrapper>
       </S.InnerLayout>
