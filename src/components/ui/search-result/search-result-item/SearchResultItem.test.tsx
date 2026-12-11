@@ -22,6 +22,13 @@ const gns: SearchResult = {
   type: SEARCH_RESULT_TYPE.TOKEN,
 };
 
+const account: SearchResult = {
+  title: "g1abc",
+  description: "",
+  link: "/account/g1abc",
+  type: SEARCH_RESULT_TYPE.ACCOUNT,
+};
+
 const render = (item: SearchResult) =>
   renderToStaticMarkup(
     <ThemeProvider theme={{ colors: theme.lightTheme, fonts: theme.fonts, device: theme.device }}>
@@ -54,5 +61,31 @@ describe("SearchResultItem", () => {
 
   it("does not show the API link when the symbol is missing", () => {
     expect(renderText({ ...gns, description: "" })).toBe("r/gnoswap/gns");
+  });
+
+  it("shows the username next to an account address", () => {
+    expect(renderText({ ...account, description: "moul" })).toBe("g1abc (moul)");
+  });
+
+  it("shows the address label when the account has no username", () => {
+    expect(renderText({ ...account, label: "NewTendermint LLC", labelType: "entity" })).toBe(
+      "g1abc (NewTendermint LLC)",
+    );
+  });
+
+  it("prefers the username over the address label", () => {
+    expect(renderText({ ...account, description: "moul", label: "NewTendermint LLC", labelType: "entity" })).toBe(
+      "g1abc (moul)",
+    );
+  });
+
+  it("shows only the address when the account has neither username nor label", () => {
+    expect(renderText(account)).toBe("g1abc");
+  });
+
+  it("strips the gno.land prefix from a realm label", () => {
+    expect(renderText({ ...account, label: "gno.land/r/gnoswap/router", labelType: "realm" })).toBe(
+      "g1abc (r/gnoswap/router)",
+    );
   });
 });
