@@ -4,6 +4,7 @@ import { useNetwork } from "@/common/hooks/use-network";
 import { SEARCH_RESULT_TYPE } from "@/common/values/search.constant";
 import { SearchResult } from "@/repositories/api/search/response";
 
+import { getAddressDisplayText } from "@/common/utils/address-label.utility";
 import { stripGnoLandPrefix } from "@/common/utils/token.utility";
 import { formatDisplayPackagePath } from "@/common/utils/string-util";
 import { toDisplayHash } from "@/common/utils/transaction.utility";
@@ -22,16 +23,18 @@ export const SearchResultItem = ({
   const { getUrlWithNetwork } = useNetwork();
 
   switch (item.type as SEARCH_RESULT_TYPE) {
-    case SEARCH_RESULT_TYPE.ACCOUNT:
+    case SEARCH_RESULT_TYPE.ACCOUNT: {
+      // Username (description) takes precedence over the address label.
+      const accountName = getAddressDisplayText({ name: item.description, label: item.label });
       return (
         <Link href={getUrlWithNetwork(`/account/${item.title}`)} passHref style={{ width: "100%" }}>
           <S.List data-search-option onClick={onClick}>
             <S.FitContentAStyle>
               <Text type={isMain ? "p4" : "body1"} color="primary" className="ellipsis">
                 {item.title}
-                {item.description && (
+                {accountName && (
                   <Text type={isMain ? "p4" : "body1"} color="primary" display="inline-block">
-                    {` (${item.description})`}
+                    {` (${accountName})`}
                   </Text>
                 )}
               </Text>
@@ -39,6 +42,7 @@ export const SearchResultItem = ({
           </S.List>
         </Link>
       );
+    }
 
     case SEARCH_RESULT_TYPE.BLOCK:
       return (
