@@ -17,3 +17,20 @@ export const List = styled.li`
 export const FitContentAStyle = styled(FitContentSpan)`
   ${mixins.flexbox("row", "center", "center")}
 `;
+
+// The address shrinks first so the trailing "(username | label)" stays visible in a narrow dropdown.
+export const AccountAddress = styled.span`
+  flex: 0 1 auto;
+  min-width: 8ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
+
+export const AccountName = styled.span`
+  flex: 0 0 auto;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+`;

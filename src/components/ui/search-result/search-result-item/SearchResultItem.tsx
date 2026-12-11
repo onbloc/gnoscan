@@ -30,13 +30,9 @@ export const SearchResultItem = ({
         <Link href={getUrlWithNetwork(`/account/${item.title}`)} passHref style={{ width: "100%" }}>
           <S.List data-search-option onClick={onClick}>
             <S.FitContentAStyle>
-              <Text type={isMain ? "p4" : "body1"} color="primary" className="ellipsis">
-                {item.title}
-                {accountName && (
-                  <Text type={isMain ? "p4" : "body1"} color="primary" display="inline-block">
-                    {` (${accountName})`}
-                  </Text>
-                )}
+              <Text type={isMain ? "p4" : "body1"} color="primary" display="flex" className="ellipsis">
+                <S.AccountAddress>{item.title}</S.AccountAddress>
+                {accountName && <S.AccountName>{` (${accountName})`}</S.AccountName>}
               </Text>
             </S.FitContentAStyle>
           </S.List>
