@@ -19,7 +19,7 @@
     "@emotion/is-prop-valid": "1.4.0",
     "@floating-ui/react": "0.27.20",
     "@gnolang/amino-ts": "0.4.0",
-    "@gnolang/gno-js-client": "4.0.0",
+    "@gnolang/gno-js-client": "4.1.0",
     "@gnolang/tm2-js-client": "4.0.0",
     "@noble/hashes": "^2.4.0",
     "@popperjs/core": "^2.11.6",
