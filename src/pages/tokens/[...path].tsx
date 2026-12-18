@@ -3,6 +3,7 @@ import React from "react";
 import { useRouter } from "@/common/hooks/common/use-router";
 import { useNetworkProvider } from "@/common/hooks/provider/use-network-provider";
 import { useGetTokenMetaByPath } from "@/common/react-query/token/api";
+import { getTokenKeyFromRoutePath } from "@/common/utils/token.utility";
 
 import TokenLayout from "@/layouts/token/TokenLayout";
 import TokenSummaryContainer from "@/containers/token/token-summary-container/TokenSummaryContainer";
@@ -14,7 +15,7 @@ import TableSkeleton from "@/components/view/common/table-skeleton/TableSkeleton
 export default function Page() {
   const router = useRouter();
   const { path } = router.query;
-  const tokenId = (Array.isArray(path) ? path.join("/").split("?")[0] : path?.toString()) || "";
+  const tokenId = getTokenKeyFromRoutePath(path);
 
   const { isCustomNetwork, currentNetwork } = useNetworkProvider();
   // GRC721 collections share this route with GRC20 tokens; token-meta tells them apart.

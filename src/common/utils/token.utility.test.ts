@@ -7,6 +7,7 @@ import {
   isNftStandardPackage,
   stripGnoLandPrefix,
   makeTokenPath,
+  getTokenKeyFromRoutePath,
 } from "./token.utility";
 
 describe("formatTokenDecimal", () => {
@@ -327,5 +328,31 @@ describe("makeTokenPath", () => {
 
   it("encodes '?' and '%' so they are not read as a query or an escape", () => {
     expect(makeTokenPath("a?b%c")).toBe("/tokens/a%3Fb%25c");
+  });
+});
+
+describe("getTokenKeyFromRoutePath", () => {
+  it("joins the decoded catch-all segments into the token key", () => {
+    expect(getTokenKeyFromRoutePath(["gno.land", "r", "nym-sinopia000", "sinopia", "core#c", "1.EBRU.0000001"])).toBe(
+      "gno.land/r/nym-sinopia000/sinopia/core#c/1.EBRU.0000001",
+    );
+  });
+
+  it("keeps a decoded '?' in the key", () => {
+    expect(getTokenKeyFromRoutePath(["gno.land", "r", "demo", "foo20.A?B"])).toBe("gno.land/r/demo/foo20.A?B");
+  });
+
+  it("round-trips makeTokenPath through Next's route matcher, with a separate query string", () => {
+    const key = "gno.land/r/demo/foo20.A?B";
+    const { getRouteMatcher } = jest.requireActual("next/dist/shared/lib/router/utils/route-matcher");
+    const { getRouteRegex } = jest.requireActual("next/dist/shared/lib/router/utils/route-regex");
+    const { pathname, search } = new URL(`${makeTokenPath(key)}?chainId=test12`, "https://gnoscan.io");
+    const params = getRouteMatcher(getRouteRegex("/tokens/[...path]"))(pathname);
+    expect(search).toBe("?chainId=test12");
+    expect(getTokenKeyFromRoutePath(params.path)).toBe(key);
+  });
+
+  it("is empty without a path", () => {
+    expect(getTokenKeyFromRoutePath(undefined)).toBe("");
   });
 });
