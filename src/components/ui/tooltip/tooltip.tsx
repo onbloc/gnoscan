@@ -20,6 +20,9 @@ interface TooltipProps {
   visible?: boolean;
   // Also open on keyboard focus (hover trigger only)
   openOnFocus?: boolean;
+  // Hover tooltip only: on a touch screen it opens on tap instead of touch start, and closes on scroll,
+  // so swiping across it only scrolls
+  tapToOpen?: boolean;
   // Hover tooltip only: keeps the trigger in place but never opens (e.g. text that is not truncated)
   disabled?: boolean;
   // Hover tooltip only: class on the antd overlay, for per-tooltip overrides
@@ -39,12 +42,15 @@ const Tooltip = ({
   visible = true,
   openOnFocus = false,
   disabled = false,
+  tapToOpen = false,
   overlayClassName,
   zIndex = zindex.tooltip,
 }: TooltipProps) => {
   const [isClicked, setIsClicked] = useState<boolean>(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [isHovered, setIsHovered] = useState<boolean>(false);
+  const [canHover, setCanHover] = useState<boolean>(true);
+  const isTapOnly = tapToOpen && !canHover;
 
   // On a touch screen a hover tooltip over a link would open on the first tap, and the link would need a second one.
   // Buttons are left alone: the ones in a tooltip only show it, and a tap on them has nothing else to do.
@@ -54,6 +60,25 @@ const Tooltip = ({
     setIsHovered(open);
   };
   const themeMode = useRecoilValue(themeState);
+
+  useEffect(() => {
+    if (tapToOpen) setCanHover(window.matchMedia?.("(hover: hover)").matches ?? true);
+  }, [tapToOpen]);
+
+  useEffect(() => {
+    if (!isTapOnly || !isHovered) return;
+    const close = () => setIsHovered(false);
+    // Scroll events do not bubble, so the capture phase also catches a scrolling table
+    window.addEventListener("scroll", close, { capture: true, passive: true });
+    return () => window.removeEventListener("scroll", close, { capture: true });
+  }, [isTapOnly, isHovered]);
+
+  // Escape closes only the popup (and is not passed on to e.g. a modal); the trigger keeps its focus
+  const closeOnEscape = (event: React.KeyboardEvent) => {
+    if (event.key !== "Escape" || !isHovered) return;
+    event.stopPropagation();
+    setIsHovered(false);
+  };
 
   // useEffect(() => {
   //   const timer = setTimeout(() => setIsClicked(false), 2000);
@@ -92,7 +117,7 @@ const Tooltip = ({
   }
 
   return (
-    <Wrapper className={className} ref={wrapperRef}>
+    <Wrapper className={className} ref={wrapperRef} onKeyDown={closeOnEscape}>
       {trigger === "click" ? (
         <>
           <AntdTooltip
@@ -113,7 +138,7 @@ const Tooltip = ({
         <AntdTooltip
           zIndex={zIndex}
           overlayClassName={overlayClassName}
-          trigger={openOnFocus ? ["hover", "focus"] : "hover"}
+          trigger={isTapOnly ? "click" : openOnFocus ? ["hover", "focus"] : "hover"}
           open={isHovered && !disabled}
           onOpenChange={handleHoverChange}
           styles={{ container: getTooltipStyle(width, 16) }}

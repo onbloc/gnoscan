@@ -1,0 +1,110 @@
+/**
+ * @jest-environment jsdom
+ */
+import React from "react";
+import { createRoot } from "react-dom/client";
+import { act } from "react-dom/test-utils";
+import { RecoilRoot } from "recoil";
+import Tooltip from "./tooltip";
+
+jest.mock("@/states", () => {
+  const { atom } = jest.requireActual("recoil");
+  return { themeState: atom({ key: "themeState", default: "light" }) };
+});
+
+const setup = (props: { canHover: boolean; tapToOpen?: boolean }) => {
+  Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+  window.matchMedia = ((query: string) => ({
+    matches: query === "(hover: hover)" && props.canHover,
+  })) as unknown as typeof window.matchMedia;
+  jest.useFakeTimers();
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  const onParentKeyDown = jest.fn();
+
+  act(() =>
+    root.render(
+      <RecoilRoot>
+        <div onKeyDown={onParentKeyDown}>
+          <Tooltip content="Full text" openOnFocus tapToOpen={props.tapToOpen}>
+            <span tabIndex={0}>cut</span>
+          </Tooltip>
+        </div>
+      </RecoilRoot>,
+    ),
+  );
+
+  const trigger = container.querySelector("span") as HTMLElement;
+  const flush = (action: () => void) =>
+    act(() => {
+      action();
+      jest.runAllTimers();
+    });
+  // A closed popup stays in the DOM, hidden, until its leave motion ends
+  const isOpen = () =>
+    !!document.querySelector(".ant-tooltip:not(.ant-tooltip-hidden)")?.textContent?.includes("Full text");
+  const cleanup = () => {
+    act(() => root.unmount());
+    container.remove();
+    jest.useRealTimers();
+  };
+  return { trigger, flush, isOpen, cleanup, onParentKeyDown };
+};
+
+describe("tapToOpen tooltip on a touch screen", () => {
+  it("ignores touch start, opens on tap and closes when something scrolls", () => {
+    const { trigger, flush, isOpen, cleanup } = setup({ canHover: false, tapToOpen: true });
+
+    flush(() => trigger.dispatchEvent(new Event("touchstart", { bubbles: true })));
+    expect(isOpen()).toBe(false);
+
+    flush(() => trigger.click());
+    expect(isOpen()).toBe(true);
+
+    flush(() => document.dispatchEvent(new Event("scroll")));
+    expect(isOpen()).toBe(false);
+    cleanup();
+  });
+
+  it("stays closed when a swipe starts on it and scrolls the table, as no click follows", () => {
+    const { trigger, flush, isOpen, cleanup } = setup({ canHover: false, tapToOpen: true });
+
+    flush(() => trigger.dispatchEvent(new Event("touchstart", { bubbles: true })));
+    flush(() => document.dispatchEvent(new Event("scroll")));
+    flush(() => trigger.dispatchEvent(new Event("touchend", { bubbles: true })));
+    expect(isOpen()).toBe(false);
+    cleanup();
+  });
+
+  it("keeps opening on keyboard focus where the device can hover", () => {
+    const { trigger, flush, isOpen, cleanup } = setup({ canHover: true, tapToOpen: true });
+
+    flush(() => trigger.focus());
+    expect(isOpen()).toBe(true);
+    cleanup();
+  });
+});
+
+describe("hover tooltip and the Escape key", () => {
+  it("closes only the popup, keeps the focus and does not reach the parent", () => {
+    const { trigger, flush, isOpen, cleanup, onParentKeyDown } = setup({ canHover: true });
+
+    flush(() => trigger.focus());
+    expect(isOpen()).toBe(true);
+
+    flush(() => trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+    expect(isOpen()).toBe(false);
+    expect(document.activeElement).toBe(trigger);
+    expect(onParentKeyDown).not.toHaveBeenCalled();
+    cleanup();
+  });
+
+  it("passes Escape on while the tooltip is closed", () => {
+    const { trigger, flush, cleanup, onParentKeyDown } = setup({ canHover: true });
+
+    flush(() => trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+    expect(onParentKeyDown).toHaveBeenCalledTimes(1);
+    cleanup();
+  });
+});

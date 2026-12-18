@@ -9,7 +9,7 @@ type EllipsisTextProps = { children: string; tooltip?: string } | { children: Re
 
 /**
  * Single-line text cut short with "...". Only when it is actually cut, it can be focused and its full value
- * opens in a tooltip on hover, focus and tap.
+ * opens in a tooltip on hover, focus and tap (Escape closes it).
  */
 export const EllipsisText = ({ children, tooltip = children as string }: EllipsisTextProps) => {
   const ref = React.useRef<HTMLSpanElement>(null);
@@ -22,14 +22,21 @@ export const EllipsisText = ({ children, tooltip = children as string }: Ellipsi
     const measure = () => setTruncated(element.scrollWidth > element.clientWidth);
     measure();
 
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
+    // The box can stay the same while a web font changes the text width, so fonts are measured again as well.
+    const fonts = document.fonts;
+    fonts?.ready.then(measure);
+    fonts?.addEventListener?.("loadingdone", measure);
+
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(element);
+    return () => {
+      fonts?.removeEventListener?.("loadingdone", measure);
+      observer?.disconnect();
+    };
   }, [children, tooltip]);
 
   return (
-    <EllipsisTooltip content={<FullValue>{tooltip}</FullValue>} disabled={!truncated} openOnFocus>
+    <EllipsisTooltip content={<FullValue>{tooltip}</FullValue>} disabled={!truncated} openOnFocus tapToOpen>
       <Ellipsis ref={ref} tabIndex={truncated ? 0 : undefined}>
         {children}
       </Ellipsis>
