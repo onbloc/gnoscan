@@ -30,18 +30,23 @@ const setup = (props: { canHover: boolean; tapToOpen?: boolean }) => {
           <Tooltip content="Full text" openOnFocus tapToOpen={props.tapToOpen}>
             <span tabIndex={0}>cut</span>
           </Tooltip>
+          <Tooltip content="Other text" openOnFocus tapToOpen={props.tapToOpen}>
+            <span tabIndex={0}>other</span>
+          </Tooltip>
         </div>
       </RecoilRoot>,
     ),
   );
 
-  const trigger = container.querySelector("span") as HTMLElement;
+  const [trigger, otherTrigger] = Array.from(container.querySelectorAll<HTMLElement>("span[tabindex]"));
   const flush = (action: () => void) =>
     act(() => {
       action();
       jest.runAllTimers();
     });
   // A closed popup stays in the DOM, hidden, until its leave motion ends
+  const openTexts = () =>
+    Array.from(document.querySelectorAll(".ant-tooltip:not(.ant-tooltip-hidden)")).map(popup => popup.textContent);
   const isOpen = () =>
     !!document.querySelector(".ant-tooltip:not(.ant-tooltip-hidden)")?.textContent?.includes("Full text");
   const cleanup = () => {
@@ -49,7 +54,7 @@ const setup = (props: { canHover: boolean; tapToOpen?: boolean }) => {
     container.remove();
     jest.useRealTimers();
   };
-  return { trigger, flush, isOpen, cleanup, onParentKeyDown };
+  return { trigger, otherTrigger, flush, isOpen, openTexts, cleanup, onParentKeyDown };
 };
 
 const fire = (target: HTMLElement, type: string) => target.dispatchEvent(new Event(type, { bubbles: true }));
@@ -96,6 +101,33 @@ describe("tapToOpen tooltip on a touch screen", () => {
       flush(() => trigger.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true })));
       expect(isOpen()).toBe(true);
     }
+    cleanup();
+  });
+
+  it("keeps only the focused cell's tooltip open when Tab moves on", () => {
+    const { trigger, otherTrigger, flush, openTexts, cleanup } = setup({ canHover: false, tapToOpen: true });
+
+    flush(() => trigger.focus());
+    expect(openTexts()).toEqual(["Full text"]);
+
+    flush(() => otherTrigger.focus());
+    expect(openTexts()).toEqual(["Other text"]);
+
+    flush(() => otherTrigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+    expect(openTexts()).toEqual([]);
+    cleanup();
+  });
+
+  it("closes a tooltip reopened with Space once focus leaves its cell", () => {
+    const { trigger, flush, openTexts, cleanup } = setup({ canHover: false, tapToOpen: true });
+
+    flush(() => trigger.focus());
+    flush(() => trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+    flush(() => trigger.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true })));
+    expect(openTexts()).toEqual(["Full text"]);
+
+    flush(() => trigger.blur());
+    expect(openTexts()).toEqual([]);
     cleanup();
   });
 

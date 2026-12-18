@@ -90,6 +90,8 @@ const Tooltip = ({
         onFocus: () => {
           if (!isPressedRef.current) setIsHovered(true);
         },
+        // The click trigger does not close on blur, so a keyboard-opened popup would stay over the next cell
+        onBlur: () => setIsHovered(false),
       }
     : {};
 
