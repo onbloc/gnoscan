@@ -14,6 +14,7 @@ import { DLWrap } from "@/components/ui/detail-page-common-styles";
 import PublicFunctions from "@/components/ui/public-functions";
 import ShowLog from "@/components/ui/show-log";
 import Text from "@/components/ui/text";
+import { EllipsisText } from "@/components/ui/text/ellipsis-text";
 import PathText from "@/components/ui/path-text/PathText";
 import { CopyTooltip } from "@/components/ui/tooltip/copy-tooltip";
 import TableSkeleton from "../../common/table-skeleton/TableSkeleton";
@@ -50,10 +51,14 @@ const NftCollectionSummary = ({ tokenKey }: NftCollectionSummaryProps) => {
   return (
     <DataSection title="Summary">
       <Field label="Name">
-        <Badge>{(collection && collectionName(collection.path, collection.name)) || EMPTY_VALUE}</Badge>
+        <Badge>
+          <EllipsisText>{(collection && collectionName(collection.path, collection.name)) || EMPTY_VALUE}</EllipsisText>
+        </Badge>
       </Field>
       <Field label="Symbol">
-        <Badge>{collection?.symbol || EMPTY_VALUE}</Badge>
+        <Badge>
+          <EllipsisText>{collection?.symbol || EMPTY_VALUE}</EllipsisText>
+        </Badge>
       </Field>
       <FieldWithTooltip label="Path" tooltipContent={TOOLTIP_PACKAGE_PATH}>
         <Badge>
@@ -66,7 +71,11 @@ const NftCollectionSummary = ({ tokenKey }: NftCollectionSummaryProps) => {
         </Badge>
       </FieldWithTooltip>
       <Field label="NFT Standard">
-        <Badge>{isNftStandardPackage(standardPackage) ? stripGnoLandPrefix(standardPackage) : EMPTY_VALUE}</Badge>
+        <Badge>
+          <EllipsisText>
+            {isNftStandardPackage(standardPackage) ? stripGnoLandPrefix(standardPackage) : EMPTY_VALUE}
+          </EllipsisText>
+        </Badge>
       </Field>
       <DLWrap>
         <dt>Public Functions</dt>
@@ -93,13 +102,19 @@ const NftCollectionSummary = ({ tokenKey }: NftCollectionSummaryProps) => {
         </Badge>
       </Field>
       <Field label="Total Supply">
-        <Badge>{makeDisplayNumber(collection?.totalSupply || 0)}</Badge>
+        <Badge>
+          <EllipsisText>{makeDisplayNumber(collection?.totalSupply || 0)}</EllipsisText>
+        </Badge>
       </Field>
       <Field label="Holders">
-        <Badge>{makeDisplayNumber(collection?.holders || 0)}</Badge>
+        <Badge>
+          <EllipsisText>{makeDisplayNumber(collection?.holders || 0)}</EllipsisText>
+        </Badge>
       </Field>
       <Field label="Transfers">
-        <Badge>{makeDisplayNumberWithDefault(transfers)}</Badge>
+        <Badge>
+          <EllipsisText>{makeDisplayNumberWithDefault(transfers)}</EllipsisText>
+        </Badge>
       </Field>
       {/* Only once both the collection and the resource list loaded, so a failed load never shows the add link. */}
       {collection && isCollectionMetaLoaded && <DescriptionField description={description} />}

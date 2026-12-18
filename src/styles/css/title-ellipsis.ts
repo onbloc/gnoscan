@@ -18,8 +18,24 @@ export const mobileEllipsisCss = css`
   }
 `;
 
+// Desktop titles wrap onto at most two lines, then end in "...". An unbreakable run such as "ibc/691C..." is
+// broken at the cell edge instead of overflowing into the next column.
+export const desktopClampCss = css`
+  ${media.DESKTOP} {
+    display: -webkit-box;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+`;
+
 // "Name (SYMBOL)": below desktop both are cut short, and a wide symbol is capped at 6em so the name keeps room.
 export const tokenNameCss = css`
+  ${desktopClampCss};
+
   .name {
     ${mobileEllipsisCss};
   }

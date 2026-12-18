@@ -20,6 +20,11 @@ interface TooltipProps {
   visible?: boolean;
   // Also open on keyboard focus (hover trigger only)
   openOnFocus?: boolean;
+  // Hover tooltip only: on a touch screen it opens on tap instead of touch start, and closes on scroll,
+  // so swiping across it only scrolls
+  tapToOpen?: boolean;
+  // Hover tooltip only: keeps the trigger in place but never opens (e.g. text that is not truncated)
+  disabled?: boolean;
   // Hover tooltip only: class on the antd overlay, for per-tooltip overrides
   overlayClassName?: string;
   // Hover tooltip only: stacking level of the antd overlay, for tooltips opened from inside a modal
@@ -36,12 +41,16 @@ const Tooltip = ({
   copyText = "",
   visible = true,
   openOnFocus = false,
+  disabled = false,
+  tapToOpen = false,
   overlayClassName,
   zIndex = zindex.tooltip,
 }: TooltipProps) => {
   const [isClicked, setIsClicked] = useState<boolean>(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [isHovered, setIsHovered] = useState<boolean>(false);
+  const [canHover, setCanHover] = useState<boolean>(true);
+  const isTapOnly = tapToOpen && !canHover;
 
   // On a touch screen a hover tooltip over a link would open on the first tap, and the link would need a second one.
   // Buttons are left alone: the ones in a tooltip only show it, and a tap on them has nothing else to do.
@@ -51,6 +60,51 @@ const Tooltip = ({
     setIsHovered(open);
   };
   const themeMode = useRecoilValue(themeState);
+
+  useEffect(() => {
+    if (tapToOpen) setCanHover(window.matchMedia?.("(hover: hover)").matches ?? true);
+  }, [tapToOpen]);
+
+  useEffect(() => {
+    if (!isTapOnly || !isHovered) return;
+    const close = () => setIsHovered(false);
+    // Scroll events do not bubble, so the capture phase also catches a scrolling table
+    window.addEventListener("scroll", close, { capture: true, passive: true });
+    return () => window.removeEventListener("scroll", close, { capture: true });
+  }, [isTapOnly, isHovered]);
+
+  // Without hover the click trigger only covers taps, so keyboard users get the same two ways in as on a mouse
+  // device: focus (unless it comes from a tap, which opens through the click) and Enter / Space.
+  const isPressedRef = useRef(false);
+  const tapOnlyHandlers = isTapOnly
+    ? {
+        onPointerDown: () => {
+          isPressedRef.current = true;
+        },
+        onPointerCancel: () => {
+          isPressedRef.current = false;
+        },
+        onClick: () => {
+          isPressedRef.current = false;
+        },
+        onFocus: () => {
+          if (!isPressedRef.current) setIsHovered(true);
+        },
+        // The click trigger does not close on blur, so a keyboard-opened popup would stay over the next cell
+        onBlur: () => setIsHovered(false),
+      }
+    : {};
+
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    // Escape closes only the popup (and is not passed on to e.g. a modal); the trigger keeps its focus
+    if (event.key === "Escape" && isHovered) {
+      event.stopPropagation();
+      setIsHovered(false);
+    } else if (isTapOnly && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      setIsHovered(true);
+    }
+  };
 
   // useEffect(() => {
   //   const timer = setTimeout(() => setIsClicked(false), 2000);
@@ -89,7 +143,7 @@ const Tooltip = ({
   }
 
   return (
-    <Wrapper className={className} ref={wrapperRef}>
+    <Wrapper className={className} ref={wrapperRef} onKeyDown={handleKeyDown} {...tapOnlyHandlers}>
       {trigger === "click" ? (
         <>
           <AntdTooltip
@@ -110,8 +164,8 @@ const Tooltip = ({
         <AntdTooltip
           zIndex={zIndex}
           overlayClassName={overlayClassName}
-          trigger={openOnFocus ? ["hover", "focus"] : "hover"}
-          open={isHovered}
+          trigger={isTapOnly ? "click" : openOnFocus ? ["hover", "focus"] : "hover"}
+          open={isHovered && !disabled}
           onOpenChange={handleHoverChange}
           styles={{ container: getTooltipStyle(width, 16) }}
           color={getCurrentTheme().base}
