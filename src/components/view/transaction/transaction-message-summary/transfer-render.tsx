@@ -24,6 +24,7 @@ import {
   findByTokenKey,
   getFallbackTokenSymbol,
   getTokenKeySymbol,
+  makeTokenPath,
   stripTokenKeySymbol,
   toBarePackagePath,
   stripGnoLandPrefix,
@@ -378,7 +379,7 @@ const TokenAmountDisplay = ({
         fontWeight={500}
         lineHeight={lineHeight}
       />
-      <Link href={getUrlWithNetwork(`/tokens/${linkTokenKey}`)}>
+      <Link href={getUrlWithNetwork(makeTokenPath(linkTokenKey))}>
         <TokenChip>
           <Text
             type={textType}

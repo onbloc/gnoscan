@@ -3,6 +3,7 @@ import Link from "next/link";
 import styled from "styled-components";
 
 import { useNetwork } from "@/common/hooks/use-network";
+import { makeTokenPath } from "@/common/utils/token.utility";
 import { media } from "@/common/values/ui.constant";
 import { mobileEllipsisCss, titleLinkCss } from "@/styles/css/title-ellipsis";
 import { useNftCollectionName } from "@/common/hooks/nft/use-nft-collection-name";
@@ -38,7 +39,7 @@ export const NftCollectionTitle = ({ tokenId, name, packagePath }: Props) => {
   const collectionName = useNftCollectionName();
 
   return (
-    <TitleLink href={getUrlWithNetwork(`/tokens/${tokenId}`)}>
+    <TitleLink href={getUrlWithNetwork(makeTokenPath(tokenId))}>
       <Wrapper>
         <NftCollectionLogo className="collection-icon" packagePath={packagePath} />
         <Text className="collection-name" type="p4" color="blue">
