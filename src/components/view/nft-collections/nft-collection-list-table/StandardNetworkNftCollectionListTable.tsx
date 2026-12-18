@@ -10,6 +10,7 @@ import { TOOLTIP_PACKAGE_PATH } from "@/common/values/tooltip-content.constant";
 
 import { CardTableContainer } from "@/components/view/datatable/datatable.styles";
 import Datatable, { DatatableOption } from "@/components/ui/datatable";
+import { EllipsisText } from "@/components/ui/text/ellipsis-text";
 import { DatatableItem } from "../../datatable";
 import TableSkeleton from "../../common/table-skeleton/TableSkeleton";
 
@@ -49,7 +50,7 @@ export const StandardNetworkNftCollectionListTable = ({
       .name("Total Supply")
       .sort()
       .width(134)
-      .renderOption((_, data) => <>{makeDisplayNumber(data.totalSupply)}</>)
+      .renderOption((_, data) => <EllipsisText>{makeDisplayNumber(data.totalSupply)}</EllipsisText>)
       .build(),
     DatatableOption.Builder.builder<NftCollectionModel>()
       .key("path")
