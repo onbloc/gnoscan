@@ -16,7 +16,7 @@ import { useNetwork } from "@/common/hooks/use-network";
 import { useNftCollectionName } from "@/common/hooks/nft/use-nft-collection-name";
 import { useGetNftItemDetail } from "@/common/react-query/token/api";
 import { formatNftRelativeTime } from "@/common/utils/nft-time.utility";
-import { isGnftPackagePath, stripGnoLandPrefix } from "@/common/utils/token.utility";
+import { isGnftPackagePath, makeTokenPath, stripGnoLandPrefix } from "@/common/utils/token.utility";
 import { makeNftTokenHash } from "@/common/utils/nft-token-hash.utility";
 import { isStakedNft } from "@/common/utils/nft-staking.utility";
 import { gnoswapPositionUrl } from "@/common/utils/gnoswap-link.utility";
@@ -69,7 +69,7 @@ const AccountNftCard = ({ nft, imageUrl, imageLoading }: AccountNftCardProps) =>
   // Opens the collection page on its Inventory tab with this token's detail panel. The canonical collection
   // token ID is used because the API does not resolve GRC721 collections by "path.SYMBOL".
   // The hash goes after the network query that getUrlWithNetwork appends.
-  const tokenDetailUrl = `${getUrlWithNetwork(`/tokens/${nft.tokenId}`)}${makeNftTokenHash(nft.nftId)}`;
+  const tokenDetailUrl = `${getUrlWithNetwork(makeTokenPath(nft.tokenId))}${makeNftTokenHash(nft.nftId)}`;
   const gnoWebLinkProps = gnoWebUrl
     ? {
         as: "a" as const,

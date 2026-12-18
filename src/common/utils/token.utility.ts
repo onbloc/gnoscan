@@ -205,3 +205,7 @@ const NFT_STANDARD_PACKAGE_PATTERN = /^gno\.land\/p\/nt\/grc721(\/v\d+)?$/;
 export function isNftStandardPackage(path?: string | null): path is string {
   return !!path && NFT_STANDARD_PACKAGE_PATTERN.test(path);
 }
+
+/** Token detail path. A token key can hold "#" (e.g. "<realm>#c/1.SYM.0000001"), which must not start the URL fragment. */
+export const makeTokenPath = (tokenKey: string): string =>
+  `/tokens/${tokenKey.replace(/[%#?]/g, char => encodeURIComponent(char))}`;

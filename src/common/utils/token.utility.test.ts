@@ -6,6 +6,7 @@ import {
   isWugnotPackagePath,
   isNftStandardPackage,
   stripGnoLandPrefix,
+  makeTokenPath,
 } from "./token.utility";
 
 describe("formatTokenDecimal", () => {
@@ -310,5 +311,21 @@ describe("isNftStandardPackage", () => {
     undefined,
   ])("rejects %s", path => {
     expect(isNftStandardPackage(path)).toBe(false);
+  });
+});
+
+describe("makeTokenPath", () => {
+  it("keeps a plain token key readable", () => {
+    expect(makeTokenPath("gno.land/r/demo/foo20.FOO")).toBe("/tokens/gno.land/r/demo/foo20.FOO");
+  });
+
+  it("encodes the '#' of a multi-collection NFT token key so it stays in the path", () => {
+    const path = makeTokenPath("gno.land/r/nym-sinopia000/sinopia/core#c/1.EBRU.0000001");
+    expect(path).toBe("/tokens/gno.land/r/nym-sinopia000/sinopia/core%23c/1.EBRU.0000001");
+    expect(new URL(path, "https://gnoscan.io").hash).toBe("");
+  });
+
+  it("encodes '?' and '%' so they are not read as a query or an escape", () => {
+    expect(makeTokenPath("a?b%c")).toBe("/tokens/a%3Fb%25c");
   });
 });

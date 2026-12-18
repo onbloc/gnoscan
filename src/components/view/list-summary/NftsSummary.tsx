@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { useNftCollectionName } from "@/common/hooks/nft/use-nft-collection-name";
 import { useNetwork } from "@/common/hooks/use-network";
+import { makeTokenPath } from "@/common/utils/token.utility";
 import { useNftArtwork } from "@/common/hooks/nft/use-nft-artwork";
 import { useGetSummaryNftCollections } from "@/common/react-query/statistics";
 import { formatNftRelativeTime } from "@/common/utils/nft-time.utility";
@@ -52,7 +53,7 @@ export const NftsSummary = () => {
   // Show new holders when there are any, otherwise the transfers that moved the collection.
   const rising = (summary?.rising ?? []).slice(0, 3).map(collection => ({
     key: collection.tokenId,
-    href: getUrlWithNetwork(`/tokens/${collection.tokenId}`),
+    href: getUrlWithNetwork(makeTokenPath(collection.tokenId)),
     title: collectionName(collection.packagePath, collection.name),
     subtitle: [
       `+${countLabel(collection.mints24h, "mint")}`,
@@ -88,7 +89,7 @@ export const NftsSummary = () => {
               return (
                 <S.Tile
                   key={`${mint.tokenId}:${mint.nftId}`}
-                  href={`${getUrlWithNetwork(`/tokens/${mint.tokenId}`)}${makeNftTokenHash(mint.nftId)}`}
+                  href={`${getUrlWithNetwork(makeTokenPath(mint.tokenId))}${makeNftTokenHash(mint.nftId)}`}
                 >
                   <NftImage src={artwork.src} isLoading={artwork.isLoading} alt={title} />
                   <Text type="body1" color="blue" className="ellipsis">
