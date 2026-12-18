@@ -52,13 +52,18 @@ const setup = (props: { canHover: boolean; tapToOpen?: boolean }) => {
   return { trigger, flush, isOpen, cleanup, onParentKeyDown };
 };
 
+const fire = (target: HTMLElement, type: string) => target.dispatchEvent(new Event(type, { bubbles: true }));
+
 describe("tapToOpen tooltip on a touch screen", () => {
-  it("ignores touch start, opens on tap and closes when something scrolls", () => {
+  it("opens on a completed tap and closes when something scrolls", () => {
     const { trigger, flush, isOpen, cleanup } = setup({ canHover: false, tapToOpen: true });
 
-    flush(() => trigger.dispatchEvent(new Event("touchstart", { bubbles: true })));
+    // Order of a tap: the browser focuses the element before the click, and the click must not close it again
+    flush(() => fire(trigger, "pointerdown"));
+    flush(() => fire(trigger, "touchstart"));
     expect(isOpen()).toBe(false);
-
+    flush(() => trigger.focus());
+    expect(isOpen()).toBe(false);
     flush(() => trigger.click());
     expect(isOpen()).toBe(true);
 
@@ -70,10 +75,27 @@ describe("tapToOpen tooltip on a touch screen", () => {
   it("stays closed when a swipe starts on it and scrolls the table, as no click follows", () => {
     const { trigger, flush, isOpen, cleanup } = setup({ canHover: false, tapToOpen: true });
 
-    flush(() => trigger.dispatchEvent(new Event("touchstart", { bubbles: true })));
+    flush(() => fire(trigger, "pointerdown"));
+    flush(() => fire(trigger, "touchstart"));
     flush(() => document.dispatchEvent(new Event("scroll")));
-    flush(() => trigger.dispatchEvent(new Event("touchend", { bubbles: true })));
+    flush(() => fire(trigger, "pointercancel"));
+    flush(() => fire(trigger, "touchend"));
     expect(isOpen()).toBe(false);
+    cleanup();
+  });
+
+  it("opens on keyboard focus, and reopens with Enter or Space after Escape", () => {
+    const { trigger, flush, isOpen, cleanup } = setup({ canHover: false, tapToOpen: true });
+
+    flush(() => trigger.focus());
+    expect(isOpen()).toBe(true);
+
+    for (const key of ["Enter", " "]) {
+      flush(() => trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+      expect(isOpen()).toBe(false);
+      flush(() => trigger.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true })));
+      expect(isOpen()).toBe(true);
+    }
     cleanup();
   });
 

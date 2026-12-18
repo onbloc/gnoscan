@@ -73,11 +73,35 @@ const Tooltip = ({
     return () => window.removeEventListener("scroll", close, { capture: true });
   }, [isTapOnly, isHovered]);
 
-  // Escape closes only the popup (and is not passed on to e.g. a modal); the trigger keeps its focus
-  const closeOnEscape = (event: React.KeyboardEvent) => {
-    if (event.key !== "Escape" || !isHovered) return;
-    event.stopPropagation();
-    setIsHovered(false);
+  // Without hover the click trigger only covers taps, so keyboard users get the same two ways in as on a mouse
+  // device: focus (unless it comes from a tap, which opens through the click) and Enter / Space.
+  const isPressedRef = useRef(false);
+  const tapOnlyHandlers = isTapOnly
+    ? {
+        onPointerDown: () => {
+          isPressedRef.current = true;
+        },
+        onPointerCancel: () => {
+          isPressedRef.current = false;
+        },
+        onClick: () => {
+          isPressedRef.current = false;
+        },
+        onFocus: () => {
+          if (!isPressedRef.current) setIsHovered(true);
+        },
+      }
+    : {};
+
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    // Escape closes only the popup (and is not passed on to e.g. a modal); the trigger keeps its focus
+    if (event.key === "Escape" && isHovered) {
+      event.stopPropagation();
+      setIsHovered(false);
+    } else if (isTapOnly && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      setIsHovered(true);
+    }
   };
 
   // useEffect(() => {
@@ -117,7 +141,7 @@ const Tooltip = ({
   }
 
   return (
-    <Wrapper className={className} ref={wrapperRef} onKeyDown={closeOnEscape}>
+    <Wrapper className={className} ref={wrapperRef} onKeyDown={handleKeyDown} {...tapOnlyHandlers}>
       {trigger === "click" ? (
         <>
           <AntdTooltip
