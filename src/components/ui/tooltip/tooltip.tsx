@@ -20,6 +20,8 @@ interface TooltipProps {
   visible?: boolean;
   // Also open on keyboard focus (hover trigger only)
   openOnFocus?: boolean;
+  // Hover tooltip only: keeps the trigger in place but never opens (e.g. text that is not truncated)
+  disabled?: boolean;
   // Hover tooltip only: class on the antd overlay, for per-tooltip overrides
   overlayClassName?: string;
   // Hover tooltip only: stacking level of the antd overlay, for tooltips opened from inside a modal
@@ -36,6 +38,7 @@ const Tooltip = ({
   copyText = "",
   visible = true,
   openOnFocus = false,
+  disabled = false,
   overlayClassName,
   zIndex = zindex.tooltip,
 }: TooltipProps) => {
@@ -111,7 +114,7 @@ const Tooltip = ({
           zIndex={zIndex}
           overlayClassName={overlayClassName}
           trigger={openOnFocus ? ["hover", "focus"] : "hover"}
-          open={isHovered}
+          open={isHovered && !disabled}
           onOpenChange={handleHoverChange}
           styles={{ container: getTooltipStyle(width, 16) }}
           color={getCurrentTheme().base}

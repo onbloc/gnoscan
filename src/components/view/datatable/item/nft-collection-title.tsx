@@ -36,13 +36,14 @@ export const NftCollectionLogo = ({ packagePath, className }: { packagePath: str
 export const NftCollectionTitle = ({ tokenId, name, packagePath }: Props) => {
   const { getUrlWithNetwork } = useNetwork();
   const collectionName = useNftCollectionName();
+  const displayName = collectionName(packagePath, name);
 
   return (
     <TitleLink href={getUrlWithNetwork(`/tokens/${tokenId}`)}>
       <Wrapper>
         <NftCollectionLogo className="collection-icon" packagePath={packagePath} />
-        <Text className="collection-name" type="p4" color="blue">
-          {collectionName(packagePath, name)}
+        <Text className="collection-name" type="p4" color="blue" title={displayName}>
+          {displayName}
         </Text>
       </Wrapper>
     </TitleLink>
