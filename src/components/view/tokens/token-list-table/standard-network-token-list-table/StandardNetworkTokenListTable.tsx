@@ -11,12 +11,12 @@ import TableSkeleton from "../../../common/table-skeleton/TableSkeleton";
 import { GRC20InfoWithLogo } from "@/common/mapper/token/token-mapper";
 import { formatTokenDecimal } from "@/common/utils/token.utility";
 import { GRC20_REGISTRY_PATH } from "@/common/values/constant-value";
-import { formatUsd, formatUsdWhole } from "@/common/utils/price.utility";
+import { formatPriceChange, formatUsd, formatUsdWhole } from "@/common/utils/price.utility";
 import { getTokenMarketCap } from "@/common/utils/sort/token-list-sort";
 import Text from "@/components/ui/text";
+import { EllipsisText } from "@/components/ui/text/ellipsis-text";
 import { PriceChangeText } from "@/components/ui/text/price-change-text";
 import { CardTableContainer } from "@/components/view/datatable/datatable.styles";
-import * as S from "./StandardNetworkTokenListTable.styles";
 
 interface TokenListTableProps {
   data: GRC20InfoWithLogo[];
@@ -76,11 +76,15 @@ export const StandardNetworkTokenListTable = ({
       .renderOption((_, data) => {
         const price = formatUsd(data.price);
         if (!price) return <>-</>;
+        const change = data.changeRateOneDay;
+        // One line: a long change rate is cut first, and the tooltip shows both values.
         return (
-          <S.PriceCell>
+          <EllipsisText
+            tooltip={change === null || change === undefined ? price : `${price} ${formatPriceChange(change)}`}
+          >
             {price}
-            <PriceChangeText change={data.changeRateOneDay} />
-          </S.PriceCell>
+            <PriceChangeText change={change} />
+          </EllipsisText>
         );
       })
       .build();
@@ -92,7 +96,7 @@ export const StandardNetworkTokenListTable = ({
       .name("Market Cap")
       .sort()
       .width(128)
-      .renderOption((_, data) => <>{formatUsdWhole(getTokenMarketCap(data)) ?? "-"}</>)
+      .renderOption((_, data) => <EllipsisText>{formatUsdWhole(getTokenMarketCap(data)) ?? "-"}</EllipsisText>)
       .build();
   };
 
@@ -102,7 +106,7 @@ export const StandardNetworkTokenListTable = ({
       .name("Holders")
       .sort()
       .width(106)
-      .renderOption(holders => <>{makeDisplayNumber(holders)}</>)
+      .renderOption(holders => <EllipsisText>{makeDisplayNumber(holders)}</EllipsisText>)
       .build();
   };
 
@@ -113,7 +117,9 @@ export const StandardNetworkTokenListTable = ({
       .sort()
       .width(152)
       .renderOption((_, data) => (
-        <>{data.transactionCount24h === null ? "-" : makeDisplayNumber(data.transactionCount24h)}</>
+        <EllipsisText>
+          {data.transactionCount24h === null ? "-" : makeDisplayNumber(data.transactionCount24h)}
+        </EllipsisText>
       ))
       .build();
   };
@@ -125,9 +131,9 @@ export const StandardNetworkTokenListTable = ({
       .sort()
       .width(133)
       .renderOption((_, data) => (
-        <>
+        <EllipsisText>
           {BigNumber(formatTokenDecimal(data.totalSupply, data.decimals)).integerValue(BigNumber.ROUND_DOWN).toFormat()}
-        </>
+        </EllipsisText>
       ))
       .build();
   };

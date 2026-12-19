@@ -15,6 +15,7 @@ import { List } from "./search-result-item/SearchResultItem.styles";
 import { zindex } from "@/common/values/z-index";
 import { ValuesType } from "utility-types";
 import { useNetwork } from "@/common/hooks/use-network";
+import { makeTokenPath } from "@/common/utils/token.utility";
 
 interface StyleProps {
   isMain?: boolean;
@@ -144,7 +145,7 @@ const TokensList = ({ item, isMain, searchTitle, onClick }: SearchResultProps) =
   const tokenKey = item.symbol ? `${item.packagePath}.${item.symbol}` : item.packagePath;
 
   return (
-    <Link href={getUrlWithNetwork(`/tokens/${tokenKey}`)} passHref onClick={() => onClick(searchTitle, item)}>
+    <Link href={getUrlWithNetwork(makeTokenPath(tokenKey))} passHref onClick={() => onClick(searchTitle, item)}>
       <FitContentAStyle>
         <Text type={isMain ? "p4" : "body1"} color="primary" className="ellipsis">
           {item.name}

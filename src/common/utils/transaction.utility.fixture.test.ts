@@ -16,9 +16,10 @@ jest.mock("@gnolang/gno-js-client", () =>
 jest.mock("@/common/hooks/common/use-token-meta", () => ({ GNOTToken: { denom: "ugnot" } }));
 
 // Tx with /vm.m_call, /vm.m_enable_pkg and /vm.m_reject_pkg messages, a 2000000 gas / 1000ugnot fee,
-// one signature with session_addr "g1session" and memo "fixture".
+// one signature with session_addr "g1session" and memo "fixture". Message addresses must be valid
+// bech32 (gno-js-client >= 4.1 rejects invalid ones).
 const FIXTURE_TX =
-  "CjYKCi92bS5tX2NhbGwSKAoIZzFjYWxsZXIiE2duby5sYW5kL3IvZGVtby9mb28qBEJ1bXAyATEKQQoQL3ZtLm1fZW5hYmxlX3BrZxItCgpnMWFwcHJvdmVyEhNnbm8ubGFuZC9yL2RlbW8vZm9vGgZhYmMxMjMggIkPCjMKEC92bS5tX3JlamVjdF9wa2cSHwoIZzFzZW5kZXISE2duby5sYW5kL3IvZGVtby9iYXISEAiAkvQBEgkxMDAwdWdub3QaEBIDAQIDGglnMXNlc3Npb24iB2ZpeHR1cmU=";
+  "ClYKCi92bS5tX2NhbGwSSAooZzFxeXFzenFncHF5cXN6cWdwcXlxc3pxZ3BxeXFzenFncHAwYWF2YyITZ25vLmxhbmQvci9kZW1vL2ZvbyoEQnVtcDIBMQpfChAvdm0ubV9lbmFibGVfcGtnEksKKGcxcWdwcXlxc3pxZ3BxeXFzenFncHF5cXN6cWdwcXlxc3pzdG1jOHcSE2duby5sYW5kL3IvZGVtby9mb28aBmFiYzEyMyCAiQ8KUwoQL3ZtLm1fcmVqZWN0X3BrZxI/CihnMXF2cHN4cWNycXZwc3hxY3JxdnBzeHFjcnF2cHN4cWNyM202ZWQwEhNnbm8ubGFuZC9yL2RlbW8vYmFyEhAIgJL0ARIJMTAwMHVnbm90GhASAwECAxoJZzFzZXNzaW9uIgdmaXh0dXJl";
 
 describe("decodeTransaction with a real protobuf fixture", () => {
   const decoded = decodeTransaction(FIXTURE_TX);
@@ -27,7 +28,7 @@ describe("decodeTransaction with a real protobuf fixture", () => {
     expect(decoded.messages).toEqual([
       {
         "@type": "/vm.m_call",
-        caller: "g1caller",
+        caller: "g1qyqszqgpqyqszqgpqyqszqgpqyqszqgpp0aavc",
         send: "",
         max_deposit: "",
         pkg_path: "gno.land/r/demo/foo",
@@ -36,19 +37,23 @@ describe("decodeTransaction with a real protobuf fixture", () => {
       },
       {
         "@type": "/vm.m_enable_pkg",
-        approver: "g1approver",
+        approver: "g1qgpqyqszqgpqyqszqgpqyqszqgpqyqszstmc8w",
         pkg_path: "gno.land/r/demo/foo",
         pkg_hash: "abc123",
         pkg_height: "123456",
       },
-      { "@type": "/vm.m_reject_pkg", sender: "g1sender", pkg_path: "gno.land/r/demo/bar" },
+      {
+        "@type": "/vm.m_reject_pkg",
+        sender: "g1qvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcr3m6ed0",
+        pkg_path: "gno.land/r/demo/bar",
+      },
     ]);
   });
 
   it("decodes the fee, memo, hash and signature session_addr", () => {
     expect(decoded.fee).toEqual({ gas_wanted: BigInt(2000000), gas_fee: "1000ugnot" });
     expect(decoded.memo).toBe("fixture");
-    expect(decoded.hash).toBe("yUtglci4TjHZM7YeY5WKXblW5Lq/8xGkrH8fiNfWq0U=");
+    expect(decoded.hash).toBe("dLOBXeCUcPOBBhfLVmIXvX7Qq2P9bcKVMgRDXLpzNqI=");
     expect(decoded.signatures).toHaveLength(1);
     expect(decoded.signatures[0].session_addr).toBe("g1session");
   });
@@ -57,12 +62,12 @@ describe("decodeTransaction with a real protobuf fixture", () => {
     expect(makeTransactionMessageInfo(decoded.messages[1])).toMatchObject({
       packagePath: "gno.land/r/demo/foo",
       functionName: "EnablePkg",
-      from: "g1approver",
+      from: "g1qgpqyqszqgpqyqszqgpqyqszqgpqyqszstmc8w",
     });
     expect(makeTransactionMessageInfo(decoded.messages[2])).toMatchObject({
       packagePath: "gno.land/r/demo/bar",
       functionName: "RejectPkg",
-      from: "g1sender",
+      from: "g1qvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcr3m6ed0",
     });
   });
 });

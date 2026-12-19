@@ -7,6 +7,7 @@ import { makeDisplayNumber } from "@/common/utils/string-util";
 import type { RealmHolderModel } from "@/repositories/api/realm/response";
 
 import Datatable, { DatatableOption } from "@/components/ui/datatable";
+import { EllipsisText } from "@/components/ui/text/ellipsis-text";
 import { DatatableItem } from "../../datatable";
 import { FlushTableContainer } from "../../datatable/datatable.styles";
 import { ListPagination } from "../../common/list-pagination/ListPagination";
@@ -22,7 +23,7 @@ const HEADERS = [
     .key("rank")
     .name("#")
     .width(80)
-    .renderOption(rank => <span>{rank}</span>)
+    .renderOption(rank => <EllipsisText>{String(rank)}</EllipsisText>)
     .build(),
   DatatableOption.Builder.builder<NftHolderRow>()
     .key("address")
@@ -37,19 +38,19 @@ const HEADERS = [
     .key("nameTag")
     .name("Name Tag")
     .width(260)
-    .renderOption(nameTag => <span>{nameTag || "-"}</span>)
+    .renderOption(nameTag => <EllipsisText>{nameTag || "-"}</EllipsisText>)
     .build(),
   DatatableOption.Builder.builder<NftHolderRow>()
     .key("tokenCount")
     .name("Owned")
     .width(288)
-    .renderOption(tokenCount => <span>{makeDisplayNumber(tokenCount)}</span>)
+    .renderOption(tokenCount => <EllipsisText>{makeDisplayNumber(tokenCount)}</EllipsisText>)
     .build(),
   DatatableOption.Builder.builder<NftHolderRow>()
     .key("percentage")
     .name("Percentage")
     .width(243)
-    .renderOption(percentage => <span>{percentage.toFixed(4)}%</span>)
+    .renderOption(percentage => <EllipsisText>{`${percentage.toFixed(4)}%`}</EllipsisText>)
     .build(),
 ];
 

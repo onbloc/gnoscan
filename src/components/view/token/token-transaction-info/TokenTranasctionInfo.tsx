@@ -20,6 +20,7 @@ import {
 } from "@/common/react-query/token/api";
 import { useGetRealmNativeTransfersByPath } from "@/common/react-query/realm/api";
 import { useNetwork } from "@/common/hooks/use-network";
+import { makeTokenPath } from "@/common/utils/token.utility";
 import { useActivityEvents } from "@/common/hooks/common/use-activity-events";
 import { useFunctionFilteredPagedList } from "@/common/hooks/common/use-function-filtered-paged-list";
 import { usePagedList } from "@/common/hooks/common/use-paged-list";
@@ -161,7 +162,7 @@ const TokenTransactionInfo = ({ tokenPath, isCustomNetwork, currentTab, setCurre
                       const tokenKey = token.path && token.symbol ? `${token.path}.${token.symbol}` : token.path;
 
                       return (
-                        <Link key={token.tokenId} href={getUrlWithNetwork(`/tokens/${tokenKey}`)}>
+                        <Link key={token.tokenId} href={getUrlWithNetwork(makeTokenPath(tokenKey))}>
                           {token.symbol}
                         </Link>
                       );

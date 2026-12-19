@@ -3,6 +3,7 @@ import styled from "styled-components";
 
 import UnknownToken from "@/assets/svgs/icon-unknown-token.svg";
 import { useNetwork } from "@/common/hooks/use-network";
+import { makeTokenPath } from "@/common/utils/token.utility";
 import { media } from "@/common/values/ui.constant";
 import Text from "@/components/ui/text";
 import { titleLinkCss, tokenNameCss } from "@/styles/css/title-ellipsis";
@@ -23,7 +24,7 @@ export const StandardNetworkTokenTitle = ({ name, symbol, pkgPath, imagePath }: 
   const displaySymbol = useMemo(() => (symbol.length > 9 ? `${symbol.slice(0, 9)}...` : symbol), [symbol]);
 
   return (
-    <TitleLink href={getUrlWithNetwork(`/tokens/${tokenKey}`)}>
+    <TitleLink href={getUrlWithNetwork(makeTokenPath(tokenKey))}>
       <TokenTitleWrapper>
         {imagePath ? (
           <img className="token" src={imagePath} alt="token logo" />

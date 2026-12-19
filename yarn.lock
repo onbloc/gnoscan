@@ -2507,18 +2507,19 @@
   resolved "https://registry.npmjs.org/@floating-ui/utils/-/utils-0.2.12.tgz"
   integrity sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==
 
-"@gnolang/amino-ts@0.4.0":
+"@gnolang/amino-ts@0.4.0", "@gnolang/amino-ts@^0.4.0":
   version "0.4.0"
   resolved "https://registry.yarnpkg.com/@gnolang/amino-ts/-/amino-ts-0.4.0.tgz#e40600e088332a9bda553100f7b100889eb2ade3"
   integrity sha512-4dePvv+E0Uw9oE4cl0KlS7CP6ISRg/A0yOnpwCT7VG5m8r0M6N5DFgEHhtRHn6oOwqMOLjISXREvvAKtz59xLA==
 
-"@gnolang/gno-js-client@4.0.0":
-  version "4.0.0"
-  resolved "https://registry.yarnpkg.com/@gnolang/gno-js-client/-/gno-js-client-4.0.0.tgz#7749a18db422c55b289e03e3bd5ed999f3cc672d"
-  integrity sha512-gJx/pRZ3ZAJmCaLCxwxoSPYpipK92cCIdMoxuZ25xdeeHGZUjR9nwxz/H7uBDzB6FYGPzTCMt6pK6285+DDDJg==
+"@gnolang/gno-js-client@4.1.0":
+  version "4.1.0"
+  resolved "https://registry.yarnpkg.com/@gnolang/gno-js-client/-/gno-js-client-4.1.0.tgz#25ca612572f2a27720a8b617986106f3613bef2a"
+  integrity sha512-aZIkbvjvwmBa5cGpeATCdj5lj0wSJY8yicWLu+O34AvDjIN4TUnMVG54cT/Whhvld6tYCx87qhdVAISTethW5w==
   dependencies:
     "@bufbuild/protobuf" "^2.17.0"
     "@cosmjs/ledger-amino" "0.39.0"
+    "@gnolang/amino-ts" "^0.4.0"
     "@gnolang/tm2-js-client" "^4.0.0"
     protobufjs "^8.8.0"
     yargs "^18.2.0"
@@ -8807,10 +8808,10 @@ lines-and-columns@^1.1.6:
   resolved "https://registry.npmjs.org/lines-and-columns/-/lines-and-columns-1.2.4.tgz"
   integrity sha512-7ylylesZQ/PV29jhEDl3Ufjo6ZX7gCqJr5F7PKrqc93v7fzSymt1BpwEU8nAUXs8qzzvqhbjhK5QZg6Mt/HkBg==
 
-lint-staged@17.6.3:
-  version "17.6.3"
-  resolved "https://registry.yarnpkg.com/lint-staged/-/lint-staged-17.6.3.tgz#60705d85fe36e7a404da1f7134a3f71105eea61f"
-  integrity sha512-MuBskhLFmGK37UlEVMRS5GrMEE3lDZsnCuI9jF0zlxJ+sTSeNiTKaPcx3ewVmAHYXQmrQZapeVuC1RMpDARWsQ==
+lint-staged@17.7.0:
+  version "17.7.0"
+  resolved "https://registry.yarnpkg.com/lint-staged/-/lint-staged-17.7.0.tgz#45b7962c28887852e545d38098564e6d4529d853"
+  integrity sha512-Sd6NxkMgy7tSRicpCTSUWxnE6gIdAdaZvHGqo/AVlhkosx5YbN+TGAY5Vz8qMn/4KKTceXRQidrkYd6paMybRw==
   dependencies:
     picomatch "^4.0.7"
     string-argv "^0.4.0"

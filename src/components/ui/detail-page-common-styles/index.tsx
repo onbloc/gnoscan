@@ -103,6 +103,8 @@ export const DLWrap = styled.dl<StyleProps>`
   dd {
     ${({ theme }) => theme.fonts.p4};
     width: 100%;
+    /* Lets a long value shrink to the row so its text can be cut short instead of squeezing the label. */
+    min-width: 0;
     display: block;
 
     &.path-wrapper {

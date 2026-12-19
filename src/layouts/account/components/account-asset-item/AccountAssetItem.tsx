@@ -4,7 +4,7 @@ import { useTokenMeta } from "@/common/hooks/common/use-token-meta";
 import { useTokenPrice } from "@/common/hooks/common/use-token-price";
 import { Amount } from "@/types/data-type";
 import { useNetwork } from "@/common/hooks/use-network";
-import { stripGnoLandPrefix } from "@/common/utils/token.utility";
+import { makeTokenPath, stripGnoLandPrefix } from "@/common/utils/token.utility";
 import { formatDisplayPackagePath } from "@/common/utils/string-util";
 import { resolveAccountAssetLogoUrl } from "./account-asset-item.utility";
 
@@ -101,7 +101,11 @@ const AccountAssetItem = ({
             </Text>
           )}
           {shouldShowTokenPathLink && (
-            <S.TokenPathLink className="hide-mobile" target="_blank" href={getUrlWithNetwork(`/tokens/${tokenKey}`)}>
+            <S.TokenPathLink
+              className="hide-mobile"
+              target="_blank"
+              href={getUrlWithNetwork(makeTokenPath(tokenKey ?? ""))}
+            >
               <Text type="p4" color="gray300" className="ellipsis" style={{ lineHeight: "24px" }}>
                 {displayTokenPath}
               </Text>
