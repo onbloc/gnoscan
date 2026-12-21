@@ -26,7 +26,7 @@
     "@tanstack/react-query": "^5.0.0",
     "@types/jest": "^30.0.0",
     "@types/node": "26.6.11",
-    "@types/react": "18.3.32",
+    "@types/react": "18.3.33",
     "@types/react-dom": "18.3.7",
     "antd": "^6.0.0",
     "axios": "^1.18.0",
@@ -78,7 +78,7 @@
     "uuid": "^14.0.0"
   },
   "resolutions": {
-    "@types/react": "18.3.32",
+    "@types/react": "18.3.33",
     "graphql": "^16.9.0"
   },
   "lint-staged": {
