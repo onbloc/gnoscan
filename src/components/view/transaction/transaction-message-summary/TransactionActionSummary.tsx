@@ -7,7 +7,7 @@ import { toBech32AddressByPackagePath } from "@/common/utils/bech32.utility";
 import { formatPoolFeePercent, gnoswapPoolUrl, gnoswapPositionUrl } from "@/common/utils/gnoswap-link.utility";
 import { stripGnoLandPrefix } from "@/common/utils/token.utility";
 import { ActionAsset, TransactionAction } from "@/types/data-type";
-import { ORDER_ACTION_RENDERERS, isOrderAction } from "./order-action-summary";
+import { ORDER_ACTION_RENDERERS, isOrderAction, summarizeOrderActions } from "./order-action-summary";
 import {
   ActionAmount,
   AddressChip,
@@ -678,7 +678,7 @@ function findLiquidityActionByPosition(
 }
 
 function selectDisplayActions(actions: TransactionAction[], types?: string[]): TransactionAction[] {
-  const uniqueActions = dedupeActions(actions);
+  const uniqueActions = summarizeOrderActions(dedupeActions(actions), types);
   if (!types?.length) return uniqueActions;
 
   // `types` holds called function names (e.g. "CreateOrder"), which never match order action types.

@@ -6,7 +6,7 @@ import type { ActionRenderContext, ActionRenderer } from "./TransactionActionSum
 import { Ref, TokenLink, TransferAddress, Verb, findAsset } from "./transfer-render";
 
 // One-line summaries for GnoSwap limit/DCA order actions. Each action is one realm event and
-// carries its raw integer values.
+// carries its raw integer values; summarizeOrderActions merges those that read as one line.
 
 const nonZero = (asset: ActionAsset | undefined) => (asset && !BigNumber(asset.value).isZero() ? asset : undefined);
 
@@ -48,6 +48,15 @@ function formatInterval(seconds: string): string {
 function parseGroupId(groupId: string) {
   const [inputToken, outputToken, interval] = groupId.split(":");
   return { inputToken, outputToken, interval };
+}
+
+// Sums amount assets per token, since different tokens can't be added up.
+function sumByToken(assets: ActionAsset[], key: string): ActionAsset[] {
+  const totals = new Map<string, BigNumber>();
+  assets.forEach(({ assetType, value }) => {
+    totals.set(assetType, (totals.get(assetType) ?? BigNumber(0)).plus(value));
+  });
+  return Array.from(totals, ([assetType, total]) => ({ assetType, key, value: total.toFixed() }));
 }
 
 function renderCreateLimitOrder(action: TransactionAction, ctx: ActionRenderContext): React.ReactNode | null {
@@ -105,6 +114,27 @@ function renderLimitRefund(title: string): ActionRenderer {
       </>
     );
   };
+}
+
+function renderExpiredCleanup(action: TransactionAction, ctx: ActionRenderContext): React.ReactNode | null {
+  const orderCount = findAsset(action.assets, "orderCount");
+  const refunds = action.assets.filter(asset => asset.key === "refundIn");
+  if (!orderCount || refunds.length === 0) return null;
+
+  return (
+    <>
+      <Verb>{`Cleaned up ${orderCount.value} expired Limit ${orderCount.value === "1" ? "order" : "orders"}`}</Verb>
+      {refunds.length === 1 ? (
+        <>
+          <Verb>·</Verb>
+          {ctx.amount(refunds[0])}
+          <Verb>refunded</Verb>
+        </>
+      ) : (
+        <Verb>{`· refunds in ${refunds.length} tokens`}</Verb>
+      )}
+    </>
+  );
 }
 
 // refundAmount is what the skipped refund would have needed; nothing was transferred.
@@ -215,6 +245,7 @@ function renderClaimDcaGroupOrders(action: TransactionAction, ctx: ActionRenderC
   const orderCount = findAsset(action.assets, "claimedOrderCount");
   if (!groupId || !orderCount) return null;
   const { inputToken, outputToken, interval } = parseGroupId(groupId.value);
+  const distributed = nonZero(findAsset(action.assets, "distributedAmount"));
 
   return (
     <>
@@ -225,6 +256,13 @@ function renderClaimDcaGroupOrders(action: TransactionAction, ctx: ActionRenderC
       <Verb>{`(every ${formatInterval(interval)}) · ${orderCount.value} ${
         orderCount.value === "1" ? "order" : "orders"
       } paid/completed`}</Verb>
+      {distributed && (
+        <>
+          <Verb>·</Verb>
+          {ctx.amount(distributed)}
+          <Verb>distributed</Verb>
+        </>
+      )}
     </>
   );
 }
@@ -270,6 +308,7 @@ export const ORDER_ACTION_RENDERERS: Record<string, ActionRenderer> = {
   fillLimitOrder: renderFillLimitOrder,
   cancelLimitOrder: renderLimitRefund("Cancelled Limit Order"),
   expireLimitOrder: renderLimitRefund("Expired Limit Order"),
+  cleanupExpiredLimitOrders: renderExpiredCleanup,
   cleanupLimitOrderInsufficientBalance: renderInsufficientBalance,
   collectLimitExecutionFee: renderFeeCollection("Forwarded Limit execution fees"),
   createDcaOrder: renderCreateDcaOrder,
@@ -277,6 +316,7 @@ export const ORDER_ACTION_RENDERERS: Record<string, ActionRenderer> = {
   cancelDcaOrder: renderDcaCancel("Cancelled DCA Order", "paid"),
   forceCancelDcaOrder: renderDcaCancel("Force-cancelled DCA Order", "paid to owner"),
   claimDcaOrder: renderDcaPayout("Claimed DCA Order"),
+  completeDcaOrder: renderDcaPayout("Completed DCA Order"),
   claimDcaGroupOrders: renderClaimDcaGroupOrders,
   releaseDcaExecutionLogs: renderReleaseLogs,
   collectDcaExecutionFee: renderFeeCollection("Forwarded DCA execution fees"),
@@ -284,4 +324,107 @@ export const ORDER_ACTION_RENDERERS: Record<string, ActionRenderer> = {
 
 export function isOrderAction(action: TransactionAction): boolean {
   return Object.prototype.hasOwnProperty.call(ORDER_ACTION_RENDERERS, action.type);
+}
+
+// Actions carry no call id, so the merges below rely on the called function names (`summary.types`)
+// and leave the per-order lines whenever another call could have emitted the same event.
+const isCalled = (types: string[], ...names: string[]) => names.some(name => types.includes(name));
+
+const getGroupId = (action: TransactionAction) => findAsset(action.assets, "groupId")?.value;
+
+// Folds the payouts of a group claim into its line.
+function mergeGroupClaims(actions: TransactionAction[], types: string[]): TransactionAction[] {
+  if (isCalled(types, "Claim", "CancelOrder", "run")) return actions;
+
+  const groupIds = actions.filter(action => action.type === "claimDcaGroupOrders").map(getGroupId);
+  // Two claims of one group can't split its payouts between them.
+  const mergeable = new Set(groupIds.filter(id => groupIds.indexOf(id) === groupIds.lastIndexOf(id)));
+  if (mergeable.size === 0) return actions;
+
+  return actions.flatMap(action => {
+    const groupId = getGroupId(action);
+    if (!mergeable.has(groupId)) return [action];
+    if (action.type === "claimDcaOrder") return [];
+    if (action.type !== "claimDcaGroupOrders") return [action];
+
+    const payouts = actions
+      .filter(other => other.type === "claimDcaOrder" && getGroupId(other) === groupId)
+      .flatMap(other => findAsset(other.assets, "claimedAmount") ?? []);
+
+    return [{ ...action, assets: [...action.assets, ...sumByToken(payouts, "distributedAmount")] }];
+  });
+}
+
+// A CancelOrder on a fully executed order emits the claim event, not a cancel.
+function markCompletedOrders(actions: TransactionAction[], types: string[]): TransactionAction[] {
+  const cancelled = isCalled(types, "CancelOrder") && !isCalled(types, "Claim", "ClaimGroupOrders", "run");
+
+  return actions.map(action => {
+    if (action.type !== "claimDcaOrder" || findAsset(action.assets, "status")?.value !== "COMPLETED") return action;
+    if (!cancelled && nonZero(findAsset(action.assets, "claimedAmount"))) return action;
+
+    return { ...action, type: "completeDcaOrder" };
+  });
+}
+
+// A CancelOrder on an expired order emits the same event as a cleanup.
+function mergeExpiredCleanup(actions: TransactionAction[], types: string[]): TransactionAction[] {
+  if (!isCalled(types, "CleanupExpiredOrders", "CleanupExpiredOrdersByIDs")) return actions;
+  if (isCalled(types, "CancelOrder", "run")) return actions;
+
+  const expired = actions.filter(action => action.type === "expireLimitOrder");
+  if (expired.length === 0) return actions;
+
+  const cleanup: TransactionAction = {
+    ...expired[0],
+    type: "cleanupExpiredLimitOrders",
+    assets: [
+      { assetType: "gnoswap-limit-order", key: "orderCount", value: String(expired.length) },
+      ...sumByToken(
+        expired.flatMap(action => findAsset(action.assets, "refundIn") ?? []),
+        "refundIn",
+      ),
+    ],
+  };
+
+  return actions.flatMap(action => {
+    if (action === expired[0]) return [cleanup];
+    return action.type === "expireLimitOrder" ? [] : [action];
+  });
+}
+
+const SUPPLEMENTARY_TYPES: Record<string, true> = {
+  collectLimitExecutionFee: true,
+  collectDcaExecutionFee: true,
+  releaseDcaExecutionLogs: true,
+};
+
+// Fee forwarding and log release are side effects of another order action, so they only get
+// their own line when nothing else explains them.
+function hideSideEffects(actions: TransactionAction[], types: string[]): TransactionAction[] {
+  const mainActions = actions.filter(action => isOrderAction(action) && SUPPLEMENTARY_TYPES[action.type] !== true);
+
+  return actions.filter(action => {
+    if (SUPPLEMENTARY_TYPES[action.type] !== true) return true;
+
+    const sameRealm = mainActions.filter(main => main.realm === action.realm);
+    if (action.type !== "releaseDcaExecutionLogs") {
+      return isCalled(types, "CollectPendingExecutionFee") || sameRealm.length === 0;
+    }
+
+    const order = findAsset(action.assets, "order")?.value;
+    return !sameRealm.some(
+      main =>
+        findAsset(main.assets, "order")?.value === order ||
+        ((main.type === "executeDcaGroup" || main.type === "claimDcaGroupOrders") &&
+          getGroupId(main) === getGroupId(action)),
+    );
+  });
+}
+
+export function summarizeOrderActions(actions: TransactionAction[], types: string[] = []): TransactionAction[] {
+  if (!actions.some(isOrderAction)) return actions;
+
+  const merged = mergeExpiredCleanup(markCompletedOrders(mergeGroupClaims(actions, types), types), types);
+  return hideSideEffects(merged, types);
 }

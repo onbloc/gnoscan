@@ -180,14 +180,101 @@ describe("order action summary", () => {
     expect(render([claimed], ["Claim"])).toBe("Claimed DCA Order #1 242 wugnot sent to g1owner");
   });
 
-  it("keeps identical fee collections from separate calls", () => {
-    const fee = action(
-      "collectDcaExecutionFee",
-      { round: "0" },
-      { forwardedAmount: [WUGNOT, "5"], pendingAmount: [WUGNOT, "0"] },
-    );
+  const claim = (order: string, claimed: string, groupId = GROUP_ID, status = "ACTIVE") =>
+    action("claimDcaOrder", { order, owner: `g1owner${order}`, groupId, status }, { claimedAmount: [WUGNOT, claimed] });
 
-    expect(render([fee, fee], ["CollectPendingExecutionFee"])).toBe(
+  const groupClaim = (claimedOrderCount: string, nextCursor = "0") =>
+    action("claimDcaGroupOrders", { groupId: GROUP_ID, claimedOrderCount, nextCursor });
+
+  const groupLine = (count: string) => `DCA Group GNS → wugnot (every 1h 30m) · ${count} paid/completed`;
+
+  it("merges the payouts of a group claim into one line, summed exactly", () => {
+    const actions = [claim("1", "9007199254740993"), claim("2", "2"), groupClaim("2")];
+
+    expect(render(actions, ["ClaimGroupOrders"])).toBe(
+      `Claimed ${groupLine("2 orders")} · 9007199254740995 wugnot distributed`,
+    );
+  });
+
+  it("leaves a payout of another group on its own line", () => {
+    const actions = [claim("1", "5"), claim("2", "7", `${GNS}:${WUGNOT}:60:0`), groupClaim("1")];
+
+    expect(render(actions, ["ClaimGroupOrders"])).toBe(
+      `1. Claimed DCA Order #2 7 wugnot sent to g1owner2 2. Claimed ${groupLine("1 order")} · 5 wugnot distributed`,
+    );
+  });
+
+  it.each([
+    ["a single claim in the same tx", ["ClaimGroupOrders", "Claim"], [groupClaim("1")]],
+    ["two claims of the group", ["ClaimGroupOrders"], [groupClaim("1", "3"), groupClaim("1")]],
+  ])("does not total the payouts with %s", (_, types, groupClaims) => {
+    const rendered = render([claim("1", "5"), ...groupClaims], types);
+
+    expect(rendered).toContain("Claimed DCA Order #1 5 wugnot sent to g1owner1");
+    expect(rendered).not.toContain("distributed");
+  });
+
+  it("shows a group claim that paid nothing as processed", () => {
+    expect(render([groupClaim("0")], ["ClaimGroupOrders"])).toBe(`Processed ${groupLine("0 orders")}`);
+  });
+
+  it.each([
+    ["CancelOrder", "5", "Completed DCA Order #1 5 wugnot sent to g1owner1"],
+    ["Claim", "5", "Claimed DCA Order #1 5 wugnot sent to g1owner1"],
+    ["Claim", "0", "Completed DCA Order #1"],
+  ])("reads a completed order's payout by the called function (%s, %s)", (type, claimed, expected) => {
+    expect(render([claim("1", claimed, GROUP_ID, "COMPLETED")], [type])).toBe(expected);
+  });
+
+  const expired = (order: string, token: string, refund: string) =>
+    action("expireLimitOrder", { order }, { refundIn: [token, refund] });
+
+  it("merges a cleanup batch into one line", () => {
+    const actions = [expired("1", GNS, "30"), expired("2", GNS, "12")];
+
+    expect(render(actions, ["CleanupExpiredOrders"])).toBe("Cleaned up 2 expired Limit orders · 42 GNS refunded");
+  });
+
+  it("does not add up refunds of different tokens", () => {
+    const actions = [expired("1", GNS, "30"), expired("2", WUGNOT, "12")];
+
+    expect(render(actions, ["CleanupExpiredOrdersByIDs"])).toBe(
+      "Cleaned up 2 expired Limit orders · refunds in 2 tokens",
+    );
+  });
+
+  it("does not count an expired order cancelled by its owner as cleaned up", () => {
+    const actions = [expired("1", GNS, "30"), expired("2", GNS, "12")];
+
+    expect(render(actions, ["CleanupExpiredOrders", "CancelOrder"])).toBe(
+      "1. Expired Limit Order #1 30 GNS refunded 2. Expired Limit Order #2 12 GNS refunded",
+    );
+  });
+
+  const releaseLogs = (order: string, groupId = GROUP_ID) => action("releaseDcaExecutionLogs", { order, groupId });
+
+  const feeCollection = action(
+    "collectDcaExecutionFee",
+    { round: "0" },
+    { forwardedAmount: [WUGNOT, "5"], pendingAmount: [WUGNOT, "0"] },
+  );
+
+  it("hides fee forwarding and log release behind the action that caused them", () => {
+    const actions = [claim("1", "5"), releaseLogs("1"), feeCollection];
+
+    expect(render(actions, ["Claim"])).toBe("Claimed DCA Order #1 5 wugnot sent to g1owner1");
+  });
+
+  it("keeps a log release that no other action explains", () => {
+    const actions = [claim("1", "5"), releaseLogs("9", `${GNS}:${WUGNOT}:60:0`)];
+
+    expect(render(actions, ["Claim"])).toBe(
+      "1. Claimed DCA Order #1 5 wugnot sent to g1owner1 2. Released execution logs for DCA Order #9",
+    );
+  });
+
+  it("keeps identical fee collections from separate calls", () => {
+    expect(render([feeCollection, feeCollection], ["CollectPendingExecutionFee"])).toBe(
       "1. Forwarded DCA execution fees 5 wugnot forwarded 2. Forwarded DCA execution fees 5 wugnot forwarded",
     );
   });
