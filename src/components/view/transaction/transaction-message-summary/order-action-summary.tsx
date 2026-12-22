@@ -243,6 +243,8 @@ function renderClaimDcaGroupOrders(action: TransactionAction, ctx: ActionRenderC
   const orderCount = findAsset(action.assets, "claimedOrderCount");
   if (!groupId || !orderCount) return null;
   const distributed = nonZero(findAsset(action.assets, "distributedAmount"));
+  // A claim that paid nothing may still have released logs, whose own lines a merge drops.
+  const releasedLogs = nonZero(orderCount) ? undefined : nonZero(findAsset(action.assets, "releasedExecutionLogCount"));
 
   return (
     <>
@@ -255,6 +257,9 @@ function renderClaimDcaGroupOrders(action: TransactionAction, ctx: ActionRenderC
           {ctx.amount(distributed)}
           <Verb>distributed</Verb>
         </>
+      )}
+      {releasedLogs && (
+        <Verb>{`· ${releasedLogs.value} execution ${releasedLogs.value === "1" ? "log" : "logs"} released`}</Verb>
       )}
     </>
   );

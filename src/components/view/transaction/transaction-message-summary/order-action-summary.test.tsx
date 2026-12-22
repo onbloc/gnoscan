@@ -246,6 +246,18 @@ describe("order action summary", () => {
     expect(render([groupClaim("0")], ["ClaimGroupOrders"])).toBe(`Processed ${groupLine("0 orders")}`);
   });
 
+  it("keeps the released log count of a group claim that paid nothing", () => {
+    const released = action("claimDcaGroupOrders", {
+      groupId: GROUP_ID,
+      claimedOrderCount: "0",
+      releasedExecutionLogCount: "3",
+    });
+
+    expect(render([releaseLogs("9"), released], ["ClaimGroupOrders"], [dcaCall("ClaimGroupOrders")])).toBe(
+      `Processed ${groupLine("0 orders")} · 3 execution logs released`,
+    );
+  });
+
   it.each([
     ["a direct CancelOrder", "5", [dcaCall("CancelOrder")], "Completed DCA Order #1 5 wugnot sent to g1owner1"],
     ["a direct Claim", "5", [dcaCall("Claim")], "Claimed DCA Order #1 5 wugnot sent to g1owner1"],
