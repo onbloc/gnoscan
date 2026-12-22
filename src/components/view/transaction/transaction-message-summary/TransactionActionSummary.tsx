@@ -10,12 +10,15 @@ import { ActionAsset, TransactionAction } from "@/types/data-type";
 import {
   ActionAmount,
   AddressChip,
+  Ref,
   RealmLink,
   SUMMARY_FONT_WEIGHT,
   SUMMARY_LINE_HEIGHT,
   SummaryLine,
   TokenDisplayInfo,
   TransferAddress,
+  Verb,
+  findAsset,
   getTokenSymbol,
   useActionTokenInfos,
 } from "./transfer-render";
@@ -56,46 +59,15 @@ const TransactionActionSummary = ({ actions, types, positionOwnerAddress, embedd
   );
 };
 
-const findAsset = (assets: ActionAsset[], key: string) => assets.find(asset => asset.key === key);
 const amountAssets = (assets: ActionAsset[]) => assets.filter(asset => asset.key === "amount");
 const amountInAssets = (assets: ActionAsset[]) => assets.filter(asset => asset.key === "amountIn");
 const amountOutAssets = (assets: ActionAsset[]) => assets.filter(asset => asset.key === "amountOut");
-
-// Blue only when it's an actual link (href) - an unlinked reference is just a specific value,
-// same as any other Plain, not something a user could click through.
-const Ref = ({ label, value, href }: { label?: string; value: string; href?: string }) => {
-  const text = (
-    <Text
-      type="p2"
-      color={href ? "blue" : "primary"}
-      fontWeight={SUMMARY_FONT_WEIGHT}
-      display="contents"
-      style={SUMMARY_LINE_HEIGHT}
-    >
-      {label ? `${label} #${value}` : `#${value}`}
-    </Text>
-  );
-
-  if (!href) return text;
-
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer">
-      {text}
-    </a>
-  );
-};
 
 // Every pool/position action carries its own canonical "pool" asset (already the on-chain
 // "token0Path:token1Path:fee"), so this is never reconstructed from other assets.
 const poolHref = (pool: ActionAsset | undefined) => (pool ? gnoswapPoolUrl(pool.value) : undefined);
 const positionHref = (pool: ActionAsset | undefined, position: ActionAsset, ownerAddress?: string) =>
   pool ? gnoswapPositionUrl(pool.value, position.value, ownerAddress) : undefined;
-
-const Verb = ({ children }: { children: React.ReactNode }) => (
-  <Text type="p2" color="tertiary" fontWeight={SUMMARY_FONT_WEIGHT} style={SUMMARY_LINE_HEIGHT}>
-    {children}
-  </Text>
-);
 
 // pairLabel and the fee% live in one Text (not two adjacent "display: contents" nodes) - two
 // such nodes next to each other don't reliably get the flex gap between them, so they'd render
