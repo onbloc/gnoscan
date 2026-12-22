@@ -6,6 +6,7 @@ import { CopyTooltip } from "@/components/ui/tooltip/copy-tooltip";
 import { toBech32AddressByPackagePath } from "@/common/utils/bech32.utility";
 import { formatPoolFeePercent, gnoswapPoolUrl, gnoswapPositionUrl } from "@/common/utils/gnoswap-link.utility";
 import { stripGnoLandPrefix } from "@/common/utils/token.utility";
+import { TransactionContractModel } from "@/repositories/api/transaction/response";
 import { ActionAsset, TransactionAction } from "@/types/data-type";
 import { ORDER_ACTION_RENDERERS, isOrderAction, summarizeOrderActions } from "./order-action-summary";
 import {
@@ -34,10 +35,15 @@ interface Props {
   types?: string[];
   positionOwnerAddress?: string;
   embedded?: boolean;
+  // Every message of the tx; omit when only some are loaded.
+  messages?: TransactionContractModel[];
 }
 
-const TransactionActionSummary = ({ actions, types, positionOwnerAddress, embedded = false }: Props) => {
-  const displayActions = React.useMemo(() => selectDisplayActions(actions, types), [actions, types]);
+const TransactionActionSummary = ({ actions, types, positionOwnerAddress, embedded = false, messages }: Props) => {
+  const displayActions = React.useMemo(
+    () => selectDisplayActions(actions, types, messages),
+    [actions, types, messages],
+  );
   const tokenInfosByTokenKey = useActionTokenInfos(actions);
 
   if (displayActions.length === 0) return null;
@@ -677,8 +683,12 @@ function findLiquidityActionByPosition(
     .find(action => findAsset(action.assets, "position")?.value === positionId);
 }
 
-function selectDisplayActions(actions: TransactionAction[], types?: string[]): TransactionAction[] {
-  const uniqueActions = summarizeOrderActions(dedupeActions(actions), types);
+function selectDisplayActions(
+  actions: TransactionAction[],
+  types?: string[],
+  messages?: TransactionContractModel[],
+): TransactionAction[] {
+  const uniqueActions = summarizeOrderActions(dedupeActions(actions), messages);
   if (!types?.length) return uniqueActions;
 
   // `types` holds called function names (e.g. "CreateOrder"), which never match order action types.

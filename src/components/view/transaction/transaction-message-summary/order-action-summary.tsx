@@ -1,6 +1,7 @@
 import React from "react";
 import BigNumber from "bignumber.js";
 
+import { TransactionContractModel } from "@/repositories/api/transaction/response";
 import { ActionAsset, TransactionAction } from "@/types/data-type";
 import type { ActionRenderContext, ActionRenderer } from "./TransactionActionSummary";
 import { Ref, TokenLink, TransferAddress, Verb, findAsset } from "./transfer-render";
@@ -326,15 +327,22 @@ export function isOrderAction(action: TransactionAction): boolean {
   return Object.prototype.hasOwnProperty.call(ORDER_ACTION_RENDERERS, action.type);
 }
 
-// Actions carry no call id, so the merges below rely on the called function names (`summary.types`)
-// and leave the per-order lines whenever another call could have emitted the same event.
-const isCalled = (types: string[], ...names: string[]) => names.some(name => types.includes(name));
+const DCA_ORDER_REALM = "gno.land/r/gnoswap/order/dca";
+const LIMIT_ORDER_REALM = "gno.land/r/gnoswap/order/limit";
+
+// Actions carry no call id. Their events can only be attributed when every message of the tx calls
+// one of `functions` on the order realm itself: any other call could emit them from inside.
+function isOnlyCalling(messages: TransactionContractModel[], realm: string, ...functions: string[]): boolean {
+  return (
+    messages.length > 0 && messages.every(message => message.pkgPath === realm && functions.includes(message.funcType))
+  );
+}
 
 const getGroupId = (action: TransactionAction) => findAsset(action.assets, "groupId")?.value;
 
-// Folds the payouts of a group claim into its line.
-function mergeGroupClaims(actions: TransactionAction[], types: string[]): TransactionAction[] {
-  if (isCalled(types, "Claim", "CancelOrder", "run")) return actions;
+// Folds the payouts and log releases of a group claim into its line.
+function mergeGroupClaims(actions: TransactionAction[], messages: TransactionContractModel[]): TransactionAction[] {
+  if (!isOnlyCalling(messages, DCA_ORDER_REALM, "ClaimGroupOrders")) return actions;
 
   const groupIds = actions.filter(action => action.type === "claimDcaGroupOrders").map(getGroupId);
   // Two claims of one group can't split its payouts between them.
@@ -344,7 +352,7 @@ function mergeGroupClaims(actions: TransactionAction[], types: string[]): Transa
   return actions.flatMap(action => {
     const groupId = getGroupId(action);
     if (!mergeable.has(groupId)) return [action];
-    if (action.type === "claimDcaOrder") return [];
+    if (action.type === "claimDcaOrder" || action.type === "releaseDcaExecutionLogs") return [];
     if (action.type !== "claimDcaGroupOrders") return [action];
 
     const payouts = actions
@@ -356,8 +364,8 @@ function mergeGroupClaims(actions: TransactionAction[], types: string[]): Transa
 }
 
 // A CancelOrder on a fully executed order emits the claim event, not a cancel.
-function markCompletedOrders(actions: TransactionAction[], types: string[]): TransactionAction[] {
-  const cancelled = isCalled(types, "CancelOrder") && !isCalled(types, "Claim", "ClaimGroupOrders", "run");
+function markCompletedOrders(actions: TransactionAction[], messages: TransactionContractModel[]): TransactionAction[] {
+  const cancelled = isOnlyCalling(messages, DCA_ORDER_REALM, "CancelOrder");
 
   return actions.map(action => {
     if (action.type !== "claimDcaOrder" || findAsset(action.assets, "status")?.value !== "COMPLETED") return action;
@@ -368,9 +376,8 @@ function markCompletedOrders(actions: TransactionAction[], types: string[]): Tra
 }
 
 // A CancelOrder on an expired order emits the same event as a cleanup.
-function mergeExpiredCleanup(actions: TransactionAction[], types: string[]): TransactionAction[] {
-  if (!isCalled(types, "CleanupExpiredOrders", "CleanupExpiredOrdersByIDs")) return actions;
-  if (isCalled(types, "CancelOrder", "run")) return actions;
+function mergeExpiredCleanup(actions: TransactionAction[], messages: TransactionContractModel[]): TransactionAction[] {
+  if (!isOnlyCalling(messages, LIMIT_ORDER_REALM, "CleanupExpiredOrders", "CleanupExpiredOrdersByIDs")) return actions;
 
   const expired = actions.filter(action => action.type === "expireLimitOrder");
   if (expired.length === 0) return actions;
@@ -393,38 +400,34 @@ function mergeExpiredCleanup(actions: TransactionAction[], types: string[]): Tra
   });
 }
 
-const SUPPLEMENTARY_TYPES: Record<string, true> = {
-  collectLimitExecutionFee: true,
-  collectDcaExecutionFee: true,
-  releaseDcaExecutionLogs: true,
+// Fee forwarding and log release are side effects of another order action; each names it by this
+// asset. A direct fee collection has no groupId (Limit: order "0"), so it never matches one.
+const SIDE_EFFECT_CAUSE_KEYS: Record<string, string> = {
+  collectLimitExecutionFee: "order",
+  collectDcaExecutionFee: "groupId",
+  releaseDcaExecutionLogs: "order",
 };
 
-// Fee forwarding and log release are side effects of another order action, so they only get
-// their own line when nothing else explains them.
-function hideSideEffects(actions: TransactionAction[], types: string[]): TransactionAction[] {
-  const mainActions = actions.filter(action => isOrderAction(action) && SUPPLEMENTARY_TYPES[action.type] !== true);
+// A side effect only gets its own line when the action that caused it isn't shown.
+function hideSideEffects(actions: TransactionAction[]): TransactionAction[] {
+  const mainActions = actions.filter(action => isOrderAction(action) && !SIDE_EFFECT_CAUSE_KEYS[action.type]);
 
   return actions.filter(action => {
-    if (SUPPLEMENTARY_TYPES[action.type] !== true) return true;
+    const key = SIDE_EFFECT_CAUSE_KEYS[action.type];
+    if (!key) return true;
 
-    const sameRealm = mainActions.filter(main => main.realm === action.realm);
-    if (action.type !== "releaseDcaExecutionLogs") {
-      return isCalled(types, "CollectPendingExecutionFee") || sameRealm.length === 0;
-    }
-
-    const order = findAsset(action.assets, "order")?.value;
-    return !sameRealm.some(
-      main =>
-        findAsset(main.assets, "order")?.value === order ||
-        ((main.type === "executeDcaGroup" || main.type === "claimDcaGroupOrders") &&
-          getGroupId(main) === getGroupId(action)),
-    );
+    const cause = findAsset(action.assets, key)?.value;
+    return !cause || !mainActions.some(m => m.realm === action.realm && findAsset(m.assets, key)?.value === cause);
   });
 }
 
-export function summarizeOrderActions(actions: TransactionAction[], types: string[] = []): TransactionAction[] {
+// `messages` must hold every message of the tx, or be empty.
+export function summarizeOrderActions(
+  actions: TransactionAction[],
+  messages: TransactionContractModel[] = [],
+): TransactionAction[] {
   if (!actions.some(isOrderAction)) return actions;
 
-  const merged = mergeExpiredCleanup(markCompletedOrders(mergeGroupClaims(actions, types), types), types);
-  return hideSideEffects(merged, types);
+  const merged = mergeExpiredCleanup(markCompletedOrders(mergeGroupClaims(actions, messages), messages), messages);
+  return hideSideEffects(merged);
 }

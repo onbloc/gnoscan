@@ -3,6 +3,7 @@ import React from "react";
 import type { renderToStaticMarkup as renderMarkup } from "react-dom/server";
 import { ThemeProvider } from "styled-components";
 import theme from "@/styles/theme";
+import { TransactionContractModel } from "@/repositories/api/transaction/response";
 import { ActionAsset, TransactionAction } from "@/types/data-type";
 import TransactionActionSummary from "./TransactionActionSummary";
 
@@ -52,10 +53,17 @@ const action = (
   ],
 });
 
-const render = (actions: TransactionAction[], types: string[]) =>
+const dcaCall = (funcType: string) =>
+  ({ pkgPath: "gno.land/r/gnoswap/order/dca", funcType }) as TransactionContractModel;
+const limitCall = (funcType: string) =>
+  ({ pkgPath: "gno.land/r/gnoswap/order/limit", funcType }) as TransactionContractModel;
+// A call into some other realm, which may call into the order realms itself.
+const otherCall = { pkgPath: "gno.land/r/example/bot", funcType: "Run" } as TransactionContractModel;
+
+const render = (actions: TransactionAction[], types: string[], messages?: TransactionContractModel[]) =>
   renderToStaticMarkup(
     <ThemeProvider theme={{ colors: theme.lightTheme, fonts: theme.fonts, device: theme.device }}>
-      <TransactionActionSummary actions={actions} types={types} />
+      <TransactionActionSummary actions={actions} types={types} messages={messages} />
     </ThemeProvider>,
   )
     .replace(/<style[^>]*>[\s\S]*?<\/style>/g, "")
@@ -191,7 +199,7 @@ describe("order action summary", () => {
   it("merges the payouts of a group claim into one line, summed exactly", () => {
     const actions = [claim("1", "9007199254740993"), claim("2", "2"), groupClaim("2")];
 
-    expect(render(actions, ["ClaimGroupOrders"])).toBe(
+    expect(render(actions, ["ClaimGroupOrders"], [dcaCall("ClaimGroupOrders")])).toBe(
       `Claimed ${groupLine("2 orders")} · 9007199254740995 wugnot distributed`,
     );
   });
@@ -199,16 +207,29 @@ describe("order action summary", () => {
   it("leaves a payout of another group on its own line", () => {
     const actions = [claim("1", "5"), claim("2", "7", `${GNS}:${WUGNOT}:60:0`), groupClaim("1")];
 
-    expect(render(actions, ["ClaimGroupOrders"])).toBe(
+    expect(render(actions, ["ClaimGroupOrders"], [dcaCall("ClaimGroupOrders")])).toBe(
       `1. Claimed DCA Order #2 7 wugnot sent to g1owner2 2. Claimed ${groupLine("1 order")} · 5 wugnot distributed`,
     );
   });
 
   it.each([
-    ["a single claim in the same tx", ["ClaimGroupOrders", "Claim"], [groupClaim("1")]],
-    ["two claims of the group", ["ClaimGroupOrders"], [groupClaim("1", "3"), groupClaim("1")]],
-  ])("does not total the payouts with %s", (_, types, groupClaims) => {
-    const rendered = render([claim("1", "5"), ...groupClaims], types);
+    ["a direct single claim", [dcaCall("ClaimGroupOrders"), dcaCall("Claim")]],
+    ["a call that may claim from inside", [dcaCall("ClaimGroupOrders"), otherCall]],
+    [
+      "a same-named function of another realm",
+      [{ pkgPath: "gno.land/r/example/bot", funcType: "ClaimGroupOrders" } as TransactionContractModel],
+    ],
+    ["only part of the messages loaded", undefined],
+  ])("does not total the payouts with %s", (_, messages) => {
+    const rendered = render([claim("1", "5"), groupClaim("1")], ["ClaimGroupOrders"], messages);
+
+    expect(rendered).toContain("Claimed DCA Order #1 5 wugnot sent to g1owner1");
+    expect(rendered).not.toContain("distributed");
+  });
+
+  it("does not total the payouts of two claims of one group", () => {
+    const actions = [claim("1", "5"), groupClaim("1", "3"), groupClaim("1")];
+    const rendered = render(actions, ["ClaimGroupOrders"], [dcaCall("ClaimGroupOrders")]);
 
     expect(rendered).toContain("Claimed DCA Order #1 5 wugnot sent to g1owner1");
     expect(rendered).not.toContain("distributed");
@@ -219,11 +240,17 @@ describe("order action summary", () => {
   });
 
   it.each([
-    ["CancelOrder", "5", "Completed DCA Order #1 5 wugnot sent to g1owner1"],
-    ["Claim", "5", "Claimed DCA Order #1 5 wugnot sent to g1owner1"],
-    ["Claim", "0", "Completed DCA Order #1"],
-  ])("reads a completed order's payout by the called function (%s, %s)", (type, claimed, expected) => {
-    expect(render([claim("1", claimed, GROUP_ID, "COMPLETED")], [type])).toBe(expected);
+    ["a direct CancelOrder", "5", [dcaCall("CancelOrder")], "Completed DCA Order #1 5 wugnot sent to g1owner1"],
+    ["a direct Claim", "5", [dcaCall("Claim")], "Claimed DCA Order #1 5 wugnot sent to g1owner1"],
+    [
+      "a CancelOrder next to another call",
+      "5",
+      [dcaCall("CancelOrder"), otherCall],
+      "Claimed DCA Order #1 5 wugnot sent to g1owner1",
+    ],
+    ["an empty payout", "0", [dcaCall("Claim")], "Completed DCA Order #1"],
+  ])("reads a completed order's payout from %s", (_, claimed, messages, expected) => {
+    expect(render([claim("1", claimed, GROUP_ID, "COMPLETED")], ["CancelOrder"], messages)).toBe(expected);
   });
 
   const expired = (order: string, token: string, refund: string) =>
@@ -232,49 +259,73 @@ describe("order action summary", () => {
   it("merges a cleanup batch into one line", () => {
     const actions = [expired("1", GNS, "30"), expired("2", GNS, "12")];
 
-    expect(render(actions, ["CleanupExpiredOrders"])).toBe("Cleaned up 2 expired Limit orders · 42 GNS refunded");
+    expect(render(actions, ["CleanupExpiredOrders"], [limitCall("CleanupExpiredOrders")])).toBe(
+      "Cleaned up 2 expired Limit orders · 42 GNS refunded",
+    );
   });
 
   it("does not add up refunds of different tokens", () => {
     const actions = [expired("1", GNS, "30"), expired("2", WUGNOT, "12")];
 
-    expect(render(actions, ["CleanupExpiredOrdersByIDs"])).toBe(
+    expect(render(actions, ["CleanupExpiredOrdersByIDs"], [limitCall("CleanupExpiredOrdersByIDs")])).toBe(
       "Cleaned up 2 expired Limit orders · refunds in 2 tokens",
     );
   });
 
-  it("does not count an expired order cancelled by its owner as cleaned up", () => {
+  it.each([
+    ["the owner also cancelling", [limitCall("CleanupExpiredOrders"), limitCall("CancelOrder")]],
+    ["a call that may cancel from inside", [limitCall("CleanupExpiredOrders"), otherCall]],
+  ])("does not count expired orders as cleaned up with %s", (_, messages) => {
     const actions = [expired("1", GNS, "30"), expired("2", GNS, "12")];
 
-    expect(render(actions, ["CleanupExpiredOrders", "CancelOrder"])).toBe(
+    expect(render(actions, ["CleanupExpiredOrders"], messages)).toBe(
       "1. Expired Limit Order #1 30 GNS refunded 2. Expired Limit Order #2 12 GNS refunded",
     );
   });
 
   const releaseLogs = (order: string, groupId = GROUP_ID) => action("releaseDcaExecutionLogs", { order, groupId });
 
-  const feeCollection = action(
-    "collectDcaExecutionFee",
-    { round: "0" },
-    { forwardedAmount: [WUGNOT, "5"], pendingAmount: [WUGNOT, "0"] },
-  );
+  // A payout's fee names its group; a direct collection has no groupId.
+  const feeCollection = (groupId?: string) =>
+    action(
+      "collectDcaExecutionFee",
+      { round: "0", ...(groupId && { groupId }) },
+      { forwardedAmount: [WUGNOT, "5"], pendingAmount: [WUGNOT, "0"] },
+    );
 
   it("hides fee forwarding and log release behind the action that caused them", () => {
-    const actions = [claim("1", "5"), releaseLogs("1"), feeCollection];
+    const actions = [claim("1", "5"), releaseLogs("1"), feeCollection(GROUP_ID)];
 
     expect(render(actions, ["Claim"])).toBe("Claimed DCA Order #1 5 wugnot sent to g1owner1");
   });
 
-  it("keeps a log release that no other action explains", () => {
-    const actions = [claim("1", "5"), releaseLogs("9", `${GNS}:${WUGNOT}:60:0`)];
+  it("hides the log releases of a merged group claim", () => {
+    const actions = [claim("1", "5"), releaseLogs("9"), groupClaim("1")];
 
-    expect(render(actions, ["Claim"])).toBe(
-      "1. Claimed DCA Order #1 5 wugnot sent to g1owner1 2. Released execution logs for DCA Order #9",
+    expect(render(actions, ["ClaimGroupOrders"], [dcaCall("ClaimGroupOrders")])).toBe(
+      `Claimed ${groupLine("1 order")} · 5 wugnot distributed`,
     );
   });
 
+  it("keeps a direct fee collection next to an unrelated order action", () => {
+    expect(render([claim("1", "5"), feeCollection()], ["run"])).toBe(
+      "1. Claimed DCA Order #1 5 wugnot sent to g1owner1 2. Forwarded DCA execution fees 5 wugnot forwarded",
+    );
+  });
+
+  it("keeps a log release that no other action explains", () => {
+    const executed = action(
+      "executeDcaGroup",
+      { groupId: GROUP_ID, round: "1" },
+      { executedAmountIn: [GNS, "1"], executedAmountOut: [WUGNOT, "1"] },
+    );
+
+    // A group round never releases logs, so it doesn't explain one.
+    expect(render([executed, releaseLogs("9")], ["run"])).toContain("2. Released execution logs for DCA Order #9");
+  });
+
   it("keeps identical fee collections from separate calls", () => {
-    expect(render([feeCollection, feeCollection], ["CollectPendingExecutionFee"])).toBe(
+    expect(render([feeCollection(), feeCollection()], ["CollectPendingExecutionFee"])).toBe(
       "1. Forwarded DCA execution fees 5 wugnot forwarded 2. Forwarded DCA execution fees 5 wugnot forwarded",
     );
   });
