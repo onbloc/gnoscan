@@ -286,13 +286,9 @@ describe("order action summary", () => {
   it("totals the refunds of each token separately", () => {
     const actions = [expired("1", GNS, "30"), expired("2", WUGNOT, "12")];
 
-    expect(
-      render(
-        actions,
-        ["CleanupExpiredOrders"],
-        [limitCall("CleanupExpiredOrders"), limitCall("CleanupExpiredOrdersByIDs")],
-      ),
-    ).toBe("Cleaned up 2 expired Limit orders · 30 GNS + 12 wugnot refunded to order owners");
+    expect(render(actions, ["CleanupExpiredOrders"], [limitCall("CleanupExpiredOrders")])).toBe(
+      "Cleaned up 2 expired Limit orders · 30 GNS + 12 wugnot refunded to order owners",
+    );
   });
 
   it("reads a cleanup by ids as a count only", () => {
@@ -304,6 +300,7 @@ describe("order action summary", () => {
   });
 
   it.each([
+    ["a second cleanup call", [limitCall("CleanupExpiredOrdersByIDs"), limitCall("CleanupExpiredOrdersByIDs")]],
     ["the owner also cancelling", [limitCall("CleanupExpiredOrders"), limitCall("CancelOrder")]],
     ["a call that may cancel from inside", [limitCall("CleanupExpiredOrders"), otherCall]],
   ])("does not count expired orders as cleaned up with %s", (_, messages) => {

@@ -377,13 +377,15 @@ function markCompletedOrders(actions: TransactionAction[], messages: Transaction
 
 // A CancelOrder on an expired order emits the same event as a cleanup.
 function mergeExpiredCleanup(actions: TransactionAction[], messages: TransactionContractModel[]): TransactionAction[] {
+  // Several cleanups stay per order, since one line can't keep them apart.
+  if (messages.length !== 1) return actions;
   if (!isOnlyCalling(messages, LIMIT_ORDER_REALM, "CleanupExpiredOrders", "CleanupExpiredOrdersByIDs")) return actions;
 
   const expired = actions.filter(action => action.type === "expireLimitOrder");
   if (expired.length === 0) return actions;
 
   // A cleanup by ids reads as a count only.
-  const byIds = messages.every(message => message.funcType === "CleanupExpiredOrdersByIDs");
+  const byIds = messages[0].funcType === "CleanupExpiredOrdersByIDs";
   const refunds = byIds ? [] : expired.flatMap(action => findAsset(action.assets, "refundIn") ?? []);
 
   const cleanup: TransactionAction = {
