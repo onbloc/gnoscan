@@ -113,17 +113,17 @@ describe("order action summary", () => {
 
   it("shows the cumulative fill percent of a partial fill, rounded down", () => {
     expect(render([limitFill("299999", "1")], ["ExecuteOrder"])).toBe(
-      "Partially filled Limit Order #2 40 GNS → 98 wugnot · 99.99% filled",
+      "Partially Filled Limit Order #2 40 GNS → 98 wugnot · 99.99% filled",
     );
     expect(render([limitFill("1", "1000000")], ["run"])).toBe(
-      "Partially filled Limit Order #2 40 GNS → 98 wugnot · <0.01% filled",
+      "Partially Filled Limit Order #2 40 GNS → 98 wugnot · <0.01% filled",
     );
   });
 
   it("does not round a fill percent up across a shown digit", () => {
     // 0.00999999999999999999888...%
     expect(render([limitFill("900000000000000", "8999100000000000001")], ["ExecuteOrder"])).toBe(
-      "Partially filled Limit Order #2 40 GNS → 98 wugnot · <0.01% filled",
+      "Partially Filled Limit Order #2 40 GNS → 98 wugnot · <0.01% filled",
     );
   });
 
@@ -158,7 +158,7 @@ describe("order action summary", () => {
     expect(render([created], ["CreateOrder"])).toBe("Created DCA Order #1 1000 GNS → wugnot · 10 executions");
   });
 
-  it("shows a group round with its interval", () => {
+  it("shows a group round with its group id", () => {
     const executed = action(
       "executeDcaGroup",
       { groupId: GROUP_ID, round: "15" },
@@ -166,7 +166,7 @@ describe("order action summary", () => {
     );
 
     expect(render([executed], ["ExecuteGroup"])).toBe(
-      "Executed DCA Group (every 1h 30m) Round #15 100 GNS → 245 wugnot accrued",
+      "Executed DCA Group GNS:wugnot:5400:0 · Round #15 100 GNS → 245 wugnot accrued",
     );
   });
 
@@ -201,7 +201,7 @@ describe("order action summary", () => {
   const groupClaim = (claimedOrderCount: string, nextCursor = "0") =>
     action("claimDcaGroupOrders", { groupId: GROUP_ID, claimedOrderCount, nextCursor });
 
-  const groupLine = (count: string) => `DCA Group GNS → wugnot (every 1h 30m) · ${count} paid/completed`;
+  const groupLine = (count: string) => `DCA Group GNS:wugnot:5400:0 · ${count} paid/completed`;
 
   it("merges the payouts of a group claim into one line, summed exactly", () => {
     const actions = [claim("1", "9007199254740993"), claim("2", "2"), groupClaim("2")];
@@ -267,15 +267,27 @@ describe("order action summary", () => {
     const actions = [expired("1", GNS, "30"), expired("2", GNS, "12")];
 
     expect(render(actions, ["CleanupExpiredOrders"], [limitCall("CleanupExpiredOrders")])).toBe(
-      "Cleaned up 2 expired Limit orders · 42 GNS refunded",
+      "Cleaned up 2 expired Limit orders · 42 GNS refunded to order owners",
     );
   });
 
   it("totals the refunds of each token separately", () => {
     const actions = [expired("1", GNS, "30"), expired("2", WUGNOT, "12")];
 
+    expect(
+      render(
+        actions,
+        ["CleanupExpiredOrders"],
+        [limitCall("CleanupExpiredOrders"), limitCall("CleanupExpiredOrdersByIDs")],
+      ),
+    ).toBe("Cleaned up 2 expired Limit orders · 30 GNS + 12 wugnot refunded to order owners");
+  });
+
+  it("reads a cleanup by ids as a count only", () => {
+    const actions = [expired("1", GNS, "30"), expired("2", GNS, "12")];
+
     expect(render(actions, ["CleanupExpiredOrdersByIDs"], [limitCall("CleanupExpiredOrdersByIDs")])).toBe(
-      "Cleaned up 2 expired Limit orders · 30 GNS + 12 wugnot refunded",
+      "Cleaned up 2 expired Limit orders",
     );
   });
 
@@ -316,7 +328,7 @@ describe("order action summary", () => {
 
   it("keeps a direct fee collection next to an unrelated order action", () => {
     expect(render([claim("1", "5"), feeCollection()], ["run"])).toBe(
-      "1. Claimed DCA Order #1 5 wugnot sent to g1owner1 2. Forwarded DCA execution fees 5 wugnot forwarded",
+      "1. Claimed DCA Order #1 5 wugnot sent to g1owner1 2. Forwarded pending DCA execution fees 5 wugnot forwarded",
     );
   });
 
@@ -343,7 +355,7 @@ describe("order action summary", () => {
 
   it("keeps identical fee collections from separate calls", () => {
     expect(render([feeCollection(), feeCollection()], ["CollectPendingExecutionFee"])).toBe(
-      "1. Forwarded DCA execution fees 5 wugnot forwarded 2. Forwarded DCA execution fees 5 wugnot forwarded",
+      "1. Forwarded pending DCA execution fees 5 wugnot forwarded 2. Forwarded pending DCA execution fees 5 wugnot forwarded",
     );
   });
 });

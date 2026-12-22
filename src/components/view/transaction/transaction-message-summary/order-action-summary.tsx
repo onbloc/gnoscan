@@ -1,10 +1,21 @@
 import React from "react";
 import BigNumber from "bignumber.js";
 
+import Text from "@/components/ui/text";
 import { TransactionContractModel } from "@/repositories/api/transaction/response";
 import { ActionAsset, TransactionAction } from "@/types/data-type";
 import type { ActionRenderContext, ActionRenderer } from "./TransactionActionSummary";
-import { Ref, TokenLink, TransferAddress, Verb, findAsset, joinAmounts } from "./transfer-render";
+import {
+  Ref,
+  SUMMARY_FONT_WEIGHT,
+  SUMMARY_LINE_HEIGHT,
+  TokenLink,
+  TransferAddress,
+  Verb,
+  findAsset,
+  getTokenSymbol,
+  joinAmounts,
+} from "./transfer-render";
 
 // One-line summaries for GnoSwap limit/DCA order actions. Each action is one realm event and
 // carries its raw integer values; summarizeOrderActions merges those that read as one line.
@@ -25,32 +36,17 @@ function formatFillPercent(filled: BigNumber, total: BigNumber): string {
   return percent.isZero() ? "<0.01%" : `${percent.toFixed()}%`;
 }
 
-const INTERVAL_UNITS = [
-  ["d", 86400],
-  ["h", 3600],
-  ["m", 60],
-  ["s", 1],
-] as const;
+// "{inputToken}:{outputToken}:{interval}:{slotOffset}", with the token paths shortened to symbols.
+const GroupId = ({ value, ctx }: { value: string; ctx: ActionRenderContext }) => {
+  const [inputToken, outputToken, ...schedule] = value.split(":");
+  const symbols = [inputToken, outputToken].map(token => getTokenSymbol(token, ctx.tokenInfosByTokenKey));
 
-function formatInterval(seconds: string): string {
-  let rest = BigNumber(seconds);
-  const parts: string[] = [];
-
-  INTERVAL_UNITS.forEach(([unit, size]) => {
-    const count = rest.dividedToIntegerBy(size);
-    if (count.isZero()) return;
-    parts.push(`${count.toFixed()}${unit}`);
-    rest = rest.mod(size);
-  });
-
-  return parts.join(" ");
-}
-
-// "{inputToken}:{outputToken}:{interval}:{slotOffset}"
-function parseGroupId(groupId: string) {
-  const [inputToken, outputToken, interval] = groupId.split(":");
-  return { inputToken, outputToken, interval };
-}
+  return (
+    <Text type="p2" color="primary" fontWeight={SUMMARY_FONT_WEIGHT} style={SUMMARY_LINE_HEIGHT} title={value}>
+      {[...symbols, ...schedule].join(":")}
+    </Text>
+  );
+};
 
 // Sums amount assets per token, since different tokens can't be added up.
 function sumByToken(assets: ActionAsset[], key: string): ActionAsset[] {
@@ -93,7 +89,7 @@ function renderFillLimitOrder(action: TransactionAction, ctx: ActionRenderContex
 
   return (
     <>
-      <OrderTitle title={partial ? "Partially filled Limit Order" : "Filled Limit Order"} order={order} />
+      <OrderTitle title={partial ? "Partially Filled Limit Order" : "Filled Limit Order"} order={order} />
       {ctx.amount(amountIn)}
       <Verb>→</Verb>
       {ctx.amount(userOutput)}
@@ -121,14 +117,18 @@ function renderLimitRefund(title: string): ActionRenderer {
 function renderExpiredCleanup(action: TransactionAction, ctx: ActionRenderContext): React.ReactNode | null {
   const orderCount = findAsset(action.assets, "orderCount");
   const refunds = action.assets.filter(asset => asset.key === "refundIn");
-  if (!orderCount || refunds.length === 0) return null;
+  if (!orderCount) return null;
 
   return (
     <>
       <Verb>{`Cleaned up ${orderCount.value} expired Limit ${orderCount.value === "1" ? "order" : "orders"}`}</Verb>
-      <Verb>·</Verb>
-      {joinAmounts(refunds, ctx.amount)}
-      <Verb>refunded</Verb>
+      {refunds.length > 0 && (
+        <>
+          <Verb>·</Verb>
+          {joinAmounts(refunds, ctx.amount)}
+          <Verb>refunded to order owners</Verb>
+        </>
+      )}
     </>
   );
 }
@@ -176,7 +176,9 @@ function renderExecuteDcaGroup(action: TransactionAction, ctx: ActionRenderConte
 
   return (
     <>
-      <Verb>{`Executed DCA Group (every ${formatInterval(parseGroupId(groupId.value).interval)}) Round`}</Verb>
+      <Verb>Executed DCA Group</Verb>
+      <GroupId value={groupId.value} ctx={ctx} />
+      <Verb>· Round</Verb>
       <Ref value={round.value} />
       {ctx.amount(amountIn)}
       <Verb>→</Verb>
@@ -240,18 +242,13 @@ function renderClaimDcaGroupOrders(action: TransactionAction, ctx: ActionRenderC
   const groupId = findAsset(action.assets, "groupId");
   const orderCount = findAsset(action.assets, "claimedOrderCount");
   if (!groupId || !orderCount) return null;
-  const { inputToken, outputToken, interval } = parseGroupId(groupId.value);
   const distributed = nonZero(findAsset(action.assets, "distributedAmount"));
 
   return (
     <>
       <Verb>{nonZero(orderCount) ? "Claimed DCA Group" : "Processed DCA Group"}</Verb>
-      <TokenLink tokenKey={inputToken} tokenInfosByTokenKey={ctx.tokenInfosByTokenKey} />
-      <Verb>→</Verb>
-      <TokenLink tokenKey={outputToken} tokenInfosByTokenKey={ctx.tokenInfosByTokenKey} />
-      <Verb>{`(every ${formatInterval(interval)}) · ${orderCount.value} ${
-        orderCount.value === "1" ? "order" : "orders"
-      } paid/completed`}</Verb>
+      <GroupId value={groupId.value} ctx={ctx} />
+      <Verb>{`· ${orderCount.value} ${orderCount.value === "1" ? "order" : "orders"} paid/completed`}</Verb>
       {distributed && (
         <>
           <Verb>·</Verb>
@@ -278,11 +275,12 @@ function renderFeeCollection(realmName: string): ActionRenderer {
     const forwarded = nonZero(forwardedAsset);
     const pending = nonZero(pendingAsset);
     const fees = `${realmName} execution fees`;
+    const title = forwarded ? `Forwarded pending ${fees}` : fees;
 
     return (
       <>
         {/* Nothing is forwarded while the protocol fee realm rejects the fee. */}
-        <Verb>{forwarded ? `Forwarded ${fees}` : fees}</Verb>
+        <Verb>{title}</Verb>
         {forwarded && (
           <>
             {ctx.amount(forwarded)}
@@ -379,15 +377,16 @@ function mergeExpiredCleanup(actions: TransactionAction[], messages: Transaction
   const expired = actions.filter(action => action.type === "expireLimitOrder");
   if (expired.length === 0) return actions;
 
+  // A cleanup by ids reads as a count only.
+  const byIds = messages.every(message => message.funcType === "CleanupExpiredOrdersByIDs");
+  const refunds = byIds ? [] : expired.flatMap(action => findAsset(action.assets, "refundIn") ?? []);
+
   const cleanup: TransactionAction = {
     ...expired[0],
     type: "cleanupExpiredLimitOrders",
     assets: [
       { assetType: "gnoswap-limit-order", key: "orderCount", value: String(expired.length) },
-      ...sumByToken(
-        expired.flatMap(action => findAsset(action.assets, "refundIn") ?? []),
-        "refundIn",
-      ),
+      ...sumByToken(refunds, "refundIn"),
     ],
   };
 
