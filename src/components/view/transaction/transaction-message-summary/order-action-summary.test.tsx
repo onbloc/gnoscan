@@ -120,6 +120,13 @@ describe("order action summary", () => {
     );
   });
 
+  it("does not round a fill percent up across a shown digit", () => {
+    // 0.00999999999999999999888...%
+    expect(render([limitFill("900000000000000", "8999100000000000001")], ["ExecuteOrder"])).toBe(
+      "Partially filled Limit Order #2 40 GNS → 98 wugnot · <0.01% filled",
+    );
+  });
+
   it("shows a completed fill without a percent", () => {
     expect(render([limitFill("100", "0")], ["ExecuteOrder"])).toBe("Filled Limit Order #2 40 GNS → 98 wugnot");
   });

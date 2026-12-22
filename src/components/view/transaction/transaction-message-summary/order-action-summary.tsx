@@ -18,9 +18,10 @@ const OrderTitle = ({ title, order }: { title: string; order: ActionAsset }) => 
   </>
 );
 
-// Rounded down so a partial fill never reads as 100%.
+// Rounded down so a partial fill never reads as 100%. Integer division: dividedBy would round
+// to BigNumber's decimal places first and could carry into the shown digits.
 function formatFillPercent(filled: BigNumber, total: BigNumber): string {
-  const percent = filled.times(100).dividedBy(total).decimalPlaces(2, BigNumber.ROUND_DOWN);
+  const percent = filled.times(10000).dividedToIntegerBy(total).shiftedBy(-2);
   return percent.isZero() ? "<0.01%" : `${percent.toFixed()}%`;
 }
 
