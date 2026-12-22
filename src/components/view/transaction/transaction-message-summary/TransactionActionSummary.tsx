@@ -7,6 +7,7 @@ import { toBech32AddressByPackagePath } from "@/common/utils/bech32.utility";
 import { formatPoolFeePercent, gnoswapPoolUrl, gnoswapPositionUrl } from "@/common/utils/gnoswap-link.utility";
 import { stripGnoLandPrefix } from "@/common/utils/token.utility";
 import { ActionAsset, TransactionAction } from "@/types/data-type";
+import { ORDER_ACTION_RENDERERS, isOrderAction } from "./order-action-summary";
 import {
   ActionAmount,
   AddressChip,
@@ -152,14 +153,14 @@ const PositionClause = ({
 // keeps a new action type's blast radius (and its tests) to one function instead of a growing
 // switch. A renderer returns null (not throws/break) when its required assets are missing, so the
 // dispatcher can fall back to the raw type name.
-interface ActionRenderContext {
+export interface ActionRenderContext {
   tokenInfosByTokenKey: Record<string, TokenDisplayInfo>;
   actions: TransactionAction[];
   positionOwnerAddress?: string;
   amount: (asset: ActionAsset) => React.ReactNode;
 }
 
-type ActionRenderer = (action: TransactionAction, ctx: ActionRenderContext) => React.ReactNode | null;
+export type ActionRenderer = (action: TransactionAction, ctx: ActionRenderContext) => React.ReactNode | null;
 
 function renderSwap(action: TransactionAction, ctx: ActionRenderContext): React.ReactNode | null {
   const [from] = amountInAssets(action.assets);
@@ -641,6 +642,7 @@ const ACTION_RENDERERS: Record<string, ActionRenderer> = {
   cancel: renderCancel,
   enable: renderEnable,
   deploy: renderDeploy,
+  ...ORDER_ACTION_RENDERERS,
 };
 
 function renderActionSentence(
@@ -679,7 +681,11 @@ function selectDisplayActions(actions: TransactionAction[], types?: string[]): T
   const uniqueActions = dedupeActions(actions);
   if (!types?.length) return uniqueActions;
 
-  const displayActions = uniqueActions.filter(action => types.some(type => actionMatchesSummaryType(action, type)));
+  // `types` holds called function names (e.g. "CreateOrder"), which never match order action types.
+  // Order actions only come from order realm events, so they are always shown.
+  const displayActions = uniqueActions.filter(
+    action => isOrderAction(action) || types.some(type => actionMatchesSummaryType(action, type)),
+  );
   return orderLiquidityBeforePositionMint(
     groupCollectRewardActions(
       filterWugnotWrapActions(filterProtocolMintActions(filterProtocolFeeApproveActions(displayActions))),
@@ -840,6 +846,9 @@ function dedupeActions(actions: TransactionAction[]): TransactionAction[] {
   const seen = new Set<string>();
 
   return actions.filter(action => {
+    // One order action is one event, so identical ones are separate calls, not duplicates.
+    if (isOrderAction(action)) return true;
+
     const key = `${action.tag}:${action.realm}:${action.type}:${action.assets
       .map(asset => `${asset.assetType}:${asset.key}:${asset.value}:${asset.label ?? ""}`)
       .join("|")}`;

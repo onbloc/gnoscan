@@ -147,15 +147,35 @@ export const SummaryLine = styled.div`
   column-gap: 4.47px;
 `;
 
+// Token-denominated asset keys of order actions, besides the "amount*" ones.
+const ORDER_AMOUNT_KEYS: Record<string, true> = {
+  makingAmount: true,
+  takingAmount: true,
+  userOutput: true,
+  refundIn: true,
+  refundAmount: true,
+  depositAmount: true,
+  referenceAmountOut: true,
+  executedAmountIn: true,
+  executedAmountOut: true,
+  refundedAmount: true,
+  claimedAmount: true,
+  forwardedAmount: true,
+  pendingAmount: true,
+};
+
 export const useActionTokenInfos = (actions: { assets: ActionAsset[] }[]) => {
   const tokenKeys = React.useMemo(() => {
     const keys = new Set<string>();
     actions.forEach(action => {
       action.assets.forEach(asset => {
-        if (asset.key.startsWith("amount") && isGrc20AssetType(asset.assetType)) keys.add(asset.assetType);
-        // createPool's "pool" asset is the raw "token0Path:token1Path:fee" pool path - its
-        // token pair has no amount leg to key off, so pull them out here too.
-        if (asset.key === "pool") {
+        // Compared to true so inherited keys don't count.
+        const isAmount = asset.key.startsWith("amount") || ORDER_AMOUNT_KEYS[asset.key] === true;
+        if (isAmount && isGrc20AssetType(asset.assetType)) keys.add(asset.assetType);
+        // createPool's "pool" ("token0Path:token1Path:fee") and a DCA "groupId"
+        // ("inputToken:outputToken:interval:slotOffset") start with a token pair that has no
+        // amount leg to key off, so pull it out here too.
+        if (asset.key === "pool" || asset.key === "groupId") {
           asset.value
             .split(":")
             .slice(0, 2)
