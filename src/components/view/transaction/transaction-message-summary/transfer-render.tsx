@@ -173,9 +173,10 @@ export const useActionTokenInfos = (actions: { assets: ActionAsset[] }[]) => {
 
 export const getTransferSummaryLines = (
   numOfMessage: number,
-  summary?: TransactionSummaryDetail | null,
+  summary: TransactionSummaryDetail | null | undefined,
+  hasRenderableActions: boolean,
 ): AssetTransfer[] => {
-  if (!summary || summary.actions.length > 0 || summary.transfers.length === 0) return [];
+  if (!summary || hasRenderableActions || summary.transfers.length === 0) return [];
   if (summary.transfers.length !== numOfMessage) return [];
   if (
     !summary.transfers.every(

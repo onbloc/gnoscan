@@ -4,7 +4,7 @@ import styled from "styled-components";
 import { TransactionContractModel } from "@/repositories/api/transaction/response";
 import { TransactionSummaryDetail } from "@/types/data-type";
 import CommonMessageSummary from "./CommonMessageSummary";
-import TransactionActionSummary, { hasDisplayActions } from "./TransactionActionSummary";
+import TransactionActionSummary, { hasDisplayActions, hasRenderableActions } from "./TransactionActionSummary";
 import TransactionMessageSummary from "./TransactionMessageSummary";
 import TransferSummaryLine from "./TransferSummaryLine";
 import { getTransferSummaryLines } from "./transfer-render";
@@ -20,7 +20,7 @@ interface Props {
 const TransactionTopSummary = ({ messages, numOfMessage, summary }: Props) => {
   const actions = summary?.actions ?? [];
   const positionOwnerAddress = getSharedSummaryCaller(messages);
-  const transferSummaryLines = getTransferSummaryLines(numOfMessage, summary);
+  const transferSummaryLines = getTransferSummaryLines(numOfMessage, summary, hasRenderableActions(actions));
   const summaryCase = getTransactionTopSummaryCase({
     hasCustomSummary: hasDisplayActions(actions, summary?.types),
     hasTransferSummary: transferSummaryLines.length > 0,

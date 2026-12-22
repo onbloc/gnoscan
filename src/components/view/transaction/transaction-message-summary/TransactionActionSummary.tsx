@@ -846,6 +846,11 @@ function orderLiquidityBeforePositionMint(actions: TransactionAction[]): Transac
   return nextActions;
 }
 
+// Actions without a renderer can't be shown here, so they must not hide the transfer summary.
+export function hasRenderableActions(actions: TransactionAction[]): boolean {
+  return actions.some(action => Object.prototype.hasOwnProperty.call(ACTION_RENDERERS, action.type));
+}
+
 export function hasDisplayActions(actions: TransactionAction[], types?: string[]): boolean {
   return selectDisplayActions(actions, types).length > 0;
 }
