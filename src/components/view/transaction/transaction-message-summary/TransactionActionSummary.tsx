@@ -6,17 +6,23 @@ import { CopyTooltip } from "@/components/ui/tooltip/copy-tooltip";
 import { toBech32AddressByPackagePath } from "@/common/utils/bech32.utility";
 import { formatPoolFeePercent, gnoswapPoolUrl, gnoswapPositionUrl } from "@/common/utils/gnoswap-link.utility";
 import { stripGnoLandPrefix } from "@/common/utils/token.utility";
+import { TransactionContractModel } from "@/repositories/api/transaction/response";
 import { ActionAsset, TransactionAction } from "@/types/data-type";
+import { ORDER_ACTION_RENDERERS, isOrderAction, summarizeOrderActions } from "./order-action-summary";
 import {
   ActionAmount,
   AddressChip,
+  Ref,
   RealmLink,
   SUMMARY_FONT_WEIGHT,
   SUMMARY_LINE_HEIGHT,
   SummaryLine,
   TokenDisplayInfo,
   TransferAddress,
+  Verb,
+  findAsset,
   getTokenSymbol,
+  joinAmounts,
   useActionTokenInfos,
 } from "./transfer-render";
 
@@ -30,10 +36,15 @@ interface Props {
   types?: string[];
   positionOwnerAddress?: string;
   embedded?: boolean;
+  // Every message of the tx; omit when only some are loaded.
+  messages?: TransactionContractModel[];
 }
 
-const TransactionActionSummary = ({ actions, types, positionOwnerAddress, embedded = false }: Props) => {
-  const displayActions = React.useMemo(() => selectDisplayActions(actions, types), [actions, types]);
+const TransactionActionSummary = ({ actions, types, positionOwnerAddress, embedded = false, messages }: Props) => {
+  const displayActions = React.useMemo(
+    () => selectDisplayActions(actions, types, messages),
+    [actions, types, messages],
+  );
   const tokenInfosByTokenKey = useActionTokenInfos(actions);
 
   if (displayActions.length === 0) return null;
@@ -56,46 +67,15 @@ const TransactionActionSummary = ({ actions, types, positionOwnerAddress, embedd
   );
 };
 
-const findAsset = (assets: ActionAsset[], key: string) => assets.find(asset => asset.key === key);
 const amountAssets = (assets: ActionAsset[]) => assets.filter(asset => asset.key === "amount");
 const amountInAssets = (assets: ActionAsset[]) => assets.filter(asset => asset.key === "amountIn");
 const amountOutAssets = (assets: ActionAsset[]) => assets.filter(asset => asset.key === "amountOut");
-
-// Blue only when it's an actual link (href) - an unlinked reference is just a specific value,
-// same as any other Plain, not something a user could click through.
-const Ref = ({ label, value, href }: { label?: string; value: string; href?: string }) => {
-  const text = (
-    <Text
-      type="p2"
-      color={href ? "blue" : "primary"}
-      fontWeight={SUMMARY_FONT_WEIGHT}
-      display="contents"
-      style={SUMMARY_LINE_HEIGHT}
-    >
-      {label ? `${label} #${value}` : `#${value}`}
-    </Text>
-  );
-
-  if (!href) return text;
-
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer">
-      {text}
-    </a>
-  );
-};
 
 // Every pool/position action carries its own canonical "pool" asset (already the on-chain
 // "token0Path:token1Path:fee"), so this is never reconstructed from other assets.
 const poolHref = (pool: ActionAsset | undefined) => (pool ? gnoswapPoolUrl(pool.value) : undefined);
 const positionHref = (pool: ActionAsset | undefined, position: ActionAsset, ownerAddress?: string) =>
   pool ? gnoswapPositionUrl(pool.value, position.value, ownerAddress) : undefined;
-
-const Verb = ({ children }: { children: React.ReactNode }) => (
-  <Text type="p2" color="tertiary" fontWeight={SUMMARY_FONT_WEIGHT} style={SUMMARY_LINE_HEIGHT}>
-    {children}
-  </Text>
-);
 
 // pairLabel and the fee% live in one Text (not two adjacent "display: contents" nodes) - two
 // such nodes next to each other don't reliably get the flex gap between them, so they'd render
@@ -180,14 +160,14 @@ const PositionClause = ({
 // keeps a new action type's blast radius (and its tests) to one function instead of a growing
 // switch. A renderer returns null (not throws/break) when its required assets are missing, so the
 // dispatcher can fall back to the raw type name.
-interface ActionRenderContext {
+export interface ActionRenderContext {
   tokenInfosByTokenKey: Record<string, TokenDisplayInfo>;
   actions: TransactionAction[];
   positionOwnerAddress?: string;
   amount: (asset: ActionAsset) => React.ReactNode;
 }
 
-type ActionRenderer = (action: TransactionAction, ctx: ActionRenderContext) => React.ReactNode | null;
+export type ActionRenderer = (action: TransactionAction, ctx: ActionRenderContext) => React.ReactNode | null;
 
 function renderSwap(action: TransactionAction, ctx: ActionRenderContext): React.ReactNode | null {
   const [from] = amountInAssets(action.assets);
@@ -669,6 +649,7 @@ const ACTION_RENDERERS: Record<string, ActionRenderer> = {
   cancel: renderCancel,
   enable: renderEnable,
   deploy: renderDeploy,
+  ...ORDER_ACTION_RENDERERS,
 };
 
 function renderActionSentence(
@@ -703,11 +684,19 @@ function findLiquidityActionByPosition(
     .find(action => findAsset(action.assets, "position")?.value === positionId);
 }
 
-function selectDisplayActions(actions: TransactionAction[], types?: string[]): TransactionAction[] {
-  const uniqueActions = dedupeActions(actions);
+function selectDisplayActions(
+  actions: TransactionAction[],
+  types?: string[],
+  messages?: TransactionContractModel[],
+): TransactionAction[] {
+  const uniqueActions = summarizeOrderActions(dedupeActions(actions), messages);
   if (!types?.length) return uniqueActions;
 
-  const displayActions = uniqueActions.filter(action => types.some(type => actionMatchesSummaryType(action, type)));
+  // `types` holds called function names (e.g. "CreateOrder"), which never match order action types.
+  // Order actions only come from order realm events, so they are always shown.
+  const displayActions = uniqueActions.filter(
+    action => isOrderAction(action) || types.some(type => actionMatchesSummaryType(action, type)),
+  );
   return orderLiquidityBeforePositionMint(
     groupCollectRewardActions(
       filterWugnotWrapActions(filterProtocolMintActions(filterProtocolFeeApproveActions(displayActions))),
@@ -868,6 +857,9 @@ function dedupeActions(actions: TransactionAction[]): TransactionAction[] {
   const seen = new Set<string>();
 
   return actions.filter(action => {
+    // One order action is one event, so identical ones are separate calls, not duplicates.
+    if (isOrderAction(action)) return true;
+
     const key = `${action.tag}:${action.realm}:${action.type}:${action.assets
       .map(asset => `${asset.assetType}:${asset.key}:${asset.value}:${asset.label ?? ""}`)
       .join("|")}`;
@@ -876,19 +868,6 @@ function dedupeActions(actions: TransactionAction[]): TransactionAction[] {
     seen.add(key);
     return true;
   });
-}
-
-function joinAmounts(
-  assets: ActionAsset[],
-  renderAmount: (asset: ActionAsset) => React.ReactNode,
-  separator: React.ReactNode = "+",
-): React.ReactNode[] {
-  return assets.map((asset, index) => (
-    <React.Fragment key={`${asset.assetType}-${asset.key}-${asset.value}-${index}`}>
-      {index > 0 && separator !== null && <Verb>{separator}</Verb>}
-      {renderAmount(asset)}
-    </React.Fragment>
-  ));
 }
 
 // The parent tab pane lays its children out with align-items: flex-start (see

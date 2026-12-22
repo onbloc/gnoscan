@@ -23,7 +23,7 @@ jest.mock("@/common/hooks/provider/use-network-provider", () => ({ useNetworkPro
 jest.mock("./TransactionActionSummary", () => ({
   ...jest.requireActual("./TransactionActionSummary"),
   __esModule: true,
-  default: () => <span>[custom]</span>,
+  default: ({ messages }: { messages?: unknown[] }) => <span>{messages ? "[custom+messages]" : "[custom]"}</span>,
 }));
 jest.mock(
   "./CommonMessageSummary",
@@ -59,10 +59,10 @@ const transfer = { assetType: "grc20", tokenId: null, from: "g1a", to: "g1b", am
 const summary = (types: string[], actions: TransactionAction[], transfers: unknown[] = [transfer]) =>
   ({ types, actions, transfers, netTransfers: [] }) as unknown as TransactionSummaryDetail;
 
-const render = (detail: TransactionSummaryDetail) =>
+const render = (detail: TransactionSummaryDetail, numOfMessage = 1) =>
   renderToStaticMarkup(
     <ThemeProvider theme={{ colors: theme.lightTheme, fonts: theme.fonts, device: theme.device }}>
-      <TransactionTopSummary messages={[{} as TransactionContractModel]} numOfMessage={1} summary={detail} />
+      <TransactionTopSummary messages={[{} as TransactionContractModel]} numOfMessage={numOfMessage} summary={detail} />
     </ThemeProvider>,
   )
     .replace(/<[^>]*>/g, "")
@@ -78,14 +78,18 @@ describe("TransactionTopSummary branch selection", () => {
   });
 
   it("keeps the action summary for an action without a renderer when there is no transfer to show", () => {
-    expect(render(summary(["someNewAction"], [action("someNewAction")], []))).toBe("[custom]");
+    expect(render(summary(["someNewAction"], [action("someNewAction")], []))).toBe("[custom+messages]");
   });
 
   it("keeps the action summary for an action that has a renderer", () => {
-    expect(render(summary(["Burn"], [action("burn", "grc20")]))).toBe("[custom]");
+    expect(render(summary(["Burn"], [action("burn", "grc20")]))).toBe("[custom+messages]");
   });
 
   it("still falls back to the message summary for a filtered action that has a renderer (wugnot Withdraw)", () => {
     expect(render(summary(["Withdraw"], [action("burn", "grc20")]))).toBe("[common-message]");
+  });
+
+  it("withholds the messages from the action summary when only some are loaded", () => {
+    expect(render(summary(["Burn"], [action("burn", "grc20")]), 2)).toBe("[custom]");
   });
 });

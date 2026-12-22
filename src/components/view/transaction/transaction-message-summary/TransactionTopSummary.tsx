@@ -35,6 +35,7 @@ const TransactionTopSummary = ({ messages, numOfMessage, summary }: Props) => {
             actions={actions}
             types={summary?.types}
             positionOwnerAddress={positionOwnerAddress}
+            messages={messages.length === numOfMessage ? messages : undefined}
             embedded
           />
           {summary && <TransactionMessageSummary summary={summary} embedded />}

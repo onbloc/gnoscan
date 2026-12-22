@@ -147,15 +147,35 @@ export const SummaryLine = styled.div`
   column-gap: 4.47px;
 `;
 
+// Token-denominated asset keys of order actions, besides the "amount*" ones.
+const ORDER_AMOUNT_KEYS: Record<string, true> = {
+  makingAmount: true,
+  takingAmount: true,
+  userOutput: true,
+  refundIn: true,
+  refundAmount: true,
+  depositAmount: true,
+  referenceAmountOut: true,
+  executedAmountIn: true,
+  executedAmountOut: true,
+  refundedAmount: true,
+  claimedAmount: true,
+  forwardedAmount: true,
+  pendingAmount: true,
+};
+
 export const useActionTokenInfos = (actions: { assets: ActionAsset[] }[]) => {
   const tokenKeys = React.useMemo(() => {
     const keys = new Set<string>();
     actions.forEach(action => {
       action.assets.forEach(asset => {
-        if (asset.key.startsWith("amount") && isGrc20AssetType(asset.assetType)) keys.add(asset.assetType);
-        // createPool's "pool" asset is the raw "token0Path:token1Path:fee" pool path - its
-        // token pair has no amount leg to key off, so pull them out here too.
-        if (asset.key === "pool") {
+        // Compared to true so inherited keys don't count.
+        const isAmount = asset.key.startsWith("amount") || ORDER_AMOUNT_KEYS[asset.key] === true;
+        if (isAmount && isGrc20AssetType(asset.assetType)) keys.add(asset.assetType);
+        // createPool's "pool" ("token0Path:token1Path:fee") and a DCA "groupId"
+        // ("inputToken:outputToken:interval:slotOffset") start with a token pair that has no
+        // amount leg to key off, so pull it out here too.
+        if (asset.key === "pool" || asset.key === "groupId") {
           asset.value
             .split(":")
             .slice(0, 2)
@@ -299,6 +319,90 @@ const SummaryUsdValue = ({
   />
 );
 
+export const findAsset = (assets: ActionAsset[], key: string) => assets.find(asset => asset.key === key);
+// Blue only when it's an actual link (href) - an unlinked reference is just a specific value,
+// same as any other Plain, not something a user could click through.
+export const Ref = ({ label, value, href }: { label?: string; value: string; href?: string }) => {
+  const text = (
+    <Text
+      type="p2"
+      color={href ? "blue" : "primary"}
+      fontWeight={SUMMARY_FONT_WEIGHT}
+      display="contents"
+      style={SUMMARY_LINE_HEIGHT}
+    >
+      {label ? `${label} #${value}` : `#${value}`}
+    </Text>
+  );
+
+  if (!href) return text;
+
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      {text}
+    </a>
+  );
+};
+
+export const Verb = ({ children }: { children: React.ReactNode }) => (
+  <Text type="p2" color="tertiary" fontWeight={SUMMARY_FONT_WEIGHT} style={SUMMARY_LINE_HEIGHT}>
+    {children}
+  </Text>
+);
+
+export function joinAmounts(
+  assets: ActionAsset[],
+  renderAmount: (asset: ActionAsset) => React.ReactNode,
+  separator: React.ReactNode = "+",
+): React.ReactNode[] {
+  return assets.map((asset, index) => (
+    <React.Fragment key={`${asset.assetType}-${asset.key}-${asset.value}-${index}`}>
+      {index > 0 && separator !== null && <Verb>{separator}</Verb>}
+      {renderAmount(asset)}
+    </React.Fragment>
+  ));
+}
+
+// Linked "SYMBOL + icon" chip for a GRC20 token, with or without an amount next to it.
+export const TokenLink = ({
+  tokenKey,
+  tokenInfosByTokenKey,
+  compact = false,
+}: {
+  tokenKey: string;
+  tokenInfosByTokenKey: Record<string, TokenDisplayInfo>;
+  compact?: boolean;
+}) => {
+  const { getTokenImage } = useTokenMeta();
+  const { getUrlWithNetwork } = useNetwork();
+  const normalizedTokenKey = stripTokenKeySymbol(tokenKey);
+  const tokenInfo = findByTokenKey(tokenInfosByTokenKey, tokenKey);
+  const symbol = tokenInfo?.symbol || getFallbackTokenSymbol(tokenKey);
+  const linkTokenKey = tokenInfo?.tokenKey || (symbol ? toTokenKey(normalizedTokenKey, symbol) : tokenKey);
+  const imagePath = getTokenImage(linkTokenKey);
+
+  return (
+    <Link href={getUrlWithNetwork(makeTokenPath(linkTokenKey))}>
+      <TokenChip>
+        <Text
+          type={compact ? "p4" : "p2"}
+          color="blue"
+          display="contents"
+          fontWeight={500}
+          style={compact ? COMPACT_TRANSFER_LINE_HEIGHT : SUMMARY_LINE_HEIGHT}
+        >
+          {symbol}
+        </Text>
+        {imagePath ? (
+          <img className="token-icon" src={imagePath} alt="" />
+        ) : (
+          <UnknownToken className="token-icon" width="16" height="16" />
+        )}
+      </TokenChip>
+    </Link>
+  );
+};
+
 interface TokenAmountDisplayProps {
   tokenKey: string;
   rawValue: string;
@@ -315,7 +419,6 @@ const TokenAmountDisplay = ({
   compact = false,
 }: TokenAmountDisplayProps) => {
   const { getTokenAmount, getTokenImage } = useTokenMeta();
-  const { getUrlWithNetwork } = useNetwork();
   const textType = compact ? "p4" : "p2";
   const lineHeight = compact ? COMPACT_TRANSFER_LINE_HEIGHT.lineHeight : SUMMARY_LINE_HEIGHT.lineHeight;
 
@@ -358,11 +461,7 @@ const TokenAmountDisplay = ({
     );
   }
 
-  const normalizedTokenKey = stripTokenKeySymbol(tokenKey);
   const tokenInfo = findByTokenKey(tokenInfosByTokenKey, tokenKey);
-  const symbol = tokenInfo?.symbol || getFallbackTokenSymbol(tokenKey);
-  const linkTokenKey = tokenInfo?.tokenKey || (symbol ? toTokenKey(normalizedTokenKey, symbol) : tokenKey);
-  const imagePath = getTokenImage(linkTokenKey);
 
   const decimals = tokenInfo?.decimals;
   const displayValue =
@@ -380,24 +479,7 @@ const TokenAmountDisplay = ({
         fontWeight={500}
         lineHeight={lineHeight}
       />
-      <Link href={getUrlWithNetwork(makeTokenPath(linkTokenKey))}>
-        <TokenChip>
-          <Text
-            type={textType}
-            color="blue"
-            display="contents"
-            fontWeight={500}
-            style={compact ? COMPACT_TRANSFER_LINE_HEIGHT : SUMMARY_LINE_HEIGHT}
-          >
-            {symbol}
-          </Text>
-          {imagePath ? (
-            <img className="token-icon" src={imagePath} alt="" />
-          ) : (
-            <UnknownToken className="token-icon" width="16" height="16" />
-          )}
-        </TokenChip>
-      </Link>
+      <TokenLink tokenKey={tokenKey} tokenInfosByTokenKey={tokenInfosByTokenKey} compact={compact} />
       <SummaryUsdValue tokenKey={tokenKey} amount={displayValue} compact={compact} />
     </>
   );
