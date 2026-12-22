@@ -264,11 +264,11 @@ describe("order action summary", () => {
     );
   });
 
-  it("does not add up refunds of different tokens", () => {
+  it("totals the refunds of each token separately", () => {
     const actions = [expired("1", GNS, "30"), expired("2", WUGNOT, "12")];
 
     expect(render(actions, ["CleanupExpiredOrdersByIDs"], [limitCall("CleanupExpiredOrdersByIDs")])).toBe(
-      "Cleaned up 2 expired Limit orders · refunds in 2 tokens",
+      "Cleaned up 2 expired Limit orders · 30 GNS + 12 wugnot refunded",
     );
   });
 
@@ -322,6 +322,16 @@ describe("order action summary", () => {
 
     // A group round never releases logs, so it doesn't explain one.
     expect(render([executed, releaseLogs("9")], ["run"])).toContain("2. Released execution logs for DCA Order #9");
+  });
+
+  it("does not report a rejected fee as forwarded", () => {
+    const rejected = action(
+      "collectDcaExecutionFee",
+      { round: "0" },
+      { forwardedAmount: [WUGNOT, "0"], pendingAmount: [WUGNOT, "5"] },
+    );
+
+    expect(render([rejected], ["CollectPendingExecutionFee"])).toBe("DCA execution fees 5 wugnot pending");
   });
 
   it("keeps identical fee collections from separate calls", () => {

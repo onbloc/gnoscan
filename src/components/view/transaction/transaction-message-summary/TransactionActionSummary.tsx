@@ -22,6 +22,7 @@ import {
   Verb,
   findAsset,
   getTokenSymbol,
+  joinAmounts,
   useActionTokenInfos,
 } from "./transfer-render";
 
@@ -867,19 +868,6 @@ function dedupeActions(actions: TransactionAction[]): TransactionAction[] {
     seen.add(key);
     return true;
   });
-}
-
-function joinAmounts(
-  assets: ActionAsset[],
-  renderAmount: (asset: ActionAsset) => React.ReactNode,
-  separator: React.ReactNode = "+",
-): React.ReactNode[] {
-  return assets.map((asset, index) => (
-    <React.Fragment key={`${asset.assetType}-${asset.key}-${asset.value}-${index}`}>
-      {index > 0 && separator !== null && <Verb>{separator}</Verb>}
-      {renderAmount(asset)}
-    </React.Fragment>
-  ));
 }
 
 // The parent tab pane lays its children out with align-items: flex-start (see

@@ -350,6 +350,19 @@ export const Verb = ({ children }: { children: React.ReactNode }) => (
   </Text>
 );
 
+export function joinAmounts(
+  assets: ActionAsset[],
+  renderAmount: (asset: ActionAsset) => React.ReactNode,
+  separator: React.ReactNode = "+",
+): React.ReactNode[] {
+  return assets.map((asset, index) => (
+    <React.Fragment key={`${asset.assetType}-${asset.key}-${asset.value}-${index}`}>
+      {index > 0 && separator !== null && <Verb>{separator}</Verb>}
+      {renderAmount(asset)}
+    </React.Fragment>
+  ));
+}
+
 // Linked "SYMBOL + icon" chip for a GRC20 token, with or without an amount next to it.
 export const TokenLink = ({
   tokenKey,

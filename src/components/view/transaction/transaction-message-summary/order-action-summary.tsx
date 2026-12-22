@@ -4,7 +4,7 @@ import BigNumber from "bignumber.js";
 import { TransactionContractModel } from "@/repositories/api/transaction/response";
 import { ActionAsset, TransactionAction } from "@/types/data-type";
 import type { ActionRenderContext, ActionRenderer } from "./TransactionActionSummary";
-import { Ref, TokenLink, TransferAddress, Verb, findAsset } from "./transfer-render";
+import { Ref, TokenLink, TransferAddress, Verb, findAsset, joinAmounts } from "./transfer-render";
 
 // One-line summaries for GnoSwap limit/DCA order actions. Each action is one realm event and
 // carries its raw integer values; summarizeOrderActions merges those that read as one line.
@@ -125,15 +125,9 @@ function renderExpiredCleanup(action: TransactionAction, ctx: ActionRenderContex
   return (
     <>
       <Verb>{`Cleaned up ${orderCount.value} expired Limit ${orderCount.value === "1" ? "order" : "orders"}`}</Verb>
-      {refunds.length === 1 ? (
-        <>
-          <Verb>·</Verb>
-          {ctx.amount(refunds[0])}
-          <Verb>refunded</Verb>
-        </>
-      ) : (
-        <Verb>{`· refunds in ${refunds.length} tokens`}</Verb>
-      )}
+      <Verb>·</Verb>
+      {joinAmounts(refunds, ctx.amount)}
+      <Verb>refunded</Verb>
     </>
   );
 }
@@ -275,17 +269,19 @@ function renderReleaseLogs(action: TransactionAction): React.ReactNode | null {
   return <OrderTitle title="Released execution logs for DCA Order" order={order} />;
 }
 
-function renderFeeCollection(title: string): ActionRenderer {
+function renderFeeCollection(realmName: string): ActionRenderer {
   return function feeCollection(action, ctx) {
     const forwardedAsset = findAsset(action.assets, "forwardedAmount");
     const pendingAsset = findAsset(action.assets, "pendingAmount");
     if (!forwardedAsset || !pendingAsset) return null;
     const forwarded = nonZero(forwardedAsset);
     const pending = nonZero(pendingAsset);
+    const fees = `${realmName} execution fees`;
 
     return (
       <>
-        <Verb>{title}</Verb>
+        {/* Nothing is forwarded while the protocol fee realm rejects the fee. */}
+        <Verb>{forwarded ? `Forwarded ${fees}` : fees}</Verb>
         {forwarded && (
           <>
             {ctx.amount(forwarded)}
@@ -311,7 +307,7 @@ export const ORDER_ACTION_RENDERERS: Record<string, ActionRenderer> = {
   expireLimitOrder: renderLimitRefund("Expired Limit Order"),
   cleanupExpiredLimitOrders: renderExpiredCleanup,
   cleanupLimitOrderInsufficientBalance: renderInsufficientBalance,
-  collectLimitExecutionFee: renderFeeCollection("Forwarded Limit execution fees"),
+  collectLimitExecutionFee: renderFeeCollection("Limit"),
   createDcaOrder: renderCreateDcaOrder,
   executeDcaGroup: renderExecuteDcaGroup,
   cancelDcaOrder: renderDcaCancel("Cancelled DCA Order", "paid"),
@@ -320,7 +316,7 @@ export const ORDER_ACTION_RENDERERS: Record<string, ActionRenderer> = {
   completeDcaOrder: renderDcaPayout("Completed DCA Order"),
   claimDcaGroupOrders: renderClaimDcaGroupOrders,
   releaseDcaExecutionLogs: renderReleaseLogs,
-  collectDcaExecutionFee: renderFeeCollection("Forwarded DCA execution fees"),
+  collectDcaExecutionFee: renderFeeCollection("DCA"),
 };
 
 export function isOrderAction(action: TransactionAction): boolean {
