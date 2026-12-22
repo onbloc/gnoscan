@@ -70,8 +70,9 @@ function getTransactionTopSummaryCase({
   hasTransferSummary: boolean;
   hasMessages: boolean;
 }): TransactionTopSummaryCase {
-  if (hasCustomSummary) return "custom";
+  // Transfer lines are only produced when no action has a renderer, so this never overrides a renderer-backed action summary.
   if (hasTransferSummary) return "common-summary";
+  if (hasCustomSummary) return "custom";
   if (hasMessages) return "common-message";
   return "none";
 }
