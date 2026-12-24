@@ -2,7 +2,7 @@ import React from "react";
 import BigNumber from "bignumber.js";
 
 import { useNetwork } from "@/common/hooks/use-network";
-import { toDisplayHash } from "@/common/utils/transaction.utility";
+import { base64HashToHex, makeSafeBase64Hash, toDisplayHash } from "@/common/utils/transaction.utility";
 import Text from "@/components/ui/text";
 import { TransactionContractModel } from "@/repositories/api/transaction/response";
 import { ActionAsset, TransactionAction } from "@/types/data-type";
@@ -433,32 +433,29 @@ function hideSideEffects(actions: TransactionAction[]): TransactionAction[] {
   });
 }
 
-const ORDER_CREATE_TYPES = ["createLimitOrder", "createDcaOrder"];
+// An order created by this tx would link to the page being viewed. `txHash` is hex or base64.
+function dropSelfLinks(actions: TransactionAction[], txHash: string): TransactionAction[] {
+  const currentHash = base64HashToHex(makeSafeBase64Hash(txHash));
+  const isSelf = (asset: ActionAsset) => asset.createdTxHash?.toLowerCase() === currentHash;
 
-// An order created by this tx would link to the page being viewed.
-function dropSelfLinks(actions: TransactionAction[]): TransactionAction[] {
-  const ownHashes = new Set(
-    actions
-      .filter(action => ORDER_CREATE_TYPES.includes(action.type))
-      .flatMap(action => findAsset(action.assets, "order")?.createdTxHash ?? []),
+  return actions.map(action =>
+    action.assets.some(isSelf)
+      ? {
+          ...action,
+          assets: action.assets.map(asset => (isSelf(asset) ? { ...asset, createdTxHash: undefined } : asset)),
+        }
+      : action,
   );
-  if (ownHashes.size === 0) return actions;
-
-  return actions.map(action => ({
-    ...action,
-    assets: action.assets.map(asset =>
-      asset.createdTxHash && ownHashes.has(asset.createdTxHash) ? { ...asset, createdTxHash: undefined } : asset,
-    ),
-  }));
 }
 
 // `messages` must hold every message of the tx, or be empty.
 export function summarizeOrderActions(
   actions: TransactionAction[],
   messages: TransactionContractModel[] = [],
+  txHash = "",
 ): TransactionAction[] {
   if (!actions.some(isOrderAction)) return actions;
 
   const merged = mergeExpiredCleanup(markCompletedOrders(mergeGroupClaims(actions, messages), messages), messages);
-  return dropSelfLinks(hideSideEffects(merged));
+  return dropSelfLinks(hideSideEffects(merged), txHash);
 }

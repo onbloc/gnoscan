@@ -63,10 +63,15 @@ const limitCall = (funcType: string) =>
 // A call into some other realm, which may call into the order realms itself.
 const otherCall = { pkgPath: "gno.land/r/example/bot", funcType: "Run" } as TransactionContractModel;
 
-const renderHtml = (actions: TransactionAction[], types: string[], messages?: TransactionContractModel[]) =>
+const renderHtml = (
+  actions: TransactionAction[],
+  types: string[],
+  messages?: TransactionContractModel[],
+  txHash = "",
+) =>
   renderToStaticMarkup(
     <ThemeProvider theme={{ colors: theme.lightTheme, fonts: theme.fonts, device: theme.device }}>
-      <TransactionActionSummary actions={actions} types={types} messages={messages} />
+      <TransactionActionSummary actions={actions} txHash={txHash} types={types} messages={messages} />
     </ThemeProvider>,
   );
 
@@ -110,17 +115,19 @@ describe("order action summary", () => {
     expect(hrefs(renderHtml([linkedOrder("cancelLimitOrder", "3")], ["CancelOrder"]))).toEqual([]);
   });
 
-  it("does not link an order created by the viewed tx", () => {
-    const own = "cd".repeat(32);
-    const create = action(
-      "createLimitOrder",
-      {},
-      { makingAmount: [GNS, "100"], takingAmount: [WUGNOT, "200"], baseToken: [GNS, GNS] },
-    );
-    create.assets.push({ assetType: "gnoswap-limit-order", key: "order", value: "7", createdTxHash: own });
-    const actions = [create, linkedOrder("cancelLimitOrder", "7", own), linkedOrder("expireLimitOrder", "3", "ef")];
+  it.each([
+    ["lowercase hex", "cd".repeat(32)],
+    ["uppercase hex", "CD".repeat(32)],
+    ["base64", Buffer.from("cd".repeat(32), "hex").toString("base64")],
+  ])("does not link an order created by the viewed tx, given as %s", (_, txHash) => {
+    const actions = [
+      linkedOrder("cancelLimitOrder", "7", "Cd".repeat(32)),
+      linkedOrder("expireLimitOrder", "3", "ef".repeat(32)),
+    ];
 
-    expect(hrefs(renderHtml(actions, ["run"]))).toEqual(["/transactions/details?txhash=ef&amp;chainId=test"]);
+    expect(hrefs(renderHtml(actions, ["run"], undefined, txHash))).toEqual([
+      `/transactions/details?txhash=${"EF".repeat(32)}&amp;chainId=test`,
+    ]);
   });
 
   it.each([

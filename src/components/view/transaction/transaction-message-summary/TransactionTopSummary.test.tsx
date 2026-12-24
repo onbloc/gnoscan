@@ -62,7 +62,12 @@ const summary = (types: string[], actions: TransactionAction[], transfers: unkno
 const render = (detail: TransactionSummaryDetail, numOfMessage = 1) =>
   renderToStaticMarkup(
     <ThemeProvider theme={{ colors: theme.lightTheme, fonts: theme.fonts, device: theme.device }}>
-      <TransactionTopSummary messages={[{} as TransactionContractModel]} numOfMessage={numOfMessage} summary={detail} />
+      <TransactionTopSummary
+        txHash=""
+        messages={[{} as TransactionContractModel]}
+        numOfMessage={numOfMessage}
+        summary={detail}
+      />
     </ThemeProvider>,
   )
     .replace(/<[^>]*>/g, "")
