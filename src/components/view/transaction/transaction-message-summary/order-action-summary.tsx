@@ -1,6 +1,8 @@
 import React from "react";
 import BigNumber from "bignumber.js";
 
+import { useNetwork } from "@/common/hooks/use-network";
+import { toDisplayHash } from "@/common/utils/transaction.utility";
 import Text from "@/components/ui/text";
 import { TransactionContractModel } from "@/repositories/api/transaction/response";
 import { ActionAsset, TransactionAction } from "@/types/data-type";
@@ -22,12 +24,19 @@ import {
 
 const nonZero = (asset: ActionAsset | undefined) => (asset && !BigNumber(asset.value).isZero() ? asset : undefined);
 
-const OrderTitle = ({ title, order }: { title: string; order: ActionAsset }) => (
-  <>
-    <Verb>{title}</Verb>
-    <Ref value={order.value} />
-  </>
-);
+const OrderTitle = ({ title, order }: { title: string; order: ActionAsset }) => {
+  const { getUrlWithNetwork } = useNetwork();
+  const href = order.createdTxHash
+    ? getUrlWithNetwork(`/transactions/details?txhash=${toDisplayHash(order.createdTxHash)}`)
+    : undefined;
+
+  return (
+    <>
+      <Verb>{title}</Verb>
+      <Ref value={order.value} href={href} internal />
+    </>
+  );
+};
 
 // Rounded down so a partial fill never reads as 100%. Integer division: dividedBy would round
 // to BigNumber's decimal places first and could carry into the shown digits.
@@ -424,6 +433,25 @@ function hideSideEffects(actions: TransactionAction[]): TransactionAction[] {
   });
 }
 
+const ORDER_CREATE_TYPES = ["createLimitOrder", "createDcaOrder"];
+
+// An order created by this tx would link to the page being viewed.
+function dropSelfLinks(actions: TransactionAction[]): TransactionAction[] {
+  const ownHashes = new Set(
+    actions
+      .filter(action => ORDER_CREATE_TYPES.includes(action.type))
+      .flatMap(action => findAsset(action.assets, "order")?.createdTxHash ?? []),
+  );
+  if (ownHashes.size === 0) return actions;
+
+  return actions.map(action => ({
+    ...action,
+    assets: action.assets.map(asset =>
+      asset.createdTxHash && ownHashes.has(asset.createdTxHash) ? { ...asset, createdTxHash: undefined } : asset,
+    ),
+  }));
+}
+
 // `messages` must hold every message of the tx, or be empty.
 export function summarizeOrderActions(
   actions: TransactionAction[],
@@ -432,5 +460,5 @@ export function summarizeOrderActions(
   if (!actions.some(isOrderAction)) return actions;
 
   const merged = mergeExpiredCleanup(markCompletedOrders(mergeGroupClaims(actions, messages), messages), messages);
-  return hideSideEffects(merged);
+  return dropSelfLinks(hideSideEffects(merged));
 }
