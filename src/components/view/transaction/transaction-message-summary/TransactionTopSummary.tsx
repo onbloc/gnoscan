@@ -12,12 +12,13 @@ import { getTransferSummaryLines } from "./transfer-render";
 type TransactionTopSummaryCase = "custom" | "common-summary" | "common-message" | "none";
 
 interface Props {
+  txHash: string;
   messages: TransactionContractModel[];
   numOfMessage: number;
   summary?: TransactionSummaryDetail | null;
 }
 
-const TransactionTopSummary = ({ messages, numOfMessage, summary }: Props) => {
+const TransactionTopSummary = ({ txHash, messages, numOfMessage, summary }: Props) => {
   const actions = summary?.actions ?? [];
   const positionOwnerAddress = getSharedSummaryCaller(messages);
   const transferSummaryLines = getTransferSummaryLines(numOfMessage, summary, hasRenderableActions(actions));
@@ -33,6 +34,7 @@ const TransactionTopSummary = ({ messages, numOfMessage, summary }: Props) => {
         <SummaryCard>
           <TransactionActionSummary
             actions={actions}
+            txHash={txHash}
             types={summary?.types}
             positionOwnerAddress={positionOwnerAddress}
             messages={messages.length === numOfMessage ? messages : undefined}

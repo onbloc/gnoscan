@@ -322,7 +322,18 @@ const SummaryUsdValue = ({
 export const findAsset = (assets: ActionAsset[], key: string) => assets.find(asset => asset.key === key);
 // Blue only when it's an actual link (href) - an unlinked reference is just a specific value,
 // same as any other Plain, not something a user could click through.
-export const Ref = ({ label, value, href }: { label?: string; value: string; href?: string }) => {
+export const Ref = ({
+  label,
+  value,
+  href,
+  internal = false,
+}: {
+  label?: string;
+  value: string;
+  href?: string;
+  // In-app route: opens in the same tab.
+  internal?: boolean;
+}) => {
   const text = (
     <Text
       type="p2"
@@ -336,6 +347,7 @@ export const Ref = ({ label, value, href }: { label?: string; value: string; hre
   );
 
   if (!href) return text;
+  if (internal) return <Link href={href}>{text}</Link>;
 
   return (
     <a href={href} target="_blank" rel="noopener noreferrer">

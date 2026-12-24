@@ -33,6 +33,8 @@ const WUGNOT_TOKEN_PATH = "gno.land/r/gnoland/wugnot.wugnot";
 
 interface Props {
   actions: TransactionAction[];
+  // Hash of the viewed tx, hex or base64.
+  txHash: string;
   types?: string[];
   positionOwnerAddress?: string;
   embedded?: boolean;
@@ -40,10 +42,17 @@ interface Props {
   messages?: TransactionContractModel[];
 }
 
-const TransactionActionSummary = ({ actions, types, positionOwnerAddress, embedded = false, messages }: Props) => {
+const TransactionActionSummary = ({
+  actions,
+  txHash,
+  types,
+  positionOwnerAddress,
+  embedded = false,
+  messages,
+}: Props) => {
   const displayActions = React.useMemo(
-    () => selectDisplayActions(actions, types, messages),
-    [actions, types, messages],
+    () => selectDisplayActions(actions, types, messages, txHash),
+    [actions, types, messages, txHash],
   );
   const tokenInfosByTokenKey = useActionTokenInfos(actions);
 
@@ -688,8 +697,9 @@ function selectDisplayActions(
   actions: TransactionAction[],
   types?: string[],
   messages?: TransactionContractModel[],
+  txHash?: string,
 ): TransactionAction[] {
-  const uniqueActions = summarizeOrderActions(dedupeActions(actions), messages);
+  const uniqueActions = summarizeOrderActions(dedupeActions(actions), messages, txHash);
   if (!types?.length) return uniqueActions;
 
   // `types` holds called function names (e.g. "CreateOrder"), which never match order action types.
