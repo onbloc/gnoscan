@@ -1,6 +1,8 @@
 import React from "react";
 import BigNumber from "bignumber.js";
 
+import { useNetwork } from "@/common/hooks/use-network";
+import { base64HashToHex, makeSafeBase64Hash, toDisplayHash } from "@/common/utils/transaction.utility";
 import Text from "@/components/ui/text";
 import { TransactionContractModel } from "@/repositories/api/transaction/response";
 import { ActionAsset, TransactionAction } from "@/types/data-type";
@@ -22,12 +24,19 @@ import {
 
 const nonZero = (asset: ActionAsset | undefined) => (asset && !BigNumber(asset.value).isZero() ? asset : undefined);
 
-const OrderTitle = ({ title, order }: { title: string; order: ActionAsset }) => (
-  <>
-    <Verb>{title}</Verb>
-    <Ref value={order.value} />
-  </>
-);
+const OrderTitle = ({ title, order }: { title: string; order: ActionAsset }) => {
+  const { getUrlWithNetwork } = useNetwork();
+  const href = order.createdTxHash
+    ? getUrlWithNetwork(`/transactions/details?txhash=${toDisplayHash(order.createdTxHash)}`)
+    : undefined;
+
+  return (
+    <>
+      <Verb>{title}</Verb>
+      <Ref value={order.value} href={href} internal />
+    </>
+  );
+};
 
 // Rounded down so a partial fill never reads as 100%. Integer division: dividedBy would round
 // to BigNumber's decimal places first and could carry into the shown digits.
@@ -424,13 +433,29 @@ function hideSideEffects(actions: TransactionAction[]): TransactionAction[] {
   });
 }
 
+// An order created by this tx would link to the page being viewed. `txHash` is hex or base64.
+function dropSelfLinks(actions: TransactionAction[], txHash: string): TransactionAction[] {
+  const currentHash = base64HashToHex(makeSafeBase64Hash(txHash));
+  const isSelf = (asset: ActionAsset) => asset.createdTxHash?.toLowerCase() === currentHash;
+
+  return actions.map(action =>
+    action.assets.some(isSelf)
+      ? {
+          ...action,
+          assets: action.assets.map(asset => (isSelf(asset) ? { ...asset, createdTxHash: undefined } : asset)),
+        }
+      : action,
+  );
+}
+
 // `messages` must hold every message of the tx, or be empty.
 export function summarizeOrderActions(
   actions: TransactionAction[],
   messages: TransactionContractModel[] = [],
+  txHash = "",
 ): TransactionAction[] {
   if (!actions.some(isOrderAction)) return actions;
 
   const merged = mergeExpiredCleanup(markCompletedOrders(mergeGroupClaims(actions, messages), messages), messages);
-  return hideSideEffects(merged);
+  return dropSelfLinks(hideSideEffects(merged), txHash);
 }

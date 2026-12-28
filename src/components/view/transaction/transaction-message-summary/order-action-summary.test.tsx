@@ -20,6 +20,9 @@ jest.mock("@/common/utils/bech32.utility", () => {
 });
 jest.mock("@/common/hooks/provider/use-service-provider", () => ({ useServiceProvider: () => ({}) }));
 jest.mock("@/common/hooks/provider/use-network-provider", () => ({ useNetworkProvider: () => ({}) }));
+jest.mock("@/common/hooks/use-network", () => ({
+  useNetwork: () => ({ getUrlWithNetwork: (uri: string) => `${uri}&chainId=test` }),
+}));
 jest.mock("./transfer-render", () => ({
   ...jest.requireActual("./transfer-render"),
   useActionTokenInfos: () => ({}),
@@ -60,12 +63,20 @@ const limitCall = (funcType: string) =>
 // A call into some other realm, which may call into the order realms itself.
 const otherCall = { pkgPath: "gno.land/r/example/bot", funcType: "Run" } as TransactionContractModel;
 
-const render = (actions: TransactionAction[], types: string[], messages?: TransactionContractModel[]) =>
+const renderHtml = (
+  actions: TransactionAction[],
+  types: string[],
+  messages?: TransactionContractModel[],
+  txHash = "",
+) =>
   renderToStaticMarkup(
     <ThemeProvider theme={{ colors: theme.lightTheme, fonts: theme.fonts, device: theme.device }}>
-      <TransactionActionSummary actions={actions} types={types} messages={messages} />
+      <TransactionActionSummary actions={actions} txHash={txHash} types={types} messages={messages} />
     </ThemeProvider>,
-  )
+  );
+
+const render = (actions: TransactionAction[], types: string[], messages?: TransactionContractModel[]) =>
+  renderHtml(actions, types, messages)
     .replace(/<style[^>]*>[\s\S]*?<\/style>/g, "")
     .replace(/<[^>]*>/g, " ")
     .replace(/&lt;/g, "<")
@@ -86,7 +97,39 @@ const limitFill = (filledInput: string, remainingInput: string) =>
     },
   );
 
+const linkedOrder = (type: string, order: string, createdTxHash?: string): TransactionAction => ({
+  ...action(type, {}, { refundIn: [GNS, "270"] }),
+  assets: [
+    { assetType: "gnoswap-limit-order", key: "order", value: order, createdTxHash },
+    { assetType: GNS, key: "refundIn", value: "270" },
+  ],
+});
+
+const hrefs = (html: string) => Array.from(html.matchAll(/href="([^"]*)"/g), match => match[1]);
+
 describe("order action summary", () => {
+  it("links an order number to the tx that created the order", () => {
+    expect(hrefs(renderHtml([linkedOrder("cancelLimitOrder", "3", "ab12".repeat(16))], ["CancelOrder"]))).toEqual([
+      `/transactions/details?txhash=${"AB12".repeat(16)}&amp;chainId=test`,
+    ]);
+    expect(hrefs(renderHtml([linkedOrder("cancelLimitOrder", "3")], ["CancelOrder"]))).toEqual([]);
+  });
+
+  it.each([
+    ["lowercase hex", "cd".repeat(32)],
+    ["uppercase hex", "CD".repeat(32)],
+    ["base64", Buffer.from("cd".repeat(32), "hex").toString("base64")],
+  ])("does not link an order created by the viewed tx, given as %s", (_, txHash) => {
+    const actions = [
+      linkedOrder("cancelLimitOrder", "7", "Cd".repeat(32)),
+      linkedOrder("expireLimitOrder", "3", "ef".repeat(32)),
+    ];
+
+    expect(hrefs(renderHtml(actions, ["run"], undefined, txHash))).toEqual([
+      `/transactions/details?txhash=${"EF".repeat(32)}&amp;chainId=test`,
+    ]);
+  });
+
   it.each([
     ["Sell", GNS],
     ["Buy", WUGNOT],

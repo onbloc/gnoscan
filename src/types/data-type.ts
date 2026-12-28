@@ -216,6 +216,8 @@ export interface ActionAsset {
   value: string;
   label?: string | null;
   labelType?: ADDRESS_LABEL_TYPE | null;
+  // Order assets only: hex hash of the tx that created the order.
+  createdTxHash?: string;
 }
 
 export interface TransactionAction {

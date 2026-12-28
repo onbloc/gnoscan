@@ -116,6 +116,7 @@ const StandardNetworkTransactionInfo = ({
         ) : (
           <>
             <TransactionTopSummary
+              txHash={txHash}
               messages={summaryContractsData?.items ?? []}
               numOfMessage={txContracts.numOfMessage}
               summary={apiTransaction?.summary}
